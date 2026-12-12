@@ -1,0 +1,2644 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CXL Trace · Sim（CXL 3.2）</title>
+<style>
+:root{
+  --bg:#0a0e13; --bg2:#101720; --bg3:#16202b; --ink:#dfe8f2; --muted:#8c9aab;
+  --rule:#1f2c3a; --accent:#4ec9b0; --accent2:#f2a65a;
+  --cache:#f2a65a; --mem:#4ec9b0; --bi:#f0709a; --io:#9a8cff; --dim:#7b8a9c;
+  --warn:#e8c547;
+  --navbg:#080c11; --thead:#0d141c; --grid:#141e29; --prebg:#0b1118;
+  --inkbody:#cfdae6; --ink2:#c3d0de; --inknav:#a9b6c5; --inknav2:#7f8d9d; --inkdim:#5c6a79;
+  --hover:rgba(78,201,176,.045); --line2:rgba(31,44,58,.65); --tagline:#c6d3e1;
+  --stage:radial-gradient(120% 100% at 50% 0%,#0e1520 0%,#0a0e13 70%);
+  --code-c:#5f7183; --code-s:#8fd6a0; --code-k:#f2a65a; --code-n:#a8b9ff; --code-f:#4ec9b0;
+  --lead:#dbe6f1; --preink:#c9d6e4; --cellm:#dfe8f2; --codeink:#bfe9df; --svgnt:#9fb0c1;
+  --svgdim:#5f7183; --lifeline:#243342; --nboxfill:#0e1a24; --nboxstroke:#22344a;
+  --mono:"SF Mono","JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:"Inter",-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --wrap:1560px; --side:248px;
+}
+html[data-theme="light"]{
+  --bg:#ffffff; --bg2:#f6f8fa; --bg3:#eef2f6; --ink:#101a24; --muted:#5a6675;
+  --rule:#d8dfe6; --accent:#0b7a68; --accent2:#a35c00;
+  --cache:#a35c00; --mem:#0b7a68; --bi:#b0224f; --io:#4b3fb5; --dim:#6b7683; --warn:#8a6d00;
+  --navbg:#fbfcfd; --thead:#f1f4f7; --grid:#e7ecf1; --prebg:#f7f9fb;
+  --inkbody:#2b3743; --ink2:#3d4a57; --inknav:#4a5663; --inknav2:#5f6b78; --inkdim:#78848f;
+  --hover:rgba(11,122,104,.06); --line2:#e3e9ef; --tagline:#3a4653;
+  --stage:linear-gradient(180deg,#fbfcfe 0%,#f3f6f9 100%);
+  --code-c:#7a8794; --code-s:#1c7a3a; --code-k:#a35c00; --code-n:#3b4fa8; --code-f:#0b7a68;
+  --lead:#2f3b47; --preink:#25313c; --cellm:#16222c; --codeink:#0a5c50; --svgnt:#5f6b78;
+  --svgdim:#6f7c88; --lifeline:#cbd5df; --nboxfill:#ffffff; --nboxstroke:#c9d5e0;
+}
+html[data-theme="light"] body{background:#fff}
+html[data-theme="light"] ::selection{background:rgba(11,122,104,.16)}
+html[data-theme="light"] figure svg,
+html[data-theme="light"] .sim-stage{background:var(--stage)}
+html[data-theme="light"] .callout{background:linear-gradient(90deg,rgba(11,122,104,.07),transparent 60%)}
+html[data-theme="light"] .callout.warn{background:linear-gradient(90deg,rgba(232,197,71,.16),transparent 60%)}
+.themebtn{position:fixed;top:14px;right:16px;z-index:60;display:flex;gap:2px;padding:2px;
+  border-radius:999px;border:1px solid var(--rule);background:var(--bg2);cursor:pointer;
+  transition:border-color .15s,background .15s}
+.themebtn:hover{border-color:var(--accent)}
+.themebtn .ic{width:26px;height:22px;border-radius:999px;display:flex;align-items:center;
+  justify-content:center;color:var(--inkdim);transition:color .2s,background .2s}
+.themebtn .ic svg{width:13px;height:13px;display:block;stroke:currentColor;fill:none;
+  stroke-width:1.3;stroke-linecap:round}
+.themebtn .ic svg.moon{fill:currentColor;stroke:none}
+html[data-theme="light"] .themebtn .light-ic,
+html[data-theme="dark"] .themebtn .dark-ic{background:var(--bg3);color:var(--accent);
+  box-shadow:inset 0 0 0 1px var(--accent)}
+.tagline{font-size:17px;color:var(--tagline);margin-top:16px;margin-bottom:10px}
+@media print{.themebtn{display:none}}
+
+html[data-theme="light"] .sim{background:#fbfcfd}
+html[data-theme="light"] .sim-flows button{background:#fff;color:var(--inknav)}
+html[data-theme="light"] .sim-run{background:rgba(11,122,104,.08)}
+html[data-theme="light"] .sim-side pre{background:#fff}
+html[data-theme="light"] svg .nbox{fill:#fff;stroke:#c9d5e0}
+html[data-theme="light"] .themebtn{background:#fff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);
+  font-size:15.5px;line-height:1.72;-webkit-font-smoothing:antialiased}
+::selection{background:rgba(78,201,176,.25)}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+code,kbd,pre,.mono{font-family:var(--mono)}
+code{font-size:.86em;background:var(--bg3);border:1px solid var(--rule);
+  border-radius:4px;padding:.08em .38em;color:var(--codeink);white-space:nowrap}
+p code,li code,td code{white-space:normal;word-break:break-word}
+
+/* ------------------------------------------------------------- layout ---- */
+.shell{display:flex;gap:0;max-width:1800px;width:100%;margin:0 auto}
+nav.toc{position:sticky;top:0;flex:0 0 var(--side);height:100vh;overflow-y:auto;
+  padding:28px 18px 40px;border-right:1px solid var(--rule);background:var(--navbg)}
+nav.toc .brand{font-family:var(--mono);font-size:11px;letter-spacing:.14em;
+  color:var(--accent);text-transform:uppercase;margin-bottom:6px}
+nav.toc .brand2{font-family:var(--mono);font-size:10.5px;color:var(--muted);
+  letter-spacing:.06em;margin-bottom:22px;line-height:1.5}
+nav.toc ol{list-style:none;margin:0;padding:0;counter-reset:toc}
+nav.toc li{margin:0}
+nav.toc a{display:block;padding:5px 8px 5px 10px;font-size:12.8px;color:var(--inknav);
+  border-left:2px solid transparent;border-radius:0 4px 4px 0;line-height:1.45}
+nav.toc a:hover{background:var(--bg2);color:var(--ink);text-decoration:none}
+nav.toc a.sub{padding-left:26px;font-size:11.8px;color:var(--inknav2)}
+nav.toc .grp{margin-top:14px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;
+  color:var(--inkdim);text-transform:uppercase;padding-left:10px}
+main{flex:1 1 auto;min-width:0;margin:0 auto;max-width:var(--wrap);
+  padding:0 clamp(24px,2.7vw,48px) 120px}
+main p,main li{max-width:min(100%,1200px)}
+section{padding-top:64px;scroll-margin-top:12px}
+h1,h2,h3,h4{line-height:1.3;margin:0}
+h2{font-size:23px;font-weight:650;letter-spacing:-.01em;
+  display:flex;align-items:baseline;gap:12px;padding-bottom:12px;
+  border-bottom:1px solid var(--rule);margin-bottom:22px}
+h2 .no{font-family:var(--mono);font-size:13px;color:var(--accent);
+  letter-spacing:.06em;font-weight:500}
+h3{font-size:16.5px;font-weight:640;margin:34px 0 12px;color:var(--ink)}
+h3 .no{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-right:8px;font-weight:400}
+h4{font-size:13.5px;font-weight:640;margin:22px 0 8px;color:var(--accent);
+  font-family:var(--mono);letter-spacing:.02em}
+p{margin:0 0 14px;color:var(--inkbody)}
+ul,ol{margin:0 0 16px;padding-left:22px}
+li{margin:5px 0;color:var(--inkbody)}
+strong{color:var(--ink);font-weight:640}
+.lead{font-size:16.5px;color:var(--lead);line-height:1.75}
+
+/* ------------------------------------------------------------- pieces ---- */
+.hero{padding:76px 0 40px;border-bottom:1px solid var(--rule)}
+.hero .kicker{font-family:var(--mono);font-size:11.5px;letter-spacing:.2em;
+  color:var(--accent);text-transform:uppercase;margin-bottom:18px}
+.hero h1{font-size:clamp(30px,4.2vw,46px);font-weight:700;letter-spacing:-.025em;line-height:1.15}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero .sub{margin-top:16px;font-size:16px;color:var(--muted);max-width:760px;line-height:1.7}
+.hero .meta{margin-top:26px;display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-family:var(--mono);font-size:11px;letter-spacing:.04em;color:var(--inknav);
+  border:1px solid var(--rule);background:var(--bg2);border-radius:999px;padding:5px 12px}
+.chip b{color:var(--accent);font-weight:600}
+
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+
+.card{background:var(--bg2);border:1px solid var(--rule);border-radius:10px;padding:16px 18px}
+.card h4{margin:0 0 6px;color:var(--ink);font-family:var(--sans);font-size:13.5px;
+  font-weight:640;letter-spacing:0}
+.card h4 span{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-left:8px;font-weight:400}
+.card p{margin:0;font-size:13.2px;color:var(--ink2);line-height:1.65}
+.card .tag{margin-top:10px;font-family:var(--mono);font-size:10.5px;
+  color:var(--accent);letter-spacing:.03em;display:block}
+.card.cache{border-left:3px solid var(--cache)}
+.card.mem{border-left:3px solid var(--mem)}
+.card.bi{border-left:3px solid var(--bi)}
+
+.callout{border-left:3px solid var(--accent);background:linear-gradient(90deg,rgba(78,201,176,.07),transparent 60%);
+  padding:14px 18px;margin:20px 0;border-radius:0 8px 8px 0}
+.callout.warn{border-left-color:var(--warn);background:linear-gradient(90deg,rgba(232,197,71,.08),transparent 60%)}
+.callout p{margin:0;font-size:13.8px}
+.callout .t{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--accent);display:block;margin-bottom:5px}
+.callout.warn .t{color:var(--warn)}
+
+.table-wrap{overflow:auto;max-height:640px;border:1px solid var(--rule);border-radius:10px;margin:18px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}
+thead th{position:sticky;top:0;background:var(--thead);text-align:left;font-weight:600;
+  color:var(--inknav);font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;
+  text-transform:uppercase;padding:10px 12px;border-bottom:1px solid var(--rule);
+  white-space:nowrap;z-index:2}
+tbody td{padding:9px 12px;border-bottom:1px solid var(--line2);vertical-align:top;
+  color:var(--ink2);line-height:1.55}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:var(--hover)}
+td.m,th.m{font-family:var(--mono);font-size:12px;color:var(--cellm);white-space:nowrap}
+td .k-cache{color:var(--cache)} td .k-mem{color:var(--mem)} td .k-bi{color:var(--bi)}
+td .k-io{color:var(--io)} td .k-dim{color:var(--muted)}
+.dim{color:var(--muted)}
+
+pre{background:var(--prebg);border:1px solid var(--rule);border-radius:10px;
+  padding:16px 18px;overflow:auto;font-size:12.3px;line-height:1.65;margin:16px 0;color:var(--preink)}
+pre code{white-space:pre;background:none;border:none;padding:0;font-size:1em;color:inherit;
+  display:block;line-height:1.7}
+pre .c{color:var(--code-c)} pre .s{color:var(--code-s)} pre .k{color:var(--code-k)}
+pre .n{color:var(--code-n)} pre .f{color:var(--code-f)}
+
+figure{margin:22px 0}
+figure svg{display:block;width:100%;height:auto;
+  background:var(--stage);
+  border:1px solid var(--rule);border-radius:12px}
+figure figcaption{font-family:var(--mono);font-size:11px;letter-spacing:.03em;
+  color:var(--muted);margin:9px 2px 0}
+figure figcaption b{color:var(--accent);font-weight:500}
+.seqlgnd{display:flex;flex-wrap:wrap;gap:14px;margin:10px 2px 0;
+  font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.seqlgnd span{display:inline-flex;align-items:center;gap:6px}
+.seqlgnd i{width:22px;height:2px;display:inline-block;border-radius:2px}
+.seqlgnd i.dash{background:none;border-top:2px dashed currentColor}
+.seqwrap{overflow-x:auto}
+.seqwrap svg{min-width:760px}
+
+/* svg text defaults */
+svg text{font-family:var(--mono);font-size:12px;fill:var(--ink)}
+svg .tt{font-size:11px;fill:var(--muted)}
+svg .tk{font-size:10px;fill:var(--svgdim);letter-spacing:.06em}
+svg .hdr{font-size:12.5px;fill:var(--ink);font-weight:600}
+svg .hdrsub{font-size:9.5px;fill:var(--muted)}
+svg .nt{font-size:10.5px;fill:var(--svgnt)}
+svg .box{fill:var(--bg2);stroke:var(--rule)}
+svg .lifeline{stroke:var(--lifeline);stroke-dasharray:3 5;stroke-width:1}
+svg .gline{stroke:var(--grid);stroke-width:1}
+svg .nbox{fill:var(--nboxfill);stroke:var(--nboxstroke);stroke-dasharray:4 3}
+svg .c-cache{stroke:var(--cache)} svg .c-mem{stroke:var(--mem)}
+svg .c-bi{stroke:var(--bi)} svg .c-io{stroke:var(--io)} svg .c-dim{stroke:var(--dim)}
+svg .t-cache{fill:var(--cache)} svg .t-mem{fill:var(--mem)}
+svg .t-bi{fill:var(--bi)} svg .t-io{fill:var(--io)} svg .t-dim{fill:var(--dim)}
+svg .ar{stroke-width:1.5;fill:none}
+svg .ar-dash{stroke-dasharray:5 4}
+svg .ar-thick{stroke-width:2.6}
+
+
+/* ------------------------------------------------------------- simulator -- */
+.sim{border:1px solid var(--rule);border-radius:12px;background:var(--bg2);padding:16px;margin:22px 0}
+.sim-ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.sim-flows{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 380px}
+.sim-flows button{font-family:var(--mono);font-size:11px;padding:5px 10px;border-radius:999px;
+  border:1px solid var(--rule);background:var(--bg3);color:var(--inknav);cursor:pointer}
+.sim-flows button:hover{color:var(--ink);border-color:var(--rule)}
+.sim-flows button.on{border-color:var(--accent);color:var(--accent);background:rgba(78,201,176,.1)}
+.sim-inj{font-family:var(--mono);font-size:10.5px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.sim-inj select{font-family:var(--mono);font-size:11px;background:var(--bg3);color:var(--ink);
+  border:1px solid var(--rule);border-radius:6px;padding:4px 6px}
+.sim-run{font-family:var(--mono);font-size:11px;padding:6px 14px;border-radius:6px;
+  border:1px solid var(--accent);background:rgba(78,201,176,.12);color:var(--accent);cursor:pointer}
+.sim-run:hover{background:rgba(78,201,176,.2)}
+.sim-arch{border:1px solid var(--rule);border-radius:10px;background:var(--stage);
+  margin:0 0 10px;overflow:hidden}
+.sim-arch svg{display:block;width:100%;height:auto}
+.sim-arch .anode rect,.sim-arch .anode polygon{transition:stroke-width .15s ease,fill .15s ease}
+.sim-arch .anode.on rect,.sim-arch .anode.on polygon{stroke-width:2.6;fill:var(--bg3)}
+.sim-arch .alink{transition:stroke .15s ease,stroke-width .15s ease}
+.sim-arch .alink.on{stroke:var(--accent);stroke-width:2.6}
+.sim-play{display:flex;align-items:center;gap:8px;margin:0 0 12px;flex-wrap:wrap}
+.sim-play button{font-family:var(--mono);font-size:11.5px;padding:5px 11px;border-radius:7px;
+  border:1px solid var(--rule);background:var(--bg2);color:var(--inknav);cursor:pointer}
+.sim-play button:hover{border-color:var(--accent);color:var(--accent)}
+.sim-play button.primary{background:rgba(78,201,176,.12);border-color:var(--accent);color:var(--accent)}
+.sim-play .sim-step{font-family:var(--mono);font-size:11.5px;color:var(--inkdim);margin-left:6px}
+.sim-play .sim-now{font-family:var(--mono);font-size:11.5px;color:var(--ink);margin-left:4px}
+.sim-play .sim-hint{margin-left:auto;font-size:11.5px;color:var(--muted)}
+.sim-filter{display:inline-flex;gap:4px}
+.sim-filter button{font-size:11px;padding:4px 9px;border-radius:999px;border:1px solid var(--rule);
+  background:var(--bg2);color:var(--inkdim);cursor:pointer;font-family:var(--mono)}
+.sim-filter button:hover{border-color:var(--accent);color:var(--accent)}
+.sim-filter button.on{background:rgba(78,201,176,.14);border-color:var(--accent);color:var(--accent)}
+.sim-sep{width:1px;height:18px;background:var(--rule);margin:0 4px}
+.sim-blk{transition:opacity .18s ease}
+.sim-blk.off{opacity:.17}
+.sim-arch .anode.off{opacity:.28}
+.sim-typebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 8px;
+  padding:0 2px;font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.sim-typebar .sim-typelab{letter-spacing:.08em;color:var(--inknav2)}
+.sim-types{display:inline-flex;gap:6px}
+.sim-types button{font-family:var(--mono);font-size:10.5px;padding:4px 9px;border-radius:7px;
+  border:1px solid var(--rule);background:transparent;color:var(--inknav);cursor:pointer;line-height:1.25}
+.sim-types button i{display:block;font-style:normal;font-size:8.6px;color:var(--muted);margin-top:1px}
+.sim-types button:hover{border-color:var(--accent);color:var(--accent)}
+.sim-types button.on{border-color:var(--accent);color:var(--accent);background:rgba(78,201,176,.12)}
+.sim-types button.on i{color:var(--accent)}
+.sim-type-note{font-family:inherit;font-size:11.2px;line-height:1.55;color:var(--muted);max-width:640px}
+.sim-arch .alink.off{opacity:.2}
+@keyframes nodePulse{0%,100%{filter:none}50%{filter:drop-shadow(0 0 7px var(--accent))}}
+.sim-arch .anode.on{animation:nodePulse 1.9s ease-in-out infinite}
+@keyframes dashMove{to{stroke-dashoffset:-24}}
+.flowlay .flowarrow{animation:dashMove 1.1s linear infinite}
+.flowlay .calbox{filter:drop-shadow(0 5px 14px rgba(0,0,0,.22))}
+.flowlay text{pointer-events:none}
+.sim-desc ol li.cur{color:var(--accent);font-weight:600}
+.sim-desc ol li.cur::marker{color:var(--accent)}
+.sim-blk{cursor:pointer}
+.sim-modal{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;
+  padding:24px;background:rgba(6,10,14,.58)}
+.sim-modal.on{display:flex}
+.sim-modal-box{width:min(880px,100%);max-height:88vh;overflow:auto;background:var(--bg);
+  border:1px solid var(--rule);border-radius:14px;box-shadow:0 26px 72px rgba(0,0,0,.4)}
+.sim-modal-hd{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;padding:13px 18px;border-bottom:1px solid var(--rule);background:var(--bg)}
+.sim-modal-hd h4{margin:0;font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--accent)}
+.sim-modal-x{width:28px;height:28px;border-radius:8px;border:1px solid var(--rule);
+  background:var(--bg2);color:var(--inknav);cursor:pointer;font-size:12px;line-height:1}
+.sim-modal-x:hover{border-color:var(--accent);color:var(--accent)}
+.sim-modal-bd{padding:16px 18px 20px}
+.tx-brief{margin:0 0 16px;font-size:13px;line-height:1.72;color:var(--inkbody);max-width:none}
+.tx-tag{display:inline-block;margin-right:8px;padding:2px 8px;border-radius:999px;
+  border:1px solid var(--accent);color:var(--accent);font-family:var(--mono);font-size:10px;
+  vertical-align:1px;white-space:nowrap}
+.tx-shape{margin:0 0 16px;padding:6px 0 0;border-top:1px dashed var(--rule)}
+.tx-shape svg{display:block;width:100%;height:auto;max-height:none}
+.tx-tbl{width:100%;border-collapse:collapse;font-size:12.2px;margin:0 0 12px}
+.tx-tbl th{text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.06em;
+  color:var(--muted);font-weight:400;padding:6px 8px;border-bottom:1px solid var(--rule)}
+.tx-tbl td{padding:7px 8px;border-bottom:1px solid var(--rule);color:var(--inkbody);
+  vertical-align:top;line-height:1.6}
+.tx-tbl td.m{font-family:var(--mono);color:var(--muted);width:34px}
+.tx-tbl tr.cur td{background:var(--bg2)}
+.tx-tbl tr.cur td:first-child{color:var(--accent);font-weight:600}
+.tx-ch{display:block;margin-top:2px;font-family:var(--mono);font-size:10px;color:var(--muted)}
+.tx-note{margin:0;font-family:var(--mono);font-size:10.5px;color:var(--muted);line-height:1.7}
+/* §7.5 独立仿真页入口卡片 */
+.sim-cta{display:flex;align-items:center;gap:22px;flex-wrap:wrap;justify-content:space-between;
+  margin:20px 0 4px;padding:18px 20px;border:1px solid var(--rule);border-radius:12px;background:var(--bg2)}
+.sim-cta-txt{flex:1;min-width:280px}
+.sim-cta-txt h4{margin:0 0 7px;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--accent)}
+.sim-cta-txt p{margin:0 0 5px;font-size:12.8px;line-height:1.72;color:var(--ink2);max-width:none}
+.sim-cta-txt p.dim{font-size:11.5px;color:var(--muted)}
+.sim-cta-btn{flex:none;display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:9px;
+  background:rgba(78,201,176,.13);border:1px solid var(--accent);color:var(--accent);
+  font-family:var(--mono);font-size:12.5px;text-decoration:none;white-space:nowrap}
+.sim-cta-btn:hover{background:rgba(78,201,176,.24)}
+nav.toc .navjet{display:block;margin:11px 0 2px;padding:7px 10px;border-radius:8px;
+  border:1px solid var(--accent);color:var(--accent);font-family:var(--mono);font-size:11px;
+  text-decoration:none;text-align:center;letter-spacing:.02em}
+nav.toc .navjet:hover{background:rgba(78,201,176,.14)}
+.hero .meta a.chip.go{border-color:var(--accent);color:var(--accent);text-decoration:none}
+.hero .meta a.chip.go b{color:var(--accent)}
+.hero .meta a.chip.go:hover{background:rgba(78,201,176,.16)}
+/* 独立仿真页 */
+.simpg-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;
+  max-width:1560px;margin:0 auto;padding:40px clamp(24px,2.7vw,48px) 16px}
+.simpg-kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--accent)}
+.simpg-hd h1{margin:7px 0 5px;font-size:clamp(22px,2.4vw,30px);letter-spacing:-.01em;border:none;padding:0}
+.simpg-hd p{margin:0;font-size:12.5px;color:var(--muted);max-width:none}
+.simpg-links{display:flex;gap:9px;flex-wrap:wrap}
+.simpg-links a{font-family:var(--mono);font-size:11.5px;padding:7px 13px;border-radius:8px;
+  border:1px solid var(--rule);color:var(--inknav);text-decoration:none;white-space:nowrap}
+.simpg-links a:hover{border-color:var(--accent);color:var(--accent)}
+main.simpg-main{max-width:1560px;margin:0 auto;padding:0 clamp(24px,2.7vw,48px) 40px}
+.simpg-foot{max-width:1560px;margin:0 auto;padding:0 clamp(24px,2.7vw,48px) 64px;
+  font-family:var(--mono);font-size:11px;line-height:1.8;color:var(--muted)}
+.simpg-foot a{color:var(--accent);text-decoration:none}
+@media (max-width:760px){.simpg-hd{padding-top:26px}}
+svg .sim-blk.on rect{stroke-width:2.6}
+
+.sim-desc{display:grid;grid-template-columns:1fr .98fr 1.06fr;gap:2px 26px;margin:0 0 14px;
+  padding:12px 15px;border:1px solid var(--rule);border-radius:10px;background:var(--bg2)}
+.sim-desc h5{margin:0 0 6px;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;
+  color:var(--accent);text-transform:none}
+.sim-desc p{margin:0;font-size:12.6px;line-height:1.68;color:var(--ink2);max-width:none}
+.sim-desc ol{margin:2px 0 0;padding-left:17px;font-size:12.4px;line-height:1.62;color:var(--inkbody)}
+.sim-desc ol li{margin:1px 0;max-width:none}
+.sim-apps{list-style:none;margin:2px 0 0;padding:0;font-size:12.2px;line-height:1.6;color:var(--inkbody)}
+.sim-apps li{margin:0 0 6px;padding-left:10px;border-left:2px solid var(--rule);max-width:none}
+.sim-init{margin:8px 0 0;padding:7px 10px;border-radius:7px;background:var(--bg3);
+  font-size:11.8px;line-height:1.6;color:var(--ink2);max-width:none}
+.sim-init b{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--accent);
+  margin-right:7px;font-weight:600}
+.sim-injst{font-family:var(--mono);font-size:10.5px;line-height:1.5;color:var(--muted);max-width:520px}
+.sim-injst.on{color:var(--bi)}
+.sim-injst.off{color:var(--warn)}
+.tx-txn{display:inline-block;padding:1px 6px;border-radius:5px;border:1px solid var(--rule);
+  font-family:var(--mono);font-size:10px;color:var(--inknav);white-space:nowrap}
+.sim-check .und{color:var(--warn)}
+.simpg-note{margin:8px 0 0;font-size:11.6px;line-height:1.65;color:var(--muted);max-width:820px}
+.simpg-note b{display:inline-block;margin-right:7px;font-family:var(--mono);font-size:10px;
+  letter-spacing:.08em;color:var(--accent)}
+.simpg-note a{color:var(--inknav);text-decoration:none;border-bottom:1px dotted var(--rule)}
+.simpg-note a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.simpg-note.req{color:var(--inknav2)}
+.sim-apps b{display:block;font-family:var(--mono);font-size:10.5px;font-weight:600;
+  color:var(--inknav);letter-spacing:.01em;margin-bottom:1px}
+@media (max-width:1180px){.sim-desc{grid-template-columns:1fr 1fr}}
+@media (max-width:980px){.sim-desc{grid-template-columns:1fr}}
+/* 设备类型 × 事务流 对照 */
+.appx-sec{margin:34px 0 0;padding-top:26px;border-top:1px solid var(--rule)}
+.appx-sec h3{margin:0 0 8px;font-size:15px;border:none;padding:0}
+.appx-sec p{margin:0 0 14px;font-size:12.8px;line-height:1.72;color:var(--ink2);max-width:none}
+.appx{width:100%;border-collapse:collapse;font-size:12.3px;margin:0 0 14px}
+.appx th{text-align:left;font-family:var(--mono);font-size:10px;letter-spacing:.07em;
+  color:var(--muted);font-weight:400;padding:8px 10px;border-bottom:1px solid var(--rule)}
+.appx td{padding:9px 10px;border-bottom:1px solid var(--rule);color:var(--inkbody);
+  vertical-align:top;line-height:1.62}
+.appx td.k{color:var(--ink);font-weight:600;white-space:nowrap}
+.appx td.m{font-family:var(--mono);font-size:11.2px;color:var(--mem);white-space:nowrap}
+.appx-notes{list-style:none;margin:0;padding:0;display:grid;gap:6px;
+  grid-template-columns:repeat(auto-fit,minmax(300px,1fr));font-size:12.3px;line-height:1.66;color:var(--inkbody)}
+.appx-notes li{padding-left:10px;border-left:2px solid var(--accent);max-width:none}
+/* 更新日志 */
+.clog{margin:0}
+.clog > p{margin:0 0 18px;font-size:12.8px;line-height:1.72;color:var(--ink2);max-width:none;padding-top:2px}
+.clog-item{display:grid;grid-template-columns:132px 1fr;gap:0 22px;padding:13px 0 13px 14px;
+  border-left:2px solid var(--rule);margin-bottom:2px}
+.clog-item.now{border-left-color:var(--accent);background:linear-gradient(90deg,rgba(78,201,176,.07),transparent 62%)}
+.clog-meta{display:flex;flex-direction:column;gap:3px;font-family:var(--mono);font-size:11px}
+.clog-v{color:var(--ink);font-size:12.5px;font-weight:600}
+.clog-item.now .clog-v{color:var(--accent)}
+.clog-d{color:var(--muted);font-size:10.5px}
+.clog-tag{align-self:flex-start;margin-top:2px;padding:1px 6px;border-radius:5px;font-size:9.5px;
+  color:var(--accent);border:1px solid var(--accent)}
+.clog-body h4{margin:0 0 6px;font-size:12.8px;font-weight:600;color:var(--ink)}
+.clog-body ul{margin:0;padding-left:16px;font-size:12.2px;line-height:1.66;color:var(--inkbody)}
+.clog-body li{margin:2px 0;max-width:none}
+.clog-body b{color:var(--inknav);font-weight:600}
+@media (max-width:760px){.clog-item{grid-template-columns:1fr;gap:6px}}
+/* 更新日志弹窗 */
+.cmask{position:fixed;inset:0;z-index:92;display:none;background:rgba(3,7,10,.66);
+  -webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.cmask.on{display:block}
+.cmodal{position:fixed;z-index:93;left:50%;top:50%;display:none;transform:translate(-50%,-50%);
+  width:min(900px,94vw);max-height:86vh;overflow:hidden;border:1px solid var(--rule);border-radius:14px;
+  background:var(--bg);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.cmodal.on{display:flex;flex-direction:column;animation:cpop .18s ease-out}
+@keyframes cpop{from{opacity:0;transform:translate(-50%,-48%) scale(.985)}to{opacity:1;transform:translate(-50%,-50%)}}
+body.lock{overflow:hidden}
+.cmodal-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+  padding:16px 20px 13px;border-bottom:1px solid var(--rule);background:var(--bg2)}
+.cmodal-k{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--accent);margin-bottom:4px}
+.cmodal-hd h2{margin:0;font-size:16px;letter-spacing:-.01em}
+.cmodal-x{flex:none;width:28px;height:28px;border-radius:8px;border:1px solid var(--rule);
+  background:transparent;color:var(--muted);font-size:13px;cursor:pointer;line-height:1}
+.cmodal-x:hover{border-color:var(--accent);color:var(--accent)}
+.cmodal-body{overflow:auto;padding:18px 22px 22px}
+
+.sim-params{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:8px 16px;margin-bottom:14px}
+.sim-params label{font-family:var(--mono);font-size:10px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+.sim-params b{color:var(--ink);font-weight:600}
+.sim-params input[type=range]{width:100%;accent-color:var(--accent);height:14px}
+.sim-out{display:grid;grid-template-columns:1fr 318px;gap:14px}
+.sim-stage{border:1px solid var(--rule);border-radius:10px;overflow:hidden;
+  background:var(--stage);position:relative}
+.sim-stage svg{display:block;width:100%;height:auto;background:none;border:none}
+.sim-ch{cursor:pointer}
+.sim-ch:hover rect{stroke-width:2}
+.sim-ch text{pointer-events:none}
+.sim-pop{position:absolute;z-index:6;width:262px;padding:9px 11px;border-radius:9px;
+  border:1px solid var(--rule);background:var(--bg2);box-shadow:0 8px 24px rgba(0,0,0,.22);
+  font-size:11px;line-height:1.55;color:var(--inknav);opacity:0;pointer-events:none;
+  transform:translateY(-4px);transition:opacity .12s ease,transform .12s ease}
+.sim-pop.show{opacity:1;transform:translateY(0)}
+.sim-pop .pop-h{display:flex;align-items:center;gap:7px;font-family:var(--mono);margin-bottom:3px}
+.sim-pop .pop-h b{font-size:12px;letter-spacing:.02em}
+.sim-pop .k-cache{color:var(--cache)} .sim-pop .k-mem{color:var(--mem)}
+.sim-pop .k-bi{color:var(--bi)} .sim-pop .k-io{color:var(--io)} .sim-pop .k-dim{color:var(--dim)}
+.sim-pop .pop-side{font-family:var(--mono);font-size:9px;padding:1px 7px;border-radius:999px;
+  border:1px solid var(--rule);color:var(--muted);white-space:nowrap}
+.sim-pop .pop-side.host{color:var(--mem);border-color:var(--mem)}
+.sim-pop .pop-side.dev{color:var(--bi);border-color:var(--bi)}
+.sim-pop .pop-dir{font-family:var(--mono);font-size:10px;color:var(--accent);margin-bottom:4px}
+.sim-pop .pop-cnt{margin-top:6px;padding-top:5px;border-top:1px dashed var(--rule);
+  font-family:var(--mono);font-size:9.5px;color:var(--muted)}
+.sim-side{display:flex;flex-direction:column;gap:8px;min-width:0}
+.sim-stats{display:flex;flex-wrap:wrap;gap:10px;font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.sim-stats b{color:var(--accent);font-weight:600}
+.sim-side pre{margin:0;max-height:232px;overflow:auto;font-size:10.2px;line-height:1.55;padding:10px 12px;white-space:pre-wrap;word-break:break-all}
+.sim-log{border:1px solid var(--rule);border-radius:8px;background:var(--bg3);overflow:hidden;margin-top:12px}
+.sim-log summary{display:flex;align-items:center;gap:6px;padding:6px 10px;cursor:pointer;
+  font-family:var(--mono);font-size:10.5px;color:var(--muted);list-style:none;user-select:none}
+.sim-log summary::-webkit-details-marker{display:none}
+.sim-log summary::before{content:"▸";font-size:9px;color:var(--accent);transition:transform .15s}
+.sim-log[open] summary::before{transform:rotate(90deg)}
+.sim-log summary:hover{color:var(--ink)}
+.sim-log summary b{color:var(--accent);font-weight:600}
+.sim-log pre{max-height:216px;border-top:1px solid var(--rule);white-space:pre;word-break:normal;
+  font-size:10px;background:var(--bg2)}
+html[data-theme="light"] .sim-log pre{background:#fff}
+.sim-check{list-style:none;padding:0;margin:0;font-family:var(--mono);font-size:10.5px}
+.sim-check li{padding:2px 0;color:var(--muted);white-space:normal;word-break:break-word}
+.sim-check li.ok{color:var(--accent)}
+.sim-check li.bad{color:var(--bi)}
+@media (max-width:980px){.sim-out{grid-template-columns:1fr}}
+
+footer{margin-top:80px;padding-top:28px;border-top:1px solid var(--rule);
+  font-size:12.5px;color:var(--muted)}
+footer h2{font-size:15px;border:none;margin-bottom:10px;padding:0}
+footer ol{padding-left:20px}
+footer li{margin:8px 0;font-size:12.5px;color:var(--inknav)}
+footer a{word-break:break-all}
+
+@media (max-width:1080px){
+  nav.toc{display:none}
+  main{padding:0 20px 80px;max-width:none}
+  .g4,.g3{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:640px){
+  body{font-size:15px}
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  h2{font-size:20px}
+}
+@media (min-width:1700px){
+  :root{--wrap:1660px}
+  .shell{max-width:1880px}
+  main p,main li{max-width:min(100%,1260px)}
+}
+@media print{
+  :root{--bg:#fff;--bg2:#f6f8fa;--bg3:#eef2f6;--ink:#101820;--muted:#55606c;
+    --rule:#d3dae1;--accent:#0b7a68;--cache:#a35c00;--mem:#0b7a68;--bi:#a8204a;--io:#4b3fb5;--dim:#6b7683}
+  nav.toc{display:none} main{max-width:none;padding:0}
+  section{page-break-before:auto}
+  figure svg{background:#fff}
+  .table-wrap{max-height:none;overflow:visible;border-color:#d3dae1}
+  a{color:inherit}
+}
+</style>
+</head>
+<body>
+<button id="themeBtn" class="themebtn" role="switch" aria-checked="false" title="切换深色/浅色"><span class="ic light-ic"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.9"/><path d="M8 1.6v1.5M8 12.9v1.5M1.6 8h1.5M12.9 8h1.5M3.5 3.5l1 1M11.5 11.5l1 1M12.5 3.5l-1 1M4.5 11.5l-1 1"/></svg></span><span class="ic dark-ic"><svg viewBox="0 0 16 16" aria-hidden="true" class="moon"><path d="M10.9 2.3a5.9 5.9 0 1 0 2.8 8.2 6.2 6.2 0 0 1-2.8-8.2z"/></svg></span></button>
+<header class="simpg-hd">
+  <div>
+    <div class="simpg-kicker">CXL 3.2 · Interactive Simulator</div>
+    <h1>CXL Trace · Sim</h1>
+    <p>15 条事务流 · 参数可标定 · 状态机自检 · 错误注入 · 按通道过滤 · 事务解读</p>
+    <p class="simpg-note"><b>模型说明：</b>时间为<strong>示意参数</strong>（ns），t 取<strong>发送点</strong>，接收与处理时间另计；
+      播放顺序只是讲解顺序，<strong>同一事务以 ID 相同为准</strong>（Tag / CQID / UQID / BI-ID）。</p>
+    <p class="simpg-note req"><b>阅读前提：</b>需要具备 CXL <strong>Type 1 / 2 / 3</strong> 的差异，
+      以及 <strong>H2D / D2H / M2S / S2M</strong> 四条方向通道与常见消息（Req / Rsp / Data / NDR / DRS / BISnp / BIRsp）的基础；
+      不熟请先看 <a href="cxl32-trace-atlas.html#s2">§2 设备类型</a> 与 <a href="cxl32-trace-atlas.html#s6">§6 mem 事务流</a>。</p>
+  </div>
+  <nav class="simpg-links">
+    <a href="cxl32-trace-atlas.html">← 返回图谱</a>
+    <a href="cxl32-trace-atlas.html#s7-5">§7.5 说明</a>
+    <a href="cxl32-trace-atlas.html#s7-3">§7.3 生成器</a>
+    <a href="#changelog" data-clog="1">更新日志</a>
+  </nav>
+</header>
+
+<main class="simpg-main">
+<div class="sim">
+  <div class="sim-ctl">
+    <div class="sim-flows" id="sim-flows"></div>
+    <label class="sim-inj">注入
+      <select id="sim-inject">
+        <option value="none">无</option>
+      </select>
+    </label>
+    <span class="sim-injst" id="sim-inj-state"></span>
+    <button class="sim-run" id="sim-run">▶ 重新生成</button>
+  </div>
+  <div class="sim-params" id="sim-params"></div>
+  <div class="sim-desc" id="sim-desc"></div>
+  <div class="sim-arch">
+    <div class="sim-typebar">
+      <span class="sim-typelab">设备类型</span>
+      <span class="sim-types" id="sim-types" role="group" aria-label="设备类型"></span>
+      <span class="sim-type-note" id="sim-type-note"></span>
+    </div>
+    <svg id="sim-arch-svg" viewBox="0 0 960 574" role="img" aria-label="CXL 系统架构"></svg>
+  </div>
+  <div class="sim-play">
+    <span class="sim-filter" id="sim-filter" role="group" aria-label="按通道过滤"></span>
+    <span class="sim-sep"></span>
+    <button id="sim-prev" title="上一步">◀</button>
+    <button id="sim-play-btn" class="primary" title="播放 / 暂停">▶ 播放</button>
+    <button id="sim-next" title="下一步">▶</button>
+    <span class="sim-step" id="sim-step">0 / 0</span>
+    <span class="sim-now" id="sim-now">—</span>
+    <span class="sim-hint">点事件块 → 事务解读 · 高亮 = 经过的构件</span>
+  </div>
+  <div class="sim-out">
+    <div class="sim-stage">
+      <svg id="sim-svg" viewBox="0 0 960 560" role="img" aria-label="interactive CXL trace"></svg>
+      <div class="sim-pop" id="sim-pop" role="tooltip"></div>
+    </div>
+    <div class="sim-side">
+      <div class="sim-stats" id="sim-stats"></div>
+      <ul class="sim-check" id="sim-check"></ul>
+    </div>
+  </div>
+  <details class="sim-log" id="sim-log">
+    <summary>原始日志 · JSONL · 每行一个事件　<b id="sim-log-n"></b></summary>
+    <pre id="sim-json"></pre>
+  </details>
+</div>
+<div class="sim-modal" id="sim-modal" aria-hidden="true">
+  <div class="sim-modal-box" role="dialog" aria-modal="true" aria-labelledby="sim-modal-t">
+    <div class="sim-modal-hd">
+      <h4 id="sim-modal-t">事务解读</h4>
+      <button class="sim-modal-x" id="sim-modal-x" aria-label="关闭">✕</button>
+    </div>
+    <div class="sim-modal-bd" id="sim-modal-bd"></div>
+  </div>
+</div>
+
+<section class="appx-sec">
+  <h3>设备类型 × 事务流：谁在用哪条流</h3>
+  <p>同一条流在不同设备上出现的频率差别很大。把 <strong>CPU / GPU / attached memory / AI 加速器 / DPU / 交换机</strong>
+  与 15 条流程对齐之后，就能反推“这段 trace 里该出现什么、不该出现什么”。</p>
+  <table class="appx">
+    <thead><tr><th>设备类型</th><th>典型角色</th><th>主用事务流</th><th>解读</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="k">CPU（Host）</td><td>Home agent，发起方</td>
+        <td class="m">M2S.Req / RwD → S2M.NDR / DRS</td>
+        <td>一致性终点；读设备内存只花一次往返，但主机侧不保留 cache 语义</td>
+      </tr>
+      <tr>
+        <td class="k">GPU（Type-2）</td><td>Cache agent + 本地 HBM</td>
+        <td class="m">D2H.Req RdOwn → H2D.Rsp GO + H2D.Data</td>
+        <td>要先拿到独占副本才敢写；GO 与 Data 走不同通道，顺序不保证，脏数据另走 D2H.Data</td>
+      </tr>
+      <tr>
+        <td class="k">Attached memory（Type-3）</td><td>纯内存，无 cache</td>
+        <td class="m">M2S.Req / RwD → S2M.DRS / NDR（HDM-H）</td>
+        <td>最省的一致性格式：没有 D2H/H2D，也没有 BISnp；延迟 ≈ 一次 SerDes + media</td>
+      </tr>
+      <tr>
+        <td class="k">AI 加速器（Type-2 + HDM-DB）</td><td>大 Dev$ + Snoop Filter</td>
+        <td class="m">S2M.BISnp → M2S.BIRsp；Bias Flip；MemSpecRd</td>
+        <td>读前先把主机副本打掉；权重页可 Bias 翻转为本地，推测读用来抢带宽</td>
+      </tr>
+      <tr>
+        <td class="k">DPU / SmartNIC（Type-1/2）</td><td>小 cache、DMA 为主</td>
+        <td class="m">H2D.Req snoop → D2H.Rsp；IO.TLP</td>
+        <td>设备缓存小，主要靠主机 snoop 被动失效；CXL.io 流量占比明显高于其他角色</td>
+      </tr>
+      <tr>
+        <td class="k">CXL Switch / MLD（3.x）</td><td>多主机共享</td>
+        <td class="m">上述 mem 流 + 跨设备 BISnp</td>
+        <td>共享行必须靠 BISnp / BIRsp 收敛，软件不再负责显式 flush</td>
+      </tr>
+    </tbody>
+  </table>
+  <ul class="appx-notes">
+    <li>只扩容、不共享 → <strong>HDM-H</strong>：没有一致性开销，成本最低。</li>
+    <li>设备要写 host 内存 → <strong>HDM-D / HDM-DB</strong>：贵在 GO 与 Data 两次跨链路。</li>
+    <li>一台主机多张卡、共享同一行 → <strong>HDM-DB</strong>：用 BISnp 代替软件 flush。</li>
+    <li>设备侧缓存大且访问集中 → <strong>Bias Flip + MemSpecRd</strong>：把多次往返摊成一次迁移。</li>
+  </ul>
+</section>
+
+
+<section class="appx-sec">
+  <h3>自检覆盖表：每条规则靠什么证伪</h3>
+  <p>只有能被反例触发的规则才算“检查”。下表列出 17 条规则各自需要的反面样本，以及页面上可直接复现的方式
+  （<strong>注入</strong> = 下拉里选，<strong>场景</strong> = 现成流程就能看到，<strong>待构造</strong> = 需要改事件，目前只在 CLI 侧手工验证）。</p>
+  <table class="appx">
+    <thead><tr><th>#</th><th>检查项</th><th>反面样本</th><th>复现方式</th></tr></thead>
+    <tbody>
+      <tr><td class="m">1</td><td>同一地址混用 HDM-D 与 HDM-DB 机制</td><td>HDM-D 流里插一条 BISnp</td><td>注入 · 向 HDM-D 注入 BI</td></tr>
+      <tr><td class="m">2</td><td>HDM-H 区域出现 Cmp-S/E/M 或 BI 消息</td><td>给 HDM-H 读加一个 Cmp-E</td><td>待构造</td></tr>
+      <tr><td class="m">3</td><td>Fwd 的 Tag 不是仍在途的 CQID</td><td>把 MemRdFwd 的 Tag 改成 0x91</td><td>注入 · MemRdFwd 用错 Tag</td></tr>
+      <tr><td class="m">4</td><td>68B Flit 下出现 BISnp / BIRsp</td><td>把协商模式改成 68B</td><td>注入 · 68B 下出现 BISnp</td></tr>
+      <tr><td class="m">5</td><td>BIRsp 无同地址、同 BI-ID/BITag 的 BISnp</td><td>删掉 BISnp，只留 BIRsp</td><td>注入 · 删掉 BISnp</td></tr>
+      <tr><td class="m">6</td><td>在途 CQID 被复用</td><td>未收 GO 就再发一条同 CQID 请求</td><td>注入 · 在途 CQID 复用</td></tr>
+      <tr><td class="m">7</td><td>被阻塞的请求期间 DRS/NDR 仍能前进</td><td>X 卡在 SF、Y 的回写与 Cmp 照常推进</td><td>场景 · SF Victim</td></tr>
+      <tr><td class="m">9</td><td>MLD 场景缺 LD-ID</td><td>多 LD 下漏 LD-ID</td><td>待覆盖（当前无 MLD 场景）</td></tr>
+      <tr><td class="m">10</td><td>MemSpecRd 带 Tag / CQID</td><td>给推测读加 Tag</td><td>待构造</td></tr>
+      <tr><td class="m">11</td><td>BISnp 未闭环</td><td>只发 BISnp 不回 BIRsp</td><td>场景 · 注入 bisnp 后的 HDM-D 流（不可判定）</td></tr>
+      <tr><td class="m">12</td><td>线上 DRS 不带 Tag</td><td>把推测读的回包画成 DRS</td><td>待构造</td></tr>
+      <tr><td class="m">13</td><td>同一 Tag 绑到两个地址</td><td>X 与 Y 共用 0x30</td><td>待构造</td></tr>
+      <tr><td class="m">14</td><td>事务未闭合</td><td>删掉 Cmp / GO / BIRsp</td><td>注入 · 删掉 BISnp 的连带结果</td></tr>
+      <tr><td class="m">15</td><td>孤立或早到完成</td><td>完成先于请求到达</td><td>待构造</td></tr>
+      <tr><td class="m">16</td><td>重复完成 / 重复响应</td><td>同一 BI-ID/BITag 回两次 BIRsp</td><td>注入 · 重复 BIRsp</td></tr>
+      <tr><td class="m">17</td><td>Tag / UQID / BI-ID 在途重用</td><td>未闭合即复用同一 ID</td><td>注入 · 在途 CQID 复用（同机制）</td></tr>
+      <tr><td class="m">—</td><td>不可判定：缺 BI-ID/BITag / 缺 Tag / 缺 CQID</td><td>BISnp 不带 BI 字段</td><td>注入 · 向 HDM-D 注入 BI</td></tr>
+    </tbody>
+  </table>
+  <ul class="appx-notes">
+    <li>PASS 的判定是“适用规则全部通过 + 所有事务闭合”，不是“没报错”。</li>
+    <li>0 命中不再等同于通过：没有对应结构的注入会明确标“注入未生效”。</li>
+    <li>标“待构造”的规则由 <code>cxl_trace_gen.py</code> 承接，可用 <code>--inject</code> 或手改 JSONL 触发。</li>
+  </ul>
+</section>
+
+</main>
+<footer class="simpg-foot">
+  同一套模型的两个入口：本页是浏览器内的交互版（<code>sim.js</code>，纯前端）；
+  命令行版是 <code>cxl_trace_gen.py</code>（15 条流程、17 条自检规则、可导出 JSONL）。
+  正文里的模型与图形见 <a href="cxl32-trace-atlas.html">CXL Trace 图谱</a> ·
+  <a href="#changelog" data-clog="1">更新日志</a>
+</footer>
+
+<div class="cmask" id="clogMask"></div>
+<div class="cmodal" id="clogModal" role="dialog" aria-modal="true" aria-label="更新日志">
+  <div class="cmodal-hd">
+    <div><div class="cmodal-k">Changelog · v1.0 → v1.4</div><h2>更新日志</h2></div>
+    <button class="cmodal-x" type="button" aria-label="关闭">✕</button>
+  </div>
+  <div class="cmodal-body">
+
+<div class="clog" id="changelog">
+  <p>按功能里程碑划分。<strong>协议一致性</strong>类修正单独标注 —— 这类改动会让旧 trace 的结论失效，升级后请重跑 <code>cxl_trace_gen.py check</code>。</p>
+
+
+  <div class="clog-item now">
+    <div class="clog-meta"><span class="clog-v">v1.4</span><span class="clog-d">2026-12-13</span><span class="clog-tag">当前</span></div>
+    <div class="clog-body">
+      <h4>事务状态检查与覆盖扩展（P1 / P2）</h4>
+      <ul>
+        <li><b>稳定事件 ID</b>：e1…eN 贯穿时间图、架构标注、事务解读表格与自检信息，注入前后都指向同一事件。</li>
+        <li><b>事务状态机</b>：按事件顺序维护 mem / cache / snoop / BI 四类在途事务，检查未闭合、孤立、早到、重复完成与在途 ID 重用；缺 Tag / CQID / BI-ID 时单独标“不可判定”。</li>
+        <li><b>区域与链路约束</b>：按场景声明 HDM 等级与 flit 模式，HDM-H 不得出现 Cmp-S/E/M 与 BI，68B 不得出现 BISnp。</li>
+        <li><b>注入按场景启用</b>：下拉只列当前场景适用的注入，并显示“是否生效 / 命中规则 / 实际违规”；没有结构的注入明确标未生效。</li>
+        <li><b>新增 5 条场景</b>：HDM-DB 脏副本回写、CleanEvict、WritePull 三段式、GO/Data 反序、并发 + CQID 合法重用。</li>
+        <li><b>阅读体验</b>：首屏标明教学模型与时间为示意参数；t 统一为发送点；表格改为“发送方 → 接收方”，并新增事务列与初始状态。</li>
+        <li><b>自检覆盖表</b>：17 条规则逐条给出反面样本与复现方式。</li>
+        <li><b>Bias 模型</b>：新增 Device Bias 本地访问（零线上消息）与 Bias 回翻两条流程，图谱 §6.8 配状态图与“没消息≠丢包”的判断技巧。</li>
+        <li><b>架构图按设备类型切换</b>：Type 1（仅缓存）/ Type 2（缓存 + 内存）/ Type 3（内存扩展）三档，缺的构件自动淡化并给出规范出处。</li>
+        <li><b>Home Agent 拆分</b>：原“内存控制器 / HDM-H 的家”改为 <code>Home Agent（HA）</code>＋<code>Host Memory（DDR）</code> —— HA 负责 HDM 解码与一致性仲裁，内存控制器只落 DRAM。</li>
+        <li><b>箭头避让</b>：架构图的流向箭头按链路长度缩放（&lt; 7px 只画粗线），ARB/MUX 扇出拆成三个起点；时间图的因果箭头在紧凑间距下自动缩小，块标题按列宽自适应。</li>
+        <li><b>CLI 对齐</b>：<code>cxl_trace_gen.py</code> 同步 13 条流程与规则 14–17，两端标准场景判定一致。</li>
+        <li><b>原始日志可折叠</b>：JSONL 从右侧窄栏移到时间图下方，改为默认收起的日志条（<code>&lt;details&gt;</code>），展开后每行一个事件、不折行，宽度足够直接对照 <code>cat *.jsonl</code>。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="clog-item">
+    <div class="clog-meta"><span class="clog-v">v1.3</span><span class="clog-d">2026-12-13</span></div>
+    <div class="clog-body">
+      <h4>协议一致性修正（P0）</h4>
+      <ul>
+        <li><b>HDM-H 读</b>：补设备内部取数事件，说明与步骤明确“纯读只回 DRS，没有 Cmp / NDR”。</li>
+        <li><b>HDM-H 写</b>：补内部写事件，Cmp 只表示协议完成，与“落盘持久化”脱钩。</li>
+        <li><b>HDM-DB 读</b>：固定为 clean 副本示例，初始态 S、最新数据在 media；BISnpData 与 BIRspI 都带 BI-ID / BITag，可逐事件追踪闭环。</li>
+        <li><b>HDM-D 读</b>：MemRdFwd（Tag = 在途 CQID）与本地读、填充拆成独立事件，Fwd 不含数据。</li>
+        <li><b>SF Victim</b>：目标 X、victim Y、BI 事务、回写事务分开标识；写明“回写早于 Cmp 是调度选择”。</li>
+        <li><b>Bias Flip</b>：Bias 切换点固定在 Fwd 到达之后，并标注 CQID 释放。</li>
+        <li><b>cache RdOwn</b>：区分 requester（CQID）与 peer（UQID）；事务解读时序图切成三列，GO 与 Data 齐备后才完成。</li>
+        <li><b>MemSpecRd</b>：去掉无 Tag 的线上 MemData，改为设备内部预取 + 丢弃分支；只有 demand read 收得到 Cmp-E + 数据。</li>
+        <li><b>自检</b>：规则扩到 13 条（新增 11 探测闭环 / 12 无 Tag DRS / 13 Tag 串单；规则 3 收紧为“在途 CQID”）。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="clog-item">
+    <div class="clog-meta"><span class="clog-v">v1.2</span><span class="clog-d">2026-12</span></div>
+    <div class="clog-body">
+      <h4>场景应用解读</h4>
+      <ul>
+        <li>每条流程右侧新增「典型载体 · 应用解读」，覆盖内存扩展卡、GPU、AI 加速器等具体用法。</li>
+        <li>页尾新增「设备类型 × 事务流」对照表：CPU / GPU / attached memory / AI 加速器 / DPU / 交换机 / MLD。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="clog-item">
+    <div class="clog-meta"><span class="clog-v">v1.1</span><span class="clog-d">2026-12</span></div>
+    <div class="clog-body">
+      <h4>独立成页与交互</h4>
+      <ul>
+        <li>从图谱 §7.5 内联改为独立页 <code>cxl32-sim.html</code>，图谱侧保留目录栏、Hero、§7.5 三处入口。</li>
+        <li>新增<b>事务解读</b>弹窗：一句话结论 + 时间与两个方向的形状 + 逐行表格。</li>
+        <li>播放条新增<b>按通道过滤</b>（全部 / .cache / .mem / 设备内部），单步与播放都会跳过被过滤的事件。</li>
+        <li>横轴通道列头可点出弹窗，说明通道语义、发起侧与本场景事件数。</li>
+        <li>通道按 Host → Device / Device → Host / 设备内部 归类，统计条给出两侧计数。</li>
+        <li>架构视图补 ARB/MUX 与 PHY，分别归入 HOST 侧与设备侧；新增步骤标注框、发起方定位与数据流 / 控制流箭头。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="clog-item">
+    <div class="clog-meta"><span class="clog-v">v1.0</span><span class="clog-d">2026-12</span></div>
+    <div class="clog-body">
+      <h4>首版</h4>
+      <ul>
+        <li>8 条事务流（HDM-H 读/写、HDM-DB/HDM-D 读、SF Victim、Bias Flip、cache RdOwn、MemSpecRd）。</li>
+        <li>7 个延迟参数滑块、3 种错误注入、架构与时间图联动、深浅主题。</li>
+      </ul>
+    </div>
+  </div>
+</div>
+  </div>
+</div>
+
+<script>
+/* 深色 / 浅色主题切换：记忆偏好，默认跟随系统 */
+(function () {
+  "use strict";
+  var KEY = "cxltrace-theme";
+
+  function apply(t) {
+    document.documentElement.setAttribute("data-theme", t);
+    var b = document.getElementById("themeBtn");
+    if (b) {
+      b.setAttribute("aria-checked", t === "dark" ? "true" : "false");
+      b.setAttribute("title", t === "light" ? "当前：浅色 · 点击切到深色" : "当前：深色 · 点击切到浅色");
+    }
+  }
+
+  function stored() {
+    try { return localStorage.getItem(KEY); } catch (e) { return null; }
+  }
+
+  function save(t) {
+    try { localStorage.setItem(KEY, t); } catch (e) { /* file:// 下可能禁止，忽略 */ }
+  }
+
+  var hash = /theme=(light|dark)/.exec(location.hash || "");
+  var pref = hash ? hash[1] : stored();
+  if (!pref) {
+    pref = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches
+      ? "light" : "dark";
+  }
+  apply(pref);
+
+  function init() {
+    var b = document.getElementById("themeBtn");
+    if (!b) return;
+    b.addEventListener("click", function () {
+      var next = document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light";
+      apply(next);
+      save(next);
+    });
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+
+</script>
+<script>
+/* CXL trace 在线仿真器 —— 与 cxl_trace_gen.py 同构的最小 JS 实现 */
+(function () {
+  "use strict";
+
+  var LAT = { ser: 2, prop: 8, dev_q: 10, media: 55, snoop: 25, bi: 30, host_q: 6 };
+  var HPA_X = "0x3f2a1c40", HPA_Y = "0x3f2a1c80", HPA_H = "0x80000000";
+  function ow() { return LAT.ser + LAT.prop; }
+  function dv() { return LAT.dev_q + LAT.media; }
+  function E(t, ch, op, o) {
+    var e = o || {};
+    e.t = Math.round(t * 10) / 10; e.ch = ch; e.op = op; return e;
+  }
+
+  var FLOWS = {
+    hdm_h_read: {
+      label: "HDM-H 读", mode: "H", need: { MemRd: "drs" },
+      init: "设备 media 持有 X 的最新值；主机不缓存该行",
+      desc: "HDM-H 由主机侧分配 Tag，请求是「无 SnpType 的纯读」。这类读的完成只有数据（DRS）：没有 Cmp、也没有 NDR —— 所以这条流里看不到任何 NDR 事件。数据由设备本地 media 提供。",
+      steps: [
+        "HA 从 HDM-H 表项分配 Tag=0x1f，发 MemRd（64B · 无 SnpType）",
+        "设备 HDM Decoder 把 HPA 解成 DPA",
+        "media 读出 64B（设备内部，不上链）",
+        "S2M.DRS 回 MemData —— 纯读的唯一完成",
+        "Tag=0x1f 释放（HDM-H 没有 Cmp 语义）"
+      ], fn: function () {
+      var t = LAT.host_q, e = [];
+      e.push(E(t, "M2S.Req", "MemRd", { addr: HPA_H, tag: "0x1f", txn: "X 读", note: "纯读：无 SnpType · 64B" }));
+      t += ow();
+      e.push(E(t, "Dev.Int", "Decode", { addr: HPA_H, dpa: "0x01a3_0000", txn: "X 读", note: "HDM Decoder: HPA→DPA" }));
+      t += dv();
+      e.push(E(t, "Dev.Int", "Read", { addr: HPA_H, dpa: "0x01a3_0000", txn: "X 读", note: "media 读 64B（不上链）" }));
+      t += ow();
+      e.push(E(t, "S2M.DRS", "MemData", { tag: "0x1f", txn: "X 读", note: "唯一完成：读只回数据" }));
+      return e;
+    } },
+    hdm_h_write: {
+      label: "HDM-H 写", mode: "H", need: { MemWr: "ndr" },
+      init: "设备 media 持有 X；本次整行覆盖 64B",
+      desc: "写没有数据要回，但必须回 Cmp。Cmp 表示该写在设备侧已经完成，不代表“落盘持久化”—— 持久化取决于设备自己的策略，不属于本事务的协议语义。",
+      steps: [
+        "M2S.RwD：整行 64B 写 + Tag=0x20（请求与数据同一事件）",
+        "设备侧完成该写（内部顺序，不需要 Read-Modify-Write）",
+        "S2M.NDR 回 Cmp：同一 Tag 的协议完成",
+        "写事务闭合，Tag=0x20 释放"
+      ], fn: function () {
+      var t = LAT.host_q, e = [];
+      e.push(E(t, "M2S.RwD", "MemWr", { addr: HPA_H, tag: "0x20", txn: "X 写", note: "整行 64B + Tag，无回读" }));
+      t += dv();
+      e.push(E(t, "Dev.Int", "Write", { addr: HPA_H, dpa: "0x01a3_0000", txn: "X 写", note: "设备侧完成写（内部）" }));
+      t += ow();
+      e.push(E(t, "S2M.NDR", "Cmp", { tag: "0x20", txn: "X 写", note: "同一 Tag 的完成，非持久化承诺" }));
+      return e;
+    } },
+    hdm_db_read: {
+      label: "HDM-DB 读", mode: "DB", need: {},
+      init: "主机持 X 的 S（clean）副本 · 最新数据在设备 media",
+      desc: "初始条件：主机侧该行为 S（clean 副本），最新数据在设备 media。设备用 BISnp 探测主机，主机只需把 clean 副本降为 I（不回写），BIRspI 带同一个 BI-ID / BITag 闭环，随后设备读本地 media 并填成 E。",
+      steps: [
+        "初始：主机持有 S（clean）副本，最新数据在设备 media",
+        "RdAny 查 SF → Hit：主机可能还有副本，不能直接读",
+        "S2M.BISnp BISnpData（BI-ID=0x3 · BITag=0x51）探测该行",
+        "主机把 S 降为 I（clean 副本直接丢弃，不需要回写）",
+        "M2S.BIRsp BIRspI，带同一 BI-ID / BITag → 探测闭环",
+        "读本地 media，Dev$ 填充为 E，BI 事务释放"
+      ], fn: function () {
+      var t = 0, e = [];
+      e.push(E(t, "Dev.Int", "SF.Lookup", { addr: HPA_X, txn: "BI", note: "RdAny 查 SF：Hit，主机持 S 副本" }));
+      t += 2;
+      e.push(E(t, "S2M.BISnp", "BISnpData", { addr: HPA_X, bi: "0x3", bitag: "0x51", txn: "BI", note: "clean 副本：只降级不回写" }));
+      t += ow() + LAT.snoop + ow();
+      e.push(E(t, "M2S.BIRsp", "BIRspI", { addr: HPA_X, bi: "0x3", bitag: "0x51", txn: "BI", note: "同 BI-ID/BITag：S→I 闭环" }));
+      t += 2;
+      e.push(E(t, "Dev.Int", "Read", { addr: HPA_X, dpa: "0x02b1_0000", txn: "X 读", note: "读本地 media（最新数据在此）" }));
+      t += dv();
+      e.push(E(t, "Dev.Int", "Fill", { addr: HPA_X, state: "E", txn: "X 读", note: "Dev$ 填充 E，BI 事务释放" }));
+      return e;
+    } },
+    hdm_db_dirty: {
+      label: "HDM-DB 脏副本", mode: "DB", need: { MemRd: "both", MemWr: "ndr" },
+      init: "主机持 X 的 M（脏）副本 · media 仍是旧值，最新数据在主机",
+      desc: "同一个探测，脏副本就多一笔回写：BISnpData 要数据，主机必须把脏行写回设备内存（MemWr，自己的 Tag），等 Cmp 回来后再回 BIRspI 闭环。设备拿到闭环才读 media —— 此时 media 才是最新值。",
+      steps: [
+        "初始：主机持 M（脏）副本，最新数据在主机，media 是旧值",
+        "RdAny 查 SF → Hit，发现主机是 M",
+        "S2M.BISnp BISnpData（BI-ID=0x4 · BITag=0x61）：要数据",
+        "主机回写脏行：M2S.RwD MemWr（Tag=0x41）",
+        "S2M.NDR Cmp(0x41)：回写完成（与 BI 是两笔事务）",
+        "M2S.BIRsp BIRspI（同 BI-ID/BITag）→ 探测闭环",
+        "读 media（此时才是最新值），Dev$ 填充 E"
+      ], fn: function () {
+      var t = 0, e = [];
+      e.push(E(t, "Dev.Int", "SF.Lookup", { addr: HPA_X, txn: "BI", note: "RdAny 查 SF：Hit，主机持 M" }));
+      t += 2;
+      e.push(E(t, "S2M.BISnp", "BISnpData", { addr: HPA_X, bi: "0x4", bitag: "0x61", txn: "BI", note: "要数据：主机必须回写" }));
+      t += ow() + LAT.snoop;
+      e.push(E(t, "M2S.RwD", "MemWr", { addr: HPA_X, tag: "0x41", txn: "回写", note: "64B 脏数据回写" }));
+      t += dv();
+      e.push(E(t, "S2M.NDR", "Cmp", { tag: "0x41", txn: "回写", note: "回写完成" }));
+      t += ow();
+      e.push(E(t, "M2S.BIRsp", "BIRspI", { addr: HPA_X, bi: "0x4", bitag: "0x61", txn: "BI", note: "主机降 I，探测闭环" }));
+      t += 2;
+      e.push(E(t, "Dev.Int", "Read", { addr: HPA_X, dpa: "0x02b1_0000", txn: "X 读", note: "media 现在是最新值" }));
+      t += dv();
+      e.push(E(t, "Dev.Int", "Fill", { addr: HPA_X, state: "E", txn: "X 读", note: "Dev$ 填充 E" }));
+      return e;
+    } },
+    hdm_d_read: {
+      label: "HDM-D 读", mode: "D", need: {},
+      init: "设备 media 持有 X · False Sharing 不存在（无 SF）",
+      desc: "HDM-D 没有 Snoop Filter：设备只能先问主机（D2H.Req）。主机用 MemRdFwd 放行，Fwd 的 Tag 就是仍在途的 CQID，Meta0 携带当前状态；Fwd 只是“放行 + 状态”，数据来自设备按 DPA 读的本地 media，不回主机。",
+      steps: [
+        "Dev$ miss → 查 Bias[X] = Host：设备不能自己说了算",
+        "D2H.Req RdAny，占主机 CQID=0x40",
+        "主机 snoop 本地 cache，解析一致性（主机内部）",
+        "M2S.Req MemRdFwd，Tag=0x40（= 在途 CQID），Meta0=I",
+        "按 DPA 读本地 memory（数据源是设备 media）",
+        "Dev$ 填充、CQID=0x40 释放；Bias 仍为 Host"
+      ], fn: function () {
+      var t = 0, e = [];
+      e.push(E(t, "Dev.Int", "Bias.Lookup", { addr: HPA_X, txn: "X 读", note: "Bias[X]=Host：必须先问主机" }));
+      t += 2;
+      e.push(E(t, "D2H.Req", "RdAny", { addr: HPA_X, cqid: "0x40", txn: "cache 请求", note: "占主机 CQID=0x40" }));
+      t += ow() + LAT.host_q + LAT.snoop;
+      e.push(E(t, "M2S.Req", "MemRdFwd", { addr: HPA_X, tag: "0x40", meta: "Meta0=I", txn: "cache 请求", note: "Tag=CQID：放行，不含数据" }));
+      t += ow();
+      e.push(E(t, "Dev.Int", "Read", { addr: HPA_X, dpa: "0x02b1_0000", txn: "X 读", note: "按 DPA 读本地 memory" }));
+      t += dv();
+      e.push(E(t, "Dev.Int", "Fill", { addr: HPA_X, state: "E", txn: "X 读", note: "Dev$ 填充，CQID 0x40 释放" }));
+      return e;
+    } },
+    sf_victim: {
+      label: "SF Victim", mode: "DB", need: { MemRd: "both", MemWr: "ndr" },
+      init: "SF 已满，victim Y 被选中 · 主机持 Y 为 M",
+      desc: "两笔事务并行：X 的读（Tag=0x30）被 SF 满卡住；Y 是选中的 victim，主机持它为 M 时必须先回写（Tag=0x31），等 Cmp(0x31) 与 BIRspI 都到齐，表项才真正腾出，X 才拿到 Cmp-E + MemData。规范只要求“BIRsp 之前完成回写”，本例把回写放在 Cmp 之后是调度选择。",
+      steps: [
+        "M2S.Req MemRd X（Tag=0x30 · 64B）：期望完成 = Cmp-E + MemData",
+        "SF Miss 且已满 → 选 victim Y（BI 事务 BITag=0x52）",
+        "S2M.BISnp BISnpInv Y（BI-ID=0x3）",
+        "主机持 Y 为 M → 先回写：M2S.RwD MemWr Y（Tag=0x31）",
+        "S2M.NDR Cmp(0x31)：Y 的写事务闭合",
+        "M2S.BIRsp BIRspI Y（同 BI-ID/BITag）→ 表项才腾出",
+        "SF Alloc X → 回 Cmp-E(0x30) 与 MemData(0x30)"
+      ], fn: function () {
+      var t = LAT.host_q, e = [];
+      e.push(E(t, "M2S.Req", "MemRd", { addr: HPA_X, tag: "0x30", txn: "X 读", note: "目标行 X，等 Cmp-E + 数据" }));
+      t += ow();
+      e.push(E(t, "Dev.Int", "SF.Lookup", { addr: HPA_X, txn: "BI", note: "SF Miss 且已满 → 选 Y 回收" }));
+      t += 2;
+      e.push(E(t, "S2M.BISnp", "BISnpInv", { addr: HPA_Y, bi: "0x3", bitag: "0x52", txn: "BI", note: "victim Y：要求失效" }));
+      t += ow() + LAT.snoop;
+      e.push(E(t, "M2S.RwD", "MemWr", { addr: HPA_Y, tag: "0x31", state: "I", txn: "回写", note: "主机持 Y 为 M：回写脏数据" }));
+      t += dv();
+      e.push(E(t, "S2M.NDR", "Cmp", { tag: "0x31", txn: "回写", note: "Y 的写完成（与 X 无关）" }));
+      t += ow();
+      e.push(E(t, "M2S.BIRsp", "BIRspI", { addr: HPA_Y, bi: "0x3", bitag: "0x52", txn: "BI", note: "同 BI 闭环：Y 探测结束" }));
+      t += 2;
+      e.push(E(t, "Dev.Int", "SF.Alloc", { addr: HPA_X, txn: "BI", note: "表项腾出，Alloc X" }));
+      t += dv();
+      e.push(E(t, "S2M.NDR", "Cmp-E", { addr: HPA_X, tag: "0x30", state: "E", txn: "X 读", note: "X 取得 E 所有权" }));
+      e.push(E(t + 11, "S2M.DRS", "MemData", { addr: HPA_X, tag: "0x30", txn: "X 读", note: "X 的数据，与 Cmp-E 独立" }));
+      return e;
+    } },
+    bias_flip: {
+      label: "Bias Flip", mode: "D", need: {},
+      init: "Bias[X] = Host · 设备预判 X 将长期本地访问",
+      desc: "设备用 RdOwnNoData 只要所有权、不要数据；主机用 MemRdFwd（Tag = CQID）完成这次 cache 请求。Fwd 到达之后设备才把 Bias[X] 翻成 Device 并释放 CQID —— 切换点必须在 Fwd 之后，否则后续访问会漏一致性。",
+      steps: [
+        "设备预判 X 将长期本地访问，触发 flip",
+        "D2H.Req RdOwnNoData（CQID=0x60）：只要所有权",
+        "主机 snoop 并把所有权交出（主机内部）",
+        "M2S.Req MemRdFwd，Tag=0x60（= CQID），完成 cache 请求",
+        "Fwd 到达后才写 Bias[X] := Device，释放 CQID=0x60",
+        "此后本地读写全部内部完成，链路上没有消息"
+      ], fn: function () {
+      var t = 0, e = [];
+      e.push(E(t, "Dev.Int", "Policy", { addr: HPA_X, txn: "flip", note: "预判长期本地访问" }));
+      t += 2;
+      e.push(E(t, "D2H.Req", "RdOwnNoData", { addr: HPA_X, cqid: "0x60", txn: "cache 请求", note: "只要所有权，不要数据" }));
+      t += ow() + LAT.host_q + LAT.snoop;
+      e.push(E(t, "M2S.Req", "MemRdFwd", { addr: HPA_X, tag: "0x60", txn: "cache 请求", note: "Fwd 到达 = 所有权到手" }));
+      t += 2;
+      e.push(E(t, "Dev.Int", "Bias.Write", { addr: HPA_X, txn: "flip", note: "Bias[X]:=Device，CQID 0x60 释放" }));
+      return e;
+    } },
+    bias_device_hit: {
+      label: "Device Bias 本地访问", mode: "D", need: {},
+      init: "Bias[X] = Device · 设备 Dev$ 持 X 为 M · 主机副本无效",
+      desc: "整条 trace 里没有任何一条线上消息 —— 只有 Dev.Int。这就是 Device Bias 的价值：设备在本地读写，主机不参与，链路全程空闲。只有当主机来访问时才会触发回翻。",
+      steps: [
+        "设备访问 X，先查 Bias 表 → Device",
+        "本地 Dev$ 命中：不需要任何一致性往返",
+        "本地写回，状态仍为 M，不上链",
+        "只有主机访问时才会触发回翻与数据回送"
+      ], fn: function () {
+      var t = 0, e = [];
+      e.push(E(t, "Dev.Int", "Bias.Lookup", { addr: HPA_X, txn: "本地访问", note: "Bias[X]=Device：设备说了算" }));
+      t += 2;
+      e.push(E(t, "Dev.Int", "Hit", { addr: HPA_X, dpa: "0x02b1_0000", txn: "本地访问", note: "Dev$ 命中，数据在本地" }));
+      t += 1;
+      e.push(E(t, "Dev.Int", "Write", { addr: HPA_X, dpa: "0x02b1_0000", state: "M", txn: "本地访问", note: "本地写回，仍为 M" }));
+      return e;
+    } },
+    bias_flip_back: {
+      label: "Bias 回翻", mode: "D", need: { MemRd: "drs" },
+      init: "Bias[X] = Device · 主机要读 X（主机副本无效）",
+      desc: "主机访问 Device-Bias 的行：请求走 mem 通道，设备侧就地服务并把 Bias 翻回 Host，数据用 DRS 回 —— 没有 D2H/H2D，也没有 BISnp。翻回之后主机副本重新有效。",
+      steps: [
+        "主机发 M2S.Req MemRd（Tag=0x80）",
+        "设备查 Bias[X] = Device → 主机副本无效，必须由设备交回",
+        "从 Dev$（或 media）取数据，不额外上链",
+        "Bias 表写 Host —— 从这一刻起主机副本有效",
+        "S2M.DRS 回数据，Tag 相同"
+      ], fn: function () {
+      var t = LAT.host_q, e = [];
+      e.push(E(t, "M2S.Req", "MemRd", { addr: HPA_X, tag: "0x80", txn: "X 读", note: "主机读 Dev-Bias 的行" }));
+      t += ow();
+      e.push(E(t, "Dev.Int", "Bias.Lookup", { addr: HPA_X, txn: "X 读", note: "Bias=Device：主机副本无效" }));
+      t += 1;
+      e.push(E(t, "Dev.Int", "Hit", { addr: HPA_X, dpa: "0x02b1_0000", txn: "X 读", note: "数据在 Dev$（或 media）" }));
+      t += 2;
+      e.push(E(t, "Dev.Int", "Bias.Write", { addr: HPA_X, txn: "回翻", note: "Bias[X] := Host，主机副本有效" }));
+      t += ow();
+      e.push(E(t, "S2M.DRS", "MemData", { tag: "0x80", txn: "X 读", note: "数据回主机，Tag 相同" }));
+      return e;
+    } },
+    cache_rd_own: {
+      label: "cache RdOwn", mode: "cache", need: {},
+      init: "Dev$ X 无效 · peer cache 持 X 为 M",
+      desc: "两个端点分开记：requester 是本设备（Dev$，用 CQID=0x2a），peer 是另一个 cache agent（用主机分配的 UQID=0x11）。GO 按 CQID 回来、数据按 UQID 回来，两条通道顺序不保证；设备要等 GO 与 Data 都到齐才填充并释放 CQID。",
+      steps: [
+        "Dev$ miss：分配 CQID=0x2a（requester 侧）",
+        "D2H.Req RdOwn（CQID=0x2a）→ HA",
+        "HA 向 peer 发 H2D.Req SnpInv，并分配 UQID=0x11",
+        "peer 回 D2H.Rsp RspIFwdM（UQID=0x11 · 端点 peer）",
+        "peer 交脏数据 D2H.Data（同 UQID）",
+        "HA 回 H2D.Rsp GO-E（CQID=0x2a）",
+        "HA 回 H2D.Data（UQID=0x11）→ GO 与数据齐备后填充 Dev$、释放 CQID"
+      ], fn: function () {
+      var t = 0, e = [];
+      e.push(E(t, "Dev.Int", "Alloc", { addr: HPA_X, cqid: "0x2a", txn: "X 读", note: "Dev$ miss，分配 CQID" }));
+      t += 2;
+      e.push(E(t, "D2H.Req", "RdOwn", { addr: HPA_X, cqid: "0x2a", ep: "self", txn: "cache 请求", note: "requester=本设备" }));
+      t += ow() + LAT.host_q;
+      e.push(E(t, "H2D.Req", "SnpInv", { addr: HPA_X, uqid: "0x11", ep: "host", txn: "snoop", note: "HA→peer，分配 UQID=0x11" }));
+      t += LAT.snoop;
+      e.push(E(t, "D2H.Rsp", "RspIFwdM", { addr: HPA_X, uqid: "0x11", state: "M", ep: "peer", txn: "snoop", note: "peer 交脏数据（按 UQID）" }));
+      t += 1;
+      e.push(E(t, "D2H.Data", "Data", { addr: HPA_X, uqid: "0x11", ep: "peer", txn: "snoop", note: "peer 脏数据，同 UQID" }));
+      t += LAT.host_q;
+      e.push(E(t, "H2D.Rsp", "GO-E", { addr: HPA_X, cqid: "0x2a", state: "E", ep: "host", txn: "cache 请求", note: "GO 按 CQID 回 requester" }));
+      t += 1;
+      e.push(E(t, "H2D.Data", "Data", { addr: HPA_X, uqid: "0x11", ep: "host", txn: "cache 请求", note: "数据按 UQID（与 GO 可乱序）" }));
+      t += 2;
+      e.push(E(t, "Dev.Int", "Fill", { addr: HPA_X, state: "E", txn: "X 读", note: "GO 与数据齐备，CQID 释放" }));
+      return e;
+    } },
+    cache_data_first: {
+      label: "GO/Data 反序", mode: "cache", need: {},
+      init: "Dev$ X 无效 · peer 持 X 为 M（与 RdOwn 同，只换到达顺序）",
+      desc: "同一次 RdOwn，只把数据放在 GO 之前到达：Data 走 UQID、GO 走 CQID，两条通道没有相互顺序约束。设备必须两种顺序都能收 —— 只按 GO 判断完成会丢数据，只在 Data 到达时就填充会拿到错误状态。",
+      steps: [
+        "Dev$ miss：分配 CQID=0x2a · D2H.Req RdOwn",
+        "HA 向 peer 发 H2D.Req SnpInv（UQID=0x11）",
+        "peer 回 RspIFwdM + D2H.Data（脏数据）",
+        "HA 先把数据送到设备：H2D.Data（UQID=0x11）",
+        "GO 后到：H2D.Rsp GO-E（CQID=0x2a）",
+        "两者齐备后才填充 Dev$、释放 CQID"
+      ], fn: function () {
+      var t = 0, e = [];
+      e.push(E(t, "Dev.Int", "Alloc", { addr: HPA_X, cqid: "0x2a", txn: "X 读", note: "Dev$ miss，分配 CQID" }));
+      t += 2;
+      e.push(E(t, "D2H.Req", "RdOwn", { addr: HPA_X, cqid: "0x2a", ep: "self", txn: "cache 请求", note: "requester=本设备" }));
+      t += ow() + LAT.host_q;
+      e.push(E(t, "H2D.Req", "SnpInv", { addr: HPA_X, uqid: "0x11", ep: "host", txn: "snoop", note: "HA→peer，分配 UQID=0x11" }));
+      t += LAT.snoop;
+      e.push(E(t, "D2H.Rsp", "RspIFwdM", { addr: HPA_X, uqid: "0x11", state: "M", ep: "peer", txn: "snoop", note: "peer 交出脏数据" }));
+      e.push(E(t + 1, "D2H.Data", "Data", { addr: HPA_X, uqid: "0x11", ep: "peer", txn: "snoop", note: "peer 脏数据" }));
+      t += 2;
+      e.push(E(t, "H2D.Data", "Data", { addr: HPA_X, uqid: "0x11", ep: "host", txn: "cache 请求", note: "数据先到（合法）" }));
+      t += 6;
+      e.push(E(t, "H2D.Rsp", "GO-E", { addr: HPA_X, cqid: "0x2a", state: "E", ep: "host", txn: "cache 请求", note: "GO 后到（同样合法）" }));
+      t += 2;
+      e.push(E(t, "Dev.Int", "Fill", { addr: HPA_X, state: "E", txn: "X 读", note: "两者齐备，CQID 释放" }));
+      return e;
+    } },
+    cache_evict_clean: {
+      label: "cache CleanEvict", mode: "cache", need: {},
+      init: "Dev$ X = E（干净独占）· 主机不持副本",
+      desc: "Evict 不是“容量不足踢出去”，而是设备主动交还 snoop ownership。干净行没有数据要交，主机回 GO-WritePullDrop 表示“我收下这个动作但不要数据”，一个往返就结束。",
+      steps: [
+        "Dev$ 里 X 是 E（干净），设备决定交还",
+        "D2H.Req CleanEvict（0 1001b · CQID=0x2C）",
+        "HA 回 H2D.Rsp GO-WritePullDrop（UQID=0x31）",
+        "无数据通道：干净行不需要写回",
+        "设备释放 CQID，X 归主机"
+      ], fn: function () {
+      var t = 0, e = [];
+      e.push(E(t, "Dev.Int", "Evict.Pick", { addr: HPA_X, cqid: "0x2c", txn: "Evict", note: "X 干净：只交还所有权" }));
+      t += 2;
+      e.push(E(t, "D2H.Req", "CleanEvict", { addr: HPA_X, cqid: "0x2c", txn: "Evict", note: "0 1001b：不带数据" }));
+      t += ow() + LAT.host_q;
+      e.push(E(t, "H2D.Rsp", "GO-WritePullDrop", { addr: HPA_X, cqid: "0x2c", ep: "host", txn: "Evict", note: "主机不要数据：直接丢" }));
+      t += 2;
+      e.push(E(t, "Dev.Int", "Evict.Done", { addr: HPA_X, cqid: "0x2c", txn: "Evict", note: "CQID 释放，X 归主机" }));
+      return e;
+    } },
+    write_pull: {
+      label: "WritePull（脏驱逐）", mode: "cache", need: {},
+      init: "Dev$ X = M（脏）· 主机需要这份数据",
+      desc: "脏行的 Evict 是三段式：WritePull 只表示“主机收下数据”，数据走 D2H.Data，GO-I 才表示所有权交还完成。把 WritePull 当成完成信号，会让设备过早丢行。",
+      steps: [
+        "Dev$ 里 X 是 M（脏），设备决定交还",
+        "D2H.Req DirtyEvict（0 1010b · CQID=0x2C）",
+        "HA 回 WritePull（0001b · UQID=0x32）：我收下数据",
+        "D2H.Data：64B 脏数据（Bogus=0）",
+        "H2D.Rsp GO-I（CQID=0x2C）：所有权交还完成",
+        "设备释放 CQID，X 归主机且数据已送达"
+      ], fn: function () {
+      var t = 0, e = [];
+      e.push(E(t, "Dev.Int", "Evict.Pick", { addr: HPA_X, cqid: "0x2c", txn: "Evict", note: "X 脏：必须交数据" }));
+      t += 2;
+      e.push(E(t, "D2H.Req", "DirtyEvict", { addr: HPA_X, cqid: "0x2c", txn: "Evict", note: "0 1010b：带脏数据" }));
+      t += ow() + LAT.host_q;
+      e.push(E(t, "H2D.Rsp", "WritePull", { addr: HPA_X, uqid: "0x32", ep: "host", txn: "Evict", note: "0001b：主机收下数据" }));
+      t += 1;
+      e.push(E(t, "D2H.Data", "Data", { addr: HPA_X, uqid: "0x32", txn: "Evict", note: "64B 脏数据（Bogus=0）" }));
+      t += LAT.host_q;
+      e.push(E(t, "H2D.Rsp", "GO-I", { addr: HPA_X, cqid: "0x2c", ep: "host", txn: "Evict", note: "GO-I 才是所有权交还" }));
+      t += 2;
+      e.push(E(t, "Dev.Int", "Evict.Done", { addr: HPA_X, cqid: "0x2c", txn: "Evict", note: "CQID 释放" }));
+      return e;
+    } },
+    concurrent_id: {
+      label: "并发 · ID 重用", mode: "cache", need: {},
+      init: "Dev$ 两行 miss · CQID 空间 {0x2a, 0x2b}",
+      desc: "两笔 cache 请求并发在途（CQID 0x2a 与 0x2b），互不阻塞；A 闭合后 0x2a 立刻被 C 复用 —— 这是合法重用，因为旧事务已经收了 GO 与数据。判断是否违规看的是“闭合与否”，不是“用过没有”。",
+      steps: [
+        "A：Alloc + D2H.Req RdOwn（CQID=0x2a）",
+        "B：Alloc + D2H.Req RdOwn（CQID=0x2b）—— 两笔并发",
+        "A 收 GO-E + Data，闭合，0x2a 释放",
+        "C：同一 CQID=0x2a 重新打开（合法重用）",
+        "B 收 GO-E + Data，闭合",
+        "C 收 GO-E + Data，闭合 → 三个事务全部收尾"
+      ], fn: function () {
+      var t = 0, e = [];
+      e.push(E(t, "Dev.Int", "Alloc", { addr: HPA_X, cqid: "0x2a", txn: "A", note: "A 分配 0x2a" }));
+      t += 1;
+      e.push(E(t, "D2H.Req", "RdOwn", { addr: HPA_X, cqid: "0x2a", txn: "A", note: "A 在途" }));
+      t += 1;
+      e.push(E(t, "Dev.Int", "Alloc", { addr: HPA_Y, cqid: "0x2b", txn: "B", note: "B 分配 0x2b" }));
+      t += 1;
+      e.push(E(t, "D2H.Req", "RdOwn", { addr: HPA_Y, cqid: "0x2b", txn: "B", note: "B 在途（与 A 并发）" }));
+      t += 14;
+      e.push(E(t, "H2D.Rsp", "GO-E", { addr: HPA_X, cqid: "0x2a", state: "E", ep: "host", txn: "A", note: "A 的 GO" }));
+      t += 1;
+      e.push(E(t, "H2D.Data", "Data", { addr: HPA_X, uqid: "0x11", ep: "host", txn: "A", note: "A 的数据" }));
+      t += 2;
+      e.push(E(t, "Dev.Int", "Fill", { addr: HPA_X, state: "E", txn: "A", note: "A 闭合，0x2a 释放" }));
+      t += 2;
+      e.push(E(t, "D2H.Req", "RdOwn", { addr: HPA_X, cqid: "0x2a", txn: "C", note: "C 重用 0x2a（A 已闭合）" }));
+      t += 6;
+      e.push(E(t, "H2D.Rsp", "GO-E", { addr: HPA_Y, cqid: "0x2b", state: "E", ep: "host", txn: "B", note: "B 的 GO" }));
+      e.push(E(t + 1, "H2D.Data", "Data", { addr: HPA_Y, uqid: "0x12", ep: "host", txn: "B", note: "B 的数据" }));
+      t += 3;
+      e.push(E(t, "Dev.Int", "Fill", { addr: HPA_Y, state: "E", txn: "B", note: "B 闭合" }));
+      t += 6;
+      e.push(E(t, "H2D.Rsp", "GO-E", { addr: HPA_X, cqid: "0x2a", state: "E", ep: "host", txn: "C", note: "C 的 GO" }));
+      e.push(E(t + 1, "H2D.Data", "Data", { addr: HPA_X, uqid: "0x13", ep: "host", txn: "C", note: "C 的数据" }));
+      t += 3;
+      e.push(E(t, "Dev.Int", "Fill", { addr: HPA_X, state: "E", txn: "C", note: "C 闭合" }));
+      return e;
+    } },
+    mem_spec_rd: {
+      label: "MemSpecRd", mode: "DB", need: { MemRd: "both" },
+      init: "HDM-DB 区域 · 设备想让内存提前起跑",
+      desc: "MemSpecRd 不带 Tag、不带 SnpType，规范下它不收任何线上完成：设备只是让内存提前起跑，结果随时可丢。只有随后带 Tag 的 demand read 才会收到 Cmp-E + MemData，两者可以合并排队。",
+      steps: [
+        "MemSpecRd X：无 Tag、无 SnpType —— 无线上完成",
+        "设备内部预取起跑（结果可丢弃）",
+        "真正的 MemRd X（Tag=0x70）在预取进行中到达",
+        "与在途预取合并，省掉一次排队",
+        "推测结果丢弃：不能当写依赖",
+        "demand read 收到 Cmp-E + MemData"
+      ], fn: function () {
+      var t = LAT.host_q, e = [];
+      e.push(E(t, "M2S.Req", "MemSpecRd", { addr: HPA_X, txn: "推测", note: "无 Tag / 无 SnpType：不收完成" }));
+      t += ow();
+      e.push(E(t, "Dev.Int", "Prefetch", { addr: HPA_X, dpa: "0x02b1_0000", txn: "推测", note: "内部预取起跑，可丢弃" }));
+      t += 24;
+      e.push(E(t, "M2S.Req", "MemRd", { addr: HPA_X, tag: "0x70", txn: "X 读", note: "demand read，与预取合并" }));
+      t += 5;
+      e.push(E(t, "Dev.Int", "Drop", { addr: HPA_X, txn: "推测", note: "推测结果丢弃，不可当写依赖" }));
+      t += dv();
+      e.push(E(t, "S2M.NDR", "Cmp-E", { tag: "0x70", state: "E", txn: "X 读", note: "只给 demand read" }));
+      e.push(E(t + 1, "S2M.DRS", "MemData", { tag: "0x70", txn: "X 读", note: "demand read 的数据" }));
+      return e;
+    } }
+  };
+
+  function kindOf(ch) {
+    if (ch === "Dev.Int") return "dim";
+    if (ch.indexOf("BISnp") >= 0 || ch.indexOf("BIRsp") >= 0) return "bi";
+    if (ch.charAt(0) === "M" || ch.charAt(0) === "S") return "mem";
+    if (ch.charAt(0) === "D" || ch.charAt(0) === "H") return "cache";
+    return "io";
+  }
+
+  var ORDER = [
+    "H2D.Req", "H2D.Rsp", "H2D.Data", "M2S.Req", "M2S.RwD", "M2S.BIRsp",
+    "D2H.Req", "D2H.Rsp", "D2H.Data", "S2M.NDR", "S2M.DRS", "S2M.BISnp",
+    "Dev.Int", "IO.TLP"
+  ];
+
+  /* 通道归类：发出侧 + 方向 + 语义（列头悬停/点击弹出） */
+  var CHDESC = {
+    "H2D.Req": ["host", "Host → Device", "主机发起的探测（SnpData / SnpInv / SnpCur），带 UQID；设备用 D2H.Rsp 应答。"],
+    "H2D.Rsp": ["host", "Host → Device", "主机给设备的授权与完成：GO / GO-E / GO-M，只带 CQID 与 MESI 状态；数据另走 H2D.Data。"],
+    "H2D.Data": ["host", "Host → Device", "主机回给设备的数据（含 peer 交出的脏数据），用 UQID 与 GO 配对，两者顺序不保证。"],
+    "M2S.Req": ["host", "Host → Device", "主机发往设备内存的 CXL.mem 请求：MemRd / MemRdFwd / MemInv / MemSpecRd，带 Tag 与 LD-ID。"],
+    "M2S.RwD": ["host", "Host → Device", "带写数据的 MemWr（RwD = Request with Data）：整行 64B 写可省掉 Read-Modify-Write。"],
+    "M2S.BIRsp": ["host", "Host → Device", "主机对 BISnp 的响应（BIRspI / BIRspS / BIRspE），HDM-DB 专用。"],
+    "D2H.Req": ["dev", "Device → Host", "设备发起的一致性请求（RdAny / RdOwn / RdOwnNoData），带 CQID；HDM-D 靠它反向拿所有权。"],
+    "D2H.Rsp": ["dev", "Device → Host", "设备对 H2D.Req 的应答（RspIHitSE / RspIFwdM…），携带状态；脏数据另走 D2H.Data。"],
+    "D2H.Data": ["dev", "Device → Host", "设备交出的副本数据，与 D2H.Rsp 的 M/E 状态配对，用 UQID 关联。"],
+    "S2M.NDR": ["dev", "Device → Host", "设备回的无数据响应：Cmp / Cmp-S / Cmp-E（含 BI-ConflictAck）。写必回 Cmp，读不带 NDR。"],
+    "S2M.DRS": ["dev", "Device → Host", "设备回的带数据响应：MemData —— DRS 里才有 data 字段。"],
+    "S2M.BISnp": ["dev", "Device → Host", "设备主动反向探测主机（HDM-DB 专用），带 BI-ID / BITag；主机用 M2S.BIRsp 回。"],
+    "Dev.Int": ["local", "设备内部 · 不上线", "设备内部动作：Bias / SF 查表、HDM Decode、media 读写、Dev$ 填充。不占链路带宽，但吃延迟。"],
+    "IO.TLP": ["local", "双向 · 逻辑独立", "CXL.io 的 TLP / VDM，与三条一致性通道物理复用同一组 lane，逻辑上互不阻塞。"]
+  };
+  var SIDELAB = { host: "主机发起", dev: "设备发起", local: "设备内部" };
+  function sideOf(ch) { return (CHDESC[ch] || ["dev"])[0]; }
+
+  /* 事件 → 流程步骤（步骤文本见 FLOWS[].steps） */
+  var STEPMAP = {
+    hdm_h_read: [0, 1, 2, 3], hdm_h_write: [0, 1, 2], hdm_db_read: [1, 2, 4, 5, 5],
+    hdm_db_dirty: [0, 2, 3, 4, 5, 6, 6], hdm_d_read: [0, 1, 3, 4, 5],
+    sf_victim: [0, 1, 2, 3, 4, 5, 6, 6, 6], bias_flip: [0, 1, 3, 4],
+    bias_device_hit: [0, 1, 2], bias_flip_back: [0, 1, 2, 3, 4],
+    bias_device_hit: [
+      ["AI 加速器权重页", "翻到 Device 后每次推理都不上链，省掉全部一致性开销"],
+      ["图计算 / 数据库热点", "局部性强，设备长期独占，主机只在冷启动摸一次"],
+      ["监控判据", "同地址长时间无线上消息 = Bias 生效；突然冒出 M2S.Req = 回翻"]
+    ],
+    bias_flip_back: [
+      ["主机轮询设备结果", "设备算完把结果页留在本地，主机来读一次就翻回 Host"],
+      ["多租户切换", "上下文切走时把行交回主机，下一租户从主机侧读"],
+      ["注意", "回翻会让主机副本重新有效，别在同一行上来回翻"]
+    ],
+    cache_rd_own: [0, 1, 2, 3, 4, 5, 6, 6], cache_data_first: [0, 1, 2, 3, 4, 5, 5],
+    cache_evict_clean: [0, 1, 2, 3, 4], write_pull: [0, 1, 2, 3, 4, 5],
+    concurrent_id: [0, 1, 2, 3, 4, 6, 4, 5, 4, 5, 4, 5], mem_spec_rd: [0, 1, 2, 3, 5, 5]
+  };
+
+  var BRIEF = {
+    hdm_h_read: "主机发 MemRd 读设备内存，设备翻译地址后直接回数据 —— 纯读的完成只有 DRS，没有 Cmp、也没有一致性往返。",
+    hdm_h_write: "主机把整行 64B 写进设备内存，设备侧完成后回 Cmp —— 同一 Tag 的协议完成，不代表落盘持久化。",
+    hdm_db_read: "主机的副本是 clean 的：BISnp 探测后直接降为 I（不回写），BIRsp 用同一 BI-ID/BITag 闭环，再读本地 media。",
+    hdm_db_dirty: "主机副本是脏的：探测要先要走脏数据（MemWr 回写 + Cmp），再回 BIRsp 闭环，设备才能读 media。",
+    hdm_d_read: "HDM-D 没有 Snoop Filter，设备只能先问主机；主机用 MemRdFwd 放行（Tag=CQID），数据仍来自设备侧 media。",
+    sf_victim: "SF 满时先回收表项：victim Y 若是脏的，主机必须先回写并等到 Cmp，再回 BIRspI，X 才拿到 Cmp-E + 数据。",
+    bias_flip: "设备用 RdOwnNoData 只要所有权；Fwd 到达之后才把 Bias 翻成 Device，此后本地访问不再上链。",
+    bias_device_hit: "Device Bias 下设备本地读写：整条 trace 一条线上消息都没有 —— 没消息不等于丢包，是 Bias 生效。",
+    bias_flip_back: "主机访问 Device-Bias 的行：设备就地服务、翻回 Host，数据走 DRS —— 全程不经过 cache 通道。",
+    cache_rd_own: "requester 用 CQID、peer 用 UQID：GO 与 Data 分两条通道回来，设备在两者齐备后才完成。",
+    cache_data_first: "同一次 RdOwn，数据比 GO 先到 —— 两条通道没有相互顺序，设备必须两种顺序都能收。",
+    cache_evict_clean: "干净行的 Evict 只交还所有权：主机回 GO-WritePullDrop，一个往返结束，数据通道全程空闲。",
+    write_pull: "脏行的 Evict 是三段式：WritePull 只表示主机收下数据，GO-I 才表示所有权交还完成。",
+    concurrent_id: "两笔请求并发在途，互不阻塞；CQID 在旧事务闭合后立刻被复用 —— 合法，因为判据是闭合而不是用过。",
+    mem_spec_rd: "MemSpecRd 没有线上完成：只有 demand read 拿得到 Cmp-E + 数据，推测结果随时可丢。"
+  };
+
+  var APPS = {
+    hdm_h_read: [
+      ["内存扩展卡 Type-3", "扩容最省的一条路：一次 mem 往返，没有一致性开销"],
+      ["CPU 普通 load/store", "落到 CXL 内存，比本地 DDR 多一次 SerDes + 协议栈"],
+      ["AI 加速器读 host buffer", "不搬数据，直接读主机的共享缓冲区"]
+    ],
+    hdm_h_write: [
+      ["内存扩展卡 / 持久化内存", "整行 64B 写省 RMW，Cmp 是写完成的唯一凭据"],
+      ["GPU / AI 的 spill 与 checkpoint", "写多读少，最适合放到 CXL 侧"],
+      ["日志 / 队列", "NDR 通道是硬上限，Cmp 带宽先到顶"]
+    ],
+    hdm_db_read: [
+      ["多主机 / 多设备共享（MLD、fabric）", "同一行被多个 cache 持有，靠 BISnp 收敛"],
+      ["AI 加速器读 CPU 刚写的权重", "读前必须确认主机 cache 里的旧行已失效"],
+      ["虚拟机 / 容器热迁移", "迁移后旧副本仍在，BISnp 是兜底"]
+    ],
+    hdm_d_read: [
+      ["轻量 Type-2（成本敏感、无 SF）", "每次都要问主机，适合低频元数据"],
+      ["GPU 访问 host memory", "设备侧没有锁存时走这条路"],
+      ["描述符 / 页表", "数据量小但随机，延迟由主机侧决定"]
+    ],
+    sf_victim: [
+      ["一机多卡 / 多租户", "SF 表项吃紧，回收路径直接决定尾延迟"],
+      ["共享热点行", "同一行被多个设备反复争用，victim 频繁"],
+      ["监控建议", "把 victim 命中率进 dashboard，比平均延迟更早暴露问题"]
+    ],
+    bias_flip: [
+      ["AI 加速器权重页", "Bias=Device 后不再问主机，等价于轻量迁移"],
+      ["图计算邻接表 / 数据库索引", "局部性强、长期本地访问"],
+      ["注意", "翻转后主机再访问要反向问设备，别把热点翻回去"]
+    ],
+    bias_device_hit: [
+      ["AI 加速器权重页", "翻到 Device 后每次推理都不上链，省掉全部一致性开销"],
+      ["图计算 / 数据库热点", "局部性强，设备长期独占，主机只在冷启动摸一次"],
+      ["监控判据", "同地址长时间无线上消息 = Bias 生效；突然冒出 M2S.Req = 回翻"]
+    ],
+    bias_flip_back: [
+      ["主机轮询设备结果", "设备算完把结果页留在本地，主机来读一次就翻回 Host"],
+      ["多租户切换", "上下文切走时把行交回主机，下一租户从主机侧读"],
+      ["注意", "回翻会让主机副本重新有效，别在同一行上来回翻"]
+    ],
+    cache_rd_own: [
+      ["GPU scratchpad / AI activation", "要独占可写副本，典型 D2H.Req RdOwn"],
+      ["Producer-Consumer 队列", "CPU 把行交给设备独占写"],
+      ["反向场景", "设备把脏行交回主机（Evict / WritePull）"]
+    ],
+    mem_spec_rd: [
+      ["AI 推理预取", "可能用不上的 embedding / 权重提前拉"],
+      ["高并发读同一片区域", "多个推测读合并成一次真读"],
+      ["注意", "结果可丢，不能当写依赖；带 Tag 的 MemRd 才是承诺"]
+    ]
+  };
+
+  /* 每条链路的两个端点，用于判定箭头朝向 */
+  var LINKN = {
+    l_core_bus: ["core", "bus"], l_bus_ha: ["bus", "ha"], l_ha_mc: ["ha", "mc"],
+    l_bus_rc: ["bus", "rc"],
+    l_rc_arbh: ["rc", "arb_h"], l_arbh_phyh: ["arb_h", "phy_h"], l_phyh_phyd: ["phy_h", "phy_d"],
+    l_phyd_arbd: ["phy_d", "arb_d"], l_arbd_ecache: ["arb_d", "epcache"],
+    l_arbd_emem: ["arb_d", "epmem"], l_arbd_eio: ["arb_d", "epio"],
+    l_ecache_dev: ["epcache", "devcache"], l_emem_hdm: ["epmem", "hdm"],
+    l_emem_sf: ["epmem", "sf"], l_dev_media: ["devcache", "media"],
+    l_hdm_media: ["hdm", "media"], l_sf_media: ["sf", "media"]
+  };
+
+  var INJECTS = {
+    none:    { label: "无", rule: "", flows: null },
+    tag:     { label: "MemRdFwd 用错 Tag", rule: "规则3", flows: ["hdm_d_read", "bias_flip"],
+               why: "Tag 必须等于在途 CQID" },
+    bisnp:   { label: "向 HDM-D 注入 BI", rule: "规则1", flows: ["hdm_d_read"],
+               why: "同一地址不得同时用 Fwd 与 BISnp" },
+    flit:    { label: "68B 下出现 BISnp", rule: "规则4", flows: ["hdm_db_read", "hdm_db_dirty", "sf_victim"],
+               why: "68B Flit 不支持 BISnp" },
+    orphan:  { label: "删掉 BISnp（孤立 BIRsp）", rule: "规则5", flows: ["hdm_db_read", "hdm_db_dirty", "sf_victim"],
+               why: "BIRsp 必须有前置 BISnp" },
+    dup:     { label: "重复 BIRsp", rule: "状态 · ", flows: ["hdm_db_read", "hdm_db_dirty", "sf_victim"],
+               why: "同一 BI-ID/BITag 只能回一次" },
+    idreuse: { label: "在途 CQID 复用", rule: "规则6", flows: ["cache_rd_own", "cache_data_first", "concurrent_id"],
+               why: "未闭合的 CQID 不得复用" }
+  };
+
+  function setInjectOptions() {
+    var sel = document.getElementById("sim-inject");
+    if (!sel) return;
+    var keep = sel.value || CSI.inject || "none";
+    sel.innerHTML = "";
+    Object.keys(INJECTS).forEach(function (k) {
+      var I = INJECTS[k];
+      if (k !== "none" && I.flows && I.flows.indexOf(CSI.flow) < 0) return;
+      var o = document.createElement("option");
+      o.value = k; o.textContent = I.label;
+      sel.appendChild(o);
+    });
+    var ok = false;
+    Array.prototype.forEach.call(sel.options, function (o) { if (o.value === keep) ok = true; });
+    sel.value = ok ? keep : "none";
+    CSI.inject = sel.value;
+  }
+
+  var TYPES = {
+    "1": { label: "Type 1", sub: "仅缓存",
+           note: "Type 1：只有 CXL.io + CXL.cache，没有设备内存（无 HDM）。典型：SmartNIC、轻量加速器。参考图谱 §2.0" },
+    "2": { label: "Type 2", sub: "缓存 + 内存",
+           note: "Type 2：CXL.io + CXL.cache + CXL.mem，设备自带内存，可配 HDM-D / HDM-DB。典型：GPU、AI 加速器。参考图谱 §2.0" },
+    "3": { label: "Type 3", sub: "内存扩展",
+           note: "Type 3：CXL.io + CXL.mem，设备侧没有一致性缓存，只用 HDM-H。典型：内存扩展卡、池化内存。参考图谱 §2.0" }
+  };
+  function typeOfFlow(f) { return f.mode === "H" ? "3" : "2"; }
+
+  var CSI = {};   /* current flow / injection */
+  function build(flow, inject) {
+    var evs = FLOWS[flow].fn().slice();
+    if (inject && inject !== "none") {
+      if (inject === "tag") {
+        evs.forEach(function (e) { if (e.op === "MemRdFwd") e.tag = "0x91"; });
+      } else if (inject === "bisnp") {
+        evs.splice(1, 0, E(1, "S2M.BISnp", "BISnpData", { addr: HPA_X, txn: "BI", note: "注入：HDM-D 区域不该有 BISnp" }));
+      } else if (inject === "flit") {
+        evs.forEach(function (e) { if (e.ch === "S2M.BISnp") e.flit = "68B"; });
+      } else if (inject === "orphan") {
+        evs = evs.filter(function (e) { return e.ch !== "S2M.BISnp"; });
+      } else if (inject === "dup") {
+        var bi = null;
+        for (var i = 0; i < evs.length; i++) if (evs[i].ch === "M2S.BIRsp") { bi = evs[i]; break; }
+        if (bi) {
+          var c = {};
+          for (var k in bi) c[k] = bi[k];
+          c.t = bi.t + 1; c.note = "注入：重复的 BIRsp";
+          evs.push(c);
+        }
+      } else if (inject === "idreuse") {
+        for (var r = 0; r < evs.length; r++) {
+          if (evs[r].ch === "D2H.Req" && evs[r].cqid) {
+            var dup = {};
+            for (var q in evs[r]) dup[q] = evs[r][q];
+            dup.t = evs[r].t + 1; dup.note = "注入：在途 CQID 被复用";
+            evs.splice(r + 1, 0, dup);
+            break;
+          }
+        }
+      }
+    }
+    evs.sort(function (a, b) { return a.t - b.t; });
+    evs.forEach(function (e, i) {
+      e.id = "e" + (i + 1);
+      e.kind = (e.ch === "Dev.Int") ? "internal" : "wire";
+      if (!e.flit) e.flit = "256B";
+    });
+    return evs;
+  }
+
+  /* 事务状态机：按事件顺序维护 mem / cache / snoop / BI 的在途事务。
+     检查未闭合、孤立、重复、早到响应、在途 ID 重用，并区分“不可判定”。 */
+  function stateCheck(evs, f) {
+    var bad = [], und = [];
+    var mem = {}, cq = {}, uq = {}, bi = {};
+    var scope = { mem: 0, cache: 0, snoop: 0, bi: 0 };
+    var reqAt = {};
+    evs.forEach(function (e, i) {
+      if ((e.ch === "M2S.Req" || e.ch === "M2S.RwD") && e.op !== "MemRdFwd" &&
+          e.op !== "MemWrFwd" && e.op !== "MemSpecRd" && e.tag) {
+        (reqAt[e.tag] = reqAt[e.tag] || []).push(i);
+      }
+    });
+    function needOf(op) { return (f.need && f.need[op]) || "any"; }
+
+    evs.forEach(function (e, i) {
+      var id = e.id;
+
+      /* ---- Fwd：属于 cache 事务的完成（Tag = CQID） ---- */
+      if ((e.op === "MemRdFwd" || e.op === "MemWrFwd") && e.tag) {
+        var cf = cq[e.tag];
+        if (!cf) bad.push("状态 · " + id + " · " + e.op + " 的 Tag=" + e.tag + " 没有在途 CQID");
+        else if (cf.closed) bad.push("状态 · " + id + " · " + e.op + " 对应 CQID=" + e.tag + " 已闭合");
+        else cf.closed = true;
+        return;
+      }
+
+      /* ---- CXL.mem 请求 ---- */
+      if (e.ch === "M2S.Req" || e.ch === "M2S.RwD") {
+        if (e.op === "MemRdFwd" || e.op === "MemWrFwd") return;   /* 无 Tag 的 Fwd 由规则3 报 */
+        if (e.op === "MemSpecRd") {
+          if (e.tag) bad.push("状态 · " + id + " · MemSpecRd 带 Tag（推测读无完成）");
+          return;
+        }
+        if (!e.tag) { und.push(id + " · " + e.op + " 缺 Tag：无法配对完成"); return; }
+        if (mem[e.tag] && !mem[e.tag].closed) bad.push("状态 · " + id + " · " + e.op + " 复用了在途 Tag=" + e.tag);
+        else { mem[e.tag] = { op: e.op, addr: e.addr, ndr: 0, drs: 0, closed: false }; scope.mem++; }
+        return;
+      }
+      if (e.ch === "S2M.NDR" || e.ch === "S2M.DRS") {
+        if (!e.tag) return;                     /* 规则12 单独报 */
+        var m = mem[e.tag];
+        if (!m) {
+          var later = (reqAt[e.tag] || []).some(function (j) { return j > i; });
+          bad.push(later
+            ? "状态 · " + id + " · " + e.op + " 早于请求（Tag=" + e.tag + "）"
+            : "状态 · " + id + " · " + e.op + " 孤立完成（无在途请求 Tag=" + e.tag + "）");
+          return;
+        }
+        if (m.closed) { bad.push("状态 · " + id + " · " + e.op + " 重复完成 Tag=" + e.tag); return; }
+        if (e.ch === "S2M.NDR") m.ndr++; else m.drs++;
+        var need = needOf(m.op);
+        var ok = need === "both" ? (m.ndr && m.drs)
+               : need === "ndr" ? m.ndr
+               : need === "drs" ? m.drs
+               : (m.ndr || m.drs);
+        if ((e.ch === "S2M.NDR" && m.ndr > 1) || (e.ch === "S2M.DRS" && m.drs > 1))
+          bad.push("状态 · " + id + " · 同一事务收到第二个 " + e.ch + "（Tag=" + e.tag + "）");
+        if (ok) m.closed = true;
+        return;
+      }
+
+      /* ---- CXL.cache 请求（requester） ---- */
+      if (e.ch === "D2H.Req") {
+        if (!e.cqid) { und.push(id + " · " + e.op + " 缺 CQID"); return; }
+        if (!(cq[e.cqid] && !cq[e.cqid].closed)) {
+          cq[e.cqid] = { op: e.op, closed: false, data: 0, at: i }; scope.cache++;
+        }   /* 在途复用由规则6 报，避免重复 */
+        return;
+      }
+      if (e.ch === "H2D.Rsp" && e.cqid) {
+        var c = cq[e.cqid];
+        if (!c) { bad.push("状态 · " + id + " · " + e.op + " 孤立响应（CQID=" + e.cqid + " 无在途请求）"); return; }
+        if (c.closed) { bad.push("状态 · " + id + " · " + e.op + " 重复响应 CQID=" + e.cqid); return; }
+        if (/GO/.test(e.op)) c.closed = true;
+        return;
+      }
+
+      /* ---- snoop（host → peer/ep） ---- */
+      if (e.ch === "H2D.Req") {
+        if (!e.uqid) { und.push(id + " · " + e.op + " 缺 UQID"); return; }
+        if (uq[e.uqid] && !uq[e.uqid].closed) bad.push("状态 · " + id + " · " + e.op + " 复用了在途 UQID=" + e.uqid);
+        else { uq[e.uqid] = { op: e.op, closed: false, data: 0 }; scope.snoop++; }
+        return;
+      }
+      if (e.ch === "D2H.Rsp" && e.uqid) {
+        var u = uq[e.uqid];
+        if (!u) { bad.push("状态 · " + id + " · " + e.op + " 孤立 snoop 响应（UQID=" + e.uqid + "）"); return; }
+        if (u.closed) { bad.push("状态 · " + id + " · " + e.op + " 重复 snoop 响应 UQID=" + e.uqid); return; }
+        u.closed = true;
+        return;
+      }
+
+      /* ---- BI 探测 ---- */
+      if (e.ch === "S2M.BISnp") {
+        if (!e.bi || !e.bitag) { und.push(id + " · " + e.op + " 缺 BI-ID/BITag：无法判定闭环"); return; }
+        var bk = e.addr + "|" + e.bi + "|" + e.bitag;
+        if (bi[bk] && !bi[bk].closed) bad.push("状态 · " + id + " · 同 BI-ID/BITag 重复探测");
+        else { bi[bk] = { closed: false }; scope.bi++; }
+        return;
+      }
+      if (e.ch === "M2S.BIRsp") {
+        var bk2 = e.addr + "|" + e.bi + "|" + e.bitag;
+        if (!e.bi || !e.bitag) { und.push(id + " · BIRsp 缺 BI-ID/BITag：无法判定归属"); return; }
+        var b = bi[bk2];
+        if (b && b.closed) bad.push("状态 · " + id + " · 重复 BIRsp（同 BI-ID/BITag）");
+        else if (b) b.closed = true;
+        return;
+      }
+    });
+
+    /* 结束条件：数据类请求要 GO + Data 都到齐 */
+    Object.keys(cq).forEach(function (k) {
+      var c = cq[k];
+      if (!c.closed) bad.push("状态 · CQID=" + k + " 的 " + c.op + " 未闭合（缺 GO）");
+    });
+    Object.keys(uq).forEach(function (k) {
+      if (!uq[k].closed) bad.push("状态 · UQID=" + k + " 的 snoop 未闭合（缺 snoop 响应）");
+    });
+    Object.keys(mem).forEach(function (k) {
+      if (!mem[k].closed) bad.push("状态 · Tag=" + k + " 的 " + mem[k].op + " 未闭合（缺完成）");
+    });
+    Object.keys(bi).forEach(function (k) {
+      if (!bi[k].closed) {
+        var p = k.split("|");
+        bad.push("状态 · BI-ID=" + p[1] + "/BITag=" + p[2] + " 未闭环（缺 BIRsp）");
+      }
+    });
+    return { bad: bad, und: und, scope: scope };
+  }
+
+  function check(evs, f) {
+    var bad = [];
+    f = f || FLOWS[CSI.flow] || {};
+
+    /* 3) MemRdFwd / MemWrFwd 的 Tag 必须是仍在途的 CQID */
+    var seenCQ = {}, openCQ = {};
+    evs.forEach(function (e) { if (e.cqid) seenCQ[e.cqid] = 1; });
+    evs.forEach(function (e) {
+      if (e.ch === "D2H.Req" && e.cqid) openCQ[e.cqid] = 1;
+      if (e.ch === "H2D.Rsp" && e.cqid) delete openCQ[e.cqid];
+      if ((e.op === "MemRdFwd" || e.op === "MemWrFwd") && e.tag) {
+        if (!seenCQ[e.tag]) bad.push("规则3 · " + e.id + " · " + e.op + " 的 Tag=" + e.tag + " 不是任何 CQID");
+        else if (!openCQ[e.tag]) bad.push("规则3 · " + e.id + " · " + e.op + " 的 Tag=" + e.tag + " 对应 CQID 已闭合");
+        else delete openCQ[e.tag];
+      }
+    });
+
+    /* 1) 同一地址不得混用 HDM-D（MemRdFwd）与 HDM-DB（BISnp） */
+    var hasFwd = {}, hasBi = {};
+    evs.forEach(function (e) {
+      if (e.op === "MemRdFwd") hasFwd[e.addr] = 1;
+      if (e.ch === "S2M.BISnp") hasBi[e.addr] = 1;
+    });
+    Object.keys(hasFwd).forEach(function (a) {
+      if (hasBi[a]) bad.push("规则1 · " + a + "：同一地址混用 MemRdFwd 与 BISnp");
+    });
+
+    /* 2) HDM-H 区域不得出现 Cmp-S/E/M */
+    if (f.mode === "H") {
+      evs.forEach(function (e) {
+        if (e.ch === "S2M.NDR" && /^Cmp-/.test(e.op))
+          bad.push("规则2 · " + e.id + " · HDM-H 区域不应出现 " + e.op);
+        if (e.ch === "S2M.BISnp" || e.ch === "M2S.BIRsp")
+          bad.push("规则2 · " + e.id + " · HDM-H 区域不应出现 BI 消息");
+      });
+    }
+
+    /* 4) 68B Flit 不支持 BISnp */
+    evs.forEach(function (e) {
+      if (e.flit === "68B" && (e.ch === "S2M.BISnp" || e.ch === "M2S.BIRsp"))
+        bad.push("规则4 · " + e.id + " · " + e.op + " 出现在 68B Flit 下");
+    });
+
+    /* 5) BIRsp 必须有同地址 + 同 BI-ID/BITag 的前置 BISnp */
+    evs.forEach(function (e, i) {
+      if (e.ch !== "M2S.BIRsp") return;
+      var prior = evs.slice(0, i).some(function (x) {
+        return x.ch === "S2M.BISnp" && x.addr === e.addr && x.bi === e.bi && x.bitag === e.bitag;
+      });
+      if (!prior) bad.push("规则5 · " + e.id + " · " + e.addr + "：BIRsp 没有同 BI-ID/BITag 的前置 BISnp");
+    });
+
+    /* 6) CQID 未闭合不得复用 */
+    var open = {};
+    evs.forEach(function (e) {
+      if (e.ch === "D2H.Req" && e.cqid) {
+        if (open[e.cqid]) bad.push("规则6 · " + e.id + " · CQID=" + e.cqid + " 上一事务未闭合即复用");
+        else open[e.cqid] = 1;
+      } else if (e.ch === "H2D.Rsp" && e.cqid) {
+        delete open[e.cqid];
+      }
+    });
+
+    /* 10) MemSpecRd 不带 Tag / CQID */
+    evs.forEach(function (e) {
+      if (e.op === "MemSpecRd" && (e.tag || e.cqid)) bad.push("规则10 · " + e.id + " · MemSpecRd 不应带 Tag/CQID");
+    });
+
+    /* 12) 线上 DRS 必须带 Tag */
+    evs.forEach(function (e) {
+      if (e.ch === "S2M.DRS" && !e.tag) bad.push("规则12 · " + e.id + " · 无 Tag 的 DRS：推测读不应有线上完成");
+    });
+
+    /* 13) 同一 Tag 不得绑到两个地址 */
+    var tagAddr = {};
+    evs.forEach(function (e) {
+      if (!e.tag || !e.addr) return;
+      if (tagAddr[e.tag] && tagAddr[e.tag] !== e.addr)
+        bad.push("规则13 · " + e.id + " · Tag=" + e.tag + " 同时绑定了 " + tagAddr[e.tag] + " 与 " + e.addr);
+      else tagAddr[e.tag] = e.addr;
+    });
+
+    var st = stateCheck(evs, f);
+    CSI.und = st.und;
+    CSI.scope = st.scope;
+    return bad.concat(st.bad);
+  }
+
+  function cut(s, n) {
+    s = s || "";
+    var out = "", w = 0;
+    for (var i = 0; i < s.length; i++) {
+      var c = s.charCodeAt(i) > 0x2e80 ? 2 : 1;
+      if (w + c > n) { out += "…"; break; }
+      out += s.charAt(i); w += c;
+    }
+    return out;
+  }
+
+  function render(evs) {
+    var NS = "http://www.w3.org/2000/svg";
+    var svg = document.getElementById("sim-svg");
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    function el(n, a) {
+      var x = document.createElementNS(NS, n);
+      for (var k in a) x.setAttribute(k, a[k]);
+      return x;
+    }
+    function tx(x, y, s, cls, anchor, size, weight) {
+      var t = el("text", { x: x, y: y, "text-anchor": anchor || "start" });
+      t.setAttribute("class", cls || "tt");
+      if (size) t.setAttribute("style", "font-size:" + size + "px" + (weight ? ";font-weight:" + weight : ""));
+      t.textContent = s;
+      return t;
+    }
+
+    var kinds = ["cache", "mem", "bi", "dim", "io"];
+    var defs = el("defs", {});
+    kinds.forEach(function (k) {
+      var m = el("marker", { id: "sa-" + k, viewBox: "0 0 10 8", refX: 9, refY: 4,
+        markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" });
+      var p = el("path", { d: "M0,0 L10,4 L0,8 z", fill: "var(--" + k + ")" });
+      m.appendChild(p); defs.appendChild(m);
+    });
+    var axm = el("marker", { id: "ax", viewBox: "0 0 8 8", refX: 7, refY: 4,
+      markerWidth: 6, markerHeight: 6, orient: "auto-start-reverse" });
+    axm.appendChild(el("path", { d: "M0,0 L8,4 L0,8 z", fill: "var(--muted)" }));
+    defs.appendChild(axm);
+    svg.appendChild(defs);
+
+    var chs = [];
+    evs.forEach(function (e) { if (chs.indexOf(e.ch) < 0) chs.push(e.ch); });
+    chs.sort(function (a, b) { return ORDER.indexOf(a) - ORDER.indexOf(b); });
+    var n = chs.length;
+    var x0 = 88, x1 = 950, colW = (x1 - x0) / n;
+    var tmax = evs[evs.length - 1].t;
+    var scale = Math.max(0.85, Math.min(2.4, 430 / (tmax || 1)));
+    var W = 960, H = 172 + tmax * scale;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+
+    var yTop = 96;
+    function Y(t) { return yTop + t * scale; }
+
+    /* ---- 纵轴：时间 ---- */
+    var yEnd = Y(tmax), yAxis = yEnd + 46;
+    var step = tmax > 300 ? 100 : (tmax > 140 ? 50 : 25);
+    svg.appendChild(el("line", { x1: 84, y1: yTop - 18, x2: 84, y2: yAxis,
+      stroke: "var(--rule)", "stroke-width": 1, "marker-end": "url(#ax)" }));
+    svg.appendChild(tx(8, 34, "时间 / ns（发送点）", "tk", "start", 9));
+    var minor = step / 5;
+    for (var tm = 0; tm <= tmax + 0.01; tm += minor) {
+      var ym = Y(tm);
+      var isMajor = Math.abs(tm / step - Math.round(tm / step)) < 1e-6;
+      svg.appendChild(el("line", { x1: isMajor ? 78 : 81, y1: ym, x2: 90, y2: ym,
+        stroke: "var(--rule)", "stroke-width": isMajor ? 1 : 0.7, opacity: isMajor ? 1 : .65 }));
+      if (isMajor) {
+        svg.appendChild(el("line", { x1: 92, y1: ym, x2: 950, y2: ym, stroke: "var(--grid)" }));
+        svg.appendChild(tx(74, ym + 3.5, Math.round(tm) + "", "tk", "end"));
+      }
+    }
+
+    /* 通道列头：先按发起侧分组（Host / Device / 内部） */
+    var runs = [];
+    chs.forEach(function (ch, i) {
+      var g = sideOf(ch), last = runs[runs.length - 1];
+      if (last && last.g === g) last.n++;
+      else runs.push({ g: g, i: i, n: 1 });
+    });
+    var GLONG = { host: "HOST → DEVICE", dev: "DEVICE → HOST", local: "设备内部" };
+    var GMID = { host: "HOST→DEV", dev: "DEV→HOST", local: "内部" };
+    var GSHORT = { host: "H→D", dev: "D→H", local: "内部" };
+    runs.forEach(function (r) {
+      var rx = x0 + r.i * colW + 3, rw = r.n * colW - 6;
+      svg.appendChild(el("rect", { x: rx, y: 22, width: rw, height: 20, rx: 5,
+        fill: "var(--bg2)", stroke: "var(--rule)" }));
+      var lab = rw > 126 ? GLONG[r.g] : (rw > 74 ? GMID[r.g] : GSHORT[r.g]);
+      svg.appendChild(tx(rx + rw / 2, 36, lab, "tk", "middle", 8));
+    });
+
+    chs.forEach(function (ch, i) {
+      var x = x0 + i * colW, k = kindOf(ch);
+      var hg = el("g", {});
+      hg.setAttribute("class", "sim-ch");
+      hg.setAttribute("data-ch", ch);
+      hg.appendChild(el("rect", { x: x + 3, y: 48, width: colW - 6, height: 32, rx: 6,
+        fill: "var(--bg2)", stroke: "var(--" + k + ")", "stroke-width": 1 }));
+      hg.appendChild(tx(x + colW / 2, 68, ch, "t-" + k, "middle", 10.5, "640"));
+      hg.addEventListener("mouseenter", function () { showPop(ch, x + colW / 2, 80); });
+      hg.addEventListener("mouseleave", hidePop);
+      hg.addEventListener("click", function () { showPop(ch, x + colW / 2, 80); });
+      svg.appendChild(hg);
+      svg.appendChild(el("rect", { x: x + 3, y: yTop - 8, width: colW - 6, height: yAxis - yTop + 8,
+        rx: 6, fill: "none", stroke: "var(--rule)", "stroke-dasharray": "3 5" }));
+    });
+
+    /* ---- 横轴：通道 ---- */
+    svg.appendChild(el("line", { x1: x0, y1: yAxis, x2: x1 + 12, y2: yAxis,
+      stroke: "var(--rule)", "stroke-width": 1, "marker-end": "url(#ax)" }));
+    chs.forEach(function (ch, i) {
+      var cx = x0 + i * colW + colW / 2;
+      svg.appendChild(el("line", { x1: cx, y1: yAxis - 4, x2: cx, y2: yAxis + 4, stroke: "var(--rule)" }));
+      svg.appendChild(tx(cx, yAxis + 17, ch, "tk", "middle", 8.5));
+    });
+    svg.appendChild(tx(x1 + 8, yAxis + 17, "通道", "tk", "end", 8.5));
+
+    /* 事件块（同列避让） */
+    var lastBottom = {}, boxes = [];
+    evs.forEach(function (e, idx) {
+      var i = chs.indexOf(e.ch), k = kindOf(e.ch);
+      var x = x0 + i * colW + 6, w = colW - 12, h = 32;
+      var y = Y(e.t) - h / 2;
+      if (lastBottom[e.ch] !== undefined && y < lastBottom[e.ch] + 6) y = lastBottom[e.ch] + 6;
+      lastBottom[e.ch] = y + h;
+      boxes.push({ x: x, y: y, w: w, h: h, e: e });
+      var g = el("g", {});
+      g.setAttribute("class", "sim-blk");
+      g.setAttribute("data-i", idx);
+      g.style.cursor = "pointer";
+      g.addEventListener("click", function () { openEvent(idx); });
+      g.appendChild(el("line", { x1: 84, y1: Y(e.t), x2: x, y2: Y(e.t),
+        stroke: "var(--" + k + ")", "stroke-width": 1, "stroke-dasharray": "2 3", opacity: .45 }));
+      g.appendChild(el("rect", { x: x, y: y, width: w, height: h, rx: 5,
+        fill: "var(--bg2)", stroke: "var(--" + k + ")", "stroke-width": 1.2 }));
+      var tlab = "t=" + e.t;
+      var avail = w - 16 - (tlab.length * 5.6 + 6);
+      g.appendChild(tx(x + 8, y + 14, cut(e.id + " · " + e.op, Math.max(6, Math.floor(avail / 5.8))),
+        "t-" + k, "start", 10.4, "640"));
+      g.appendChild(tx(x + w - 8, y + 14, tlab, "tk", "end", 8.5));
+      var sp = [];
+      if (e.tag) sp.push("tag=" + e.tag);
+      if (e.cqid) sp.push("cqid=" + e.cqid);
+      if (e.uqid) sp.push("uqid=" + e.uqid);
+      if (e.bi) sp.push("bi=" + e.bi);
+      if (e.bitag) sp.push("bitag=" + e.bitag);
+      if (e.ep === "peer") sp.push("ep=peer");
+      if (e.state) sp.push("state=" + e.state);
+      var sub = sp.join(" ");
+      g.appendChild(tx(x + 8, y + 26, cut(sub + (sub && e.note ? " · " : "") + (e.note || ""),
+        Math.floor((w - 16) / 5.2)), "tt", "start", 8.5));
+      svg.appendChild(g);
+    });
+
+    /* 因果连线 */
+    for (var j = 1; j < boxes.length; j++) {
+      var a = boxes[j - 1], b = boxes[j], k = kindOf(b.e.ch);
+      var ax = a.x + a.w / 2, ay = a.y + a.h, bx = b.x + b.w / 2, by = b.y;
+      var gap = by - ay;
+      if (gap < 7) continue;                       /* 太挤：时间顺序已由纵向位置表达 */
+      var midY = ay + gap * 0.45;
+      var d = (Math.abs(ax - bx) < 2)
+        ? "M" + ax + "," + ay + " V" + (by - 3)
+        : "M" + ax + "," + ay + " V" + midY + " H" + bx + " V" + (by - 3);
+      var sw = gap < 18 ? 0.9 : 1.25;              /* marker 随 stroke-width 缩放 */
+      svg.appendChild(el("path", { d: d, fill: "none", stroke: "var(--" + k + ")",
+        "stroke-width": sw, "stroke-dasharray": gap < 18 ? "4 4" : "5 4",
+        "marker-end": "url(#sa-" + k + ")" }));
+      var dt = Math.round((b.e.t - a.e.t) * 10) / 10;
+      if (dt >= 10) svg.appendChild(tx(bx + 6, midY - 4, "+" + dt + " ns", "tk", "start", 8.5));
+    }
+    return { n: n, span: tmax };
+  }
+
+  /* ---------- 通道弹窗 ---------- */
+  function hidePop() {
+    var p = document.getElementById("sim-pop");
+    if (p) p.classList.remove("show");
+  }
+
+  function showPop(ch, cx, cy) {
+    var pop = document.getElementById("sim-pop"), svg = document.getElementById("sim-svg"),
+        st = document.querySelector(".sim-stage");
+    if (!pop || !svg || !st) return;
+    var m = CHDESC[ch] || ["dev", "Device → Host", ""];
+    var k = kindOf(ch), cnt = 0, first = null;
+    (CSI.evs || []).forEach(function (e) {
+      if (e.ch !== ch) return;
+      cnt++;
+      if (first === null) first = e.t;
+    });
+    pop.innerHTML =
+      '<div class="pop-h"><b class="k-' + k + '">' + ch + '</b>' +
+      '<span class="pop-side ' + m[0] + '">' + SIDELAB[m[0]] + '</span></div>' +
+      '<div class="pop-dir">' + m[1] + '</div>' +
+      '<div class="pop-txt">' + m[2] + '</div>' +
+      '<div class="pop-cnt">本场景 ' + cnt + ' 个事件' +
+      (first === null ? "（该场景未出现）" : " · 首次 t=" + first + " ns") + '</div>';
+    pop.classList.add("show");
+    var sr = svg.getBoundingClientRect(), rr = st.getBoundingClientRect();
+    var sc = sr.width / 960;
+    var left = sr.left - rr.left + cx * sc;
+    var top = sr.top - rr.top + cy * sc + 6;
+    pop.style.top = top + "px";
+    pop.style.left = Math.max(8, Math.min(st.clientWidth - pop.offsetWidth - 8, left - pop.offsetWidth / 2)) + "px";
+    if (pop.getBoundingClientRect().bottom > rr.bottom - 6)
+      pop.style.top = Math.max(6, top - pop.offsetHeight - 46 * sc) + "px";
+  }
+
+  /* ---------- 事务解读弹窗 ---------- */
+  function txShape(evs, cur) {
+    var n = evs.length, H = 46 + n * 46 + 14, W = 640, s = "";
+    var hasPeer = evs.some(function (e) { return e.ep === "peer"; });
+    var lanes = hasPeer
+      ? [{ k: "dev", x: 112, w: 180, t: "设备（requester）" },
+         { k: "host", x: 320, w: 180, t: "主机（HA / home）" },
+         { k: "peer", x: 528, w: 180, t: "peer（另一 cache agent）" }]
+      : [{ k: "dev", x: 170, w: 216, t: "设备（EP）" },
+         { k: "host", x: 470, w: 216, t: "主机（HA / home）" }];
+    function laneOf(e) {
+      if (e.ep === "peer") return 2;
+      if (e.ep === "host") return 1;
+      if (e.ep === "self") return 0;
+      return HOSTN.indexOf(endsOf(e)[0]) >= 0 ? 1 : 0;
+    }
+    s += '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="事务时序：设备 / 主机 / peer 三个端点">';
+    s += '<defs><marker id="txa" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" ' +
+      'markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L7 4 L1 7 Z" fill="var(--dim)"/></marker></defs>';
+    lanes.forEach(function (L) {
+      s += '<text class="tk" x="' + L.x + '" y="18" text-anchor="middle" style="font-size:9px">' + L.t + '</text>';
+      s += '<line x1="' + L.x + '" y1="26" x2="' + L.x + '" y2="' + (H - 12) +
+        '" stroke="var(--grid)" stroke-dasharray="3 4"/>';
+    });
+    var prev = null;
+    evs.forEach(function (e, i) {
+      var li = hasPeer ? laneOf(e) : (HOSTN.indexOf(endsOf(e)[0]) >= 0 ? 1 : 0);
+      var L = lanes[li], cx = L.x, w = L.w, x = cx - w / 2, y = 36 + i * 46;
+      var k = kindOf(e.ch);
+      s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="34" rx="6" fill="var(--bg2)" stroke="var(--'
+        + k + ')" stroke-width="' + (i === cur ? 2.2 : 1) + '"/>';
+      s += '<text x="' + (x + 9) + '" y="' + (y + 14) + '" class="t-' + k
+        + '" style="font-size:10px;font-weight:640">' + (i + 1) + ' · ' + e.op + '</text>';
+      var dt = i ? Math.round((e.t - evs[i - 1].t) * 10) / 10 : e.t;
+      s += '<text x="' + (x + 9) + '" y="' + (y + 27) + '" class="tt" style="font-size:8.4px">t=' + e.t
+        + ' ns · +' + dt + '</text>';
+      s += '<text x="' + (x + w - 9) + '" y="' + (y + 27) + '" class="tk" text-anchor="end" style="font-size:8.2px">'
+        + e.ch + '</text>';
+      if (prev) {
+        var d = (prev.cx === cx)
+          ? "M" + cx + "," + prev.b + " V" + (y - 2)
+          : "M" + prev.cx + "," + prev.b + " V" + (prev.b + 5) + " H" + cx + " V" + (y - 2);
+        s += '<path d="' + d + '" fill="none" stroke="var(--dim)" stroke-width="1.1" marker-end="url(#txa)"/>';
+      }
+      prev = { cx: cx, b: y + 34 };
+    });
+    return s + '</svg>';
+  }
+
+  function openTx(i) {
+    var m = document.getElementById("sim-modal"), bd = document.getElementById("sim-modal-bd");
+    if (!m || !bd) return;
+    var evs = CSI.evs || [], e = evs[i];
+    if (!e) return;
+    var f = FLOWS[CSI.flow];
+    var rows = evs.map(function (x, j) {
+      var cm = CHDESC[x.ch] || ["", "", ""];
+      var read = x.note || cm[2].split("。")[0];
+      return '<tr' + (j === i ? ' class="cur"' : '') + '>' +
+        '<td class="m">' + x.id + '</td>' +
+        '<td><span class="t-' + kindOf(x.ch) + '">' + x.op + '</span>' +
+        '<span class="tx-ch">' + x.ch + ' · t=' + x.t + ' ns</span></td>' +
+        '<td>' + (x.txn ? '<span class="tx-txn">' + x.txn + '</span>' : '') + '</td>' +
+        '<td>' + dirLab(x) + '</td>' +
+        '<td>' + read + '</td></tr>';
+    }).join("");
+    var k = kindOf(e.ch);
+    bd.innerHTML =
+      '<p class="tx-brief"><span class="tx-tag">' + f.label + '</span>' + (BRIEF[CSI.flow] || f.desc) + '</p>' +
+      '<div class="tx-shape">' + txShape(evs, i) + '</div>' +
+      '<table class="tx-tbl"><thead><tr><th>事件</th><th>报文</th><th>事务</th><th>发送方 → 接收方</th><th>读法</th></tr></thead>' +
+      '<tbody>' + rows + '</tbody></table>' +
+      '<p class="tx-note">当前选中 ' + e.id + ' · ' + e.ch + ' · ' + e.op +
+      ' <span class="t-' + k + '">■</span> 颜色 = 通道类别；时间轴向下为时间，左右两列是设备与主机。</p>';
+    m.classList.add("on");
+    m.setAttribute("aria-hidden", "false");
+  }
+
+  function closeTx() {
+    var m = document.getElementById("sim-modal");
+    if (!m) return;
+    m.classList.remove("on");
+    m.setAttribute("aria-hidden", "true");
+  }
+
+  function openEvent(i) {
+    CSI.i = i;
+    focusAt(i);
+    openTx(i);
+  }
+
+  function asJson(e) {
+    var o = {};
+    ["t", "ch", "op", "addr", "dpa", "tag", "cqid", "uqid", "bi", "bitag", "ep", "state", "meta", "devload", "ld", "note"]
+      .forEach(function (k) { if (e[k] !== undefined && e[k] !== "") o[k] = e[k]; });
+    return JSON.stringify(o);
+  }
+
+  function paintDesc(f) {
+    var d = document.getElementById("sim-desc");
+    if (!d) return;
+    var apps = APPS[CSI.flow] || [];
+    d.innerHTML =
+      '<div><h5>' + f.label + ' · 场景</h5><p>' + f.desc + '</p>' +
+      (f.init ? '<p class="sim-init"><b>初始状态</b>' + f.init + '</p>' : '') + '</div>' +
+      '<div><h5>流程步骤</h5><ol>' +
+      f.steps.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol></div>' +
+      '<div><h5>典型载体 · 应用解读</h5><ul class="sim-apps">' +
+      apps.map(function (a) {
+        return '<li><b>' + a[0] + '</b>' + a[1] + '</li>';
+      }).join('') + '</ul></div>';
+  }
+
+  function run() {
+    var evs = build(CSI.flow, CSI.inject);
+    hidePop();
+    closeTx();
+    paintDesc(FLOWS[CSI.flow]);
+    CSI.type = typeOfFlow(FLOWS[CSI.flow]);
+    renderArch();
+    if (CSI.timer) { clearInterval(CSI.timer); CSI.timer = null; }
+    var pb = document.getElementById("sim-play-btn");
+    if (pb) pb.textContent = "▶ 播放";
+    var info = render(evs);
+    CSI.evs = evs;
+    var f0 = nextIndex(-1, 1);
+    CSI.i = f0;
+    applyFilter();
+    focusAt(CSI.i);
+    var bad = check(evs, FLOWS[CSI.flow]);
+    var scope = CSI.scope || { mem: 0, cache: 0, snoop: 0, bi: 0 };
+    document.getElementById("sim-json").textContent = evs.map(asJson).join("\n");
+    var logN = document.getElementById("sim-log-n");
+    if (logN) logN.textContent = evs.length + " 条";
+    var ul = document.getElementById("sim-check");
+    ul.innerHTML = "";
+    var li = document.createElement("li");
+    if (bad.length === 0) {
+      li.className = "ok";
+      li.textContent = "✓ PASS · 已检查 13 条规则 · " +
+        (scope.mem + scope.cache + scope.snoop + scope.bi) + " 个事务（mem " + scope.mem +
+        " / cache " + scope.cache + " / snoop " + scope.snoop + " / BI " + scope.bi + "）";
+    } else { li.className = "bad"; li.textContent = "✗ FAIL · " + bad.length + " 项违规"; }
+    ul.appendChild(li);
+    bad.forEach(function (b) {
+      var x = document.createElement("li");
+      x.className = "bad"; x.textContent = "  " + b; ul.appendChild(x);
+    });
+    (CSI.und || []).forEach(function (u) {
+      var x = document.createElement("li");
+      x.className = "und"; x.textContent = "  ? 不可判定 · " + u; ul.appendChild(x);
+    });
+    var ist = document.getElementById("sim-inj-state");
+    if (ist) {
+      var I = INJECTS[CSI.inject] || INJECTS.none;
+      if (!CSI.inject || CSI.inject === "none") { ist.textContent = ""; ist.className = "sim-injst"; }
+      else {
+        var hit = bad.filter(function (b) { return b.indexOf(I.rule) === 0; });
+        ist.className = "sim-injst " + (hit.length ? "on" : "off");
+        ist.textContent = hit.length
+          ? "注入已生效 · 命中 " + hit[0]
+          : "注入未生效 · 期望 " + I.rule + "（" + I.why + "）";
+      }
+    }
+    var nh = 0, nd = 0;
+    evs.forEach(function (e) {
+      var s = sideOf(e.ch);
+      if (s === "host") nh++; else if (s === "dev") nd++;
+    });
+    document.getElementById("sim-stats").innerHTML =
+      "<span>事件 <b>" + evs.length + "</b></span>" +
+      "<span>通道 <b>" + info.n + "</b></span>" +
+      "<span>Host→Dev <b>" + nh + "</b></span>" +
+      "<span>Dev→Host <b>" + nd + "</b></span>" +
+      "<span>端到端 <b>" + info.span.toFixed(1) + " ns</b></span>" +
+      "<span>违规 <b>" + bad.length + "</b></span>";
+  }
+
+  /* ================= 系统架构视图（RC / 一致性总线 / EP 构件） ================= */
+  var ANODES = [
+    ["core", 60, 44, 150, 48, "CPU Core + LLC", "Cache Agent", "mem", "", "123"],
+    ["bus", 250, 44, 170, 48, "CXL 一致性总线", "Coherent fabric · LLC", "mem", "", "123"],
+    ["ha", 460, 44, 170, 48, "Home Agent（HA）", "HDM-H 解码 · 一致性锚点", "mem", "", "123"],
+    ["mc", 460, 104, 170, 40, "Host Memory（DDR）", "HDM-H 的物理落点", "dim", "", "123"],
+    ["rc", 250, 104, 170, 46, "RC Port", "CXL.io · .cache · .mem", "io", "", "123"],
+    ["arb_h", 235, 158, 200, 26, "ARB/MUX（Host）", "", "io", "mux", "123"],
+    ["phy_h", 235, 190, 200, 26, "PHY（Host）", "", "dim", "", "123"],
+    ["phy_d", 235, 290, 200, 26, "PHY（Dev）", "", "dim", "", "123"],
+    ["arb_d", 235, 322, 200, 26, "ARB/MUX（Dev）", "", "io", "demux", "123"],
+    ["epcache", 60, 380, 150, 46, "CXL.cache IF", "D2H / H2D", "cache", "", "12"],
+    ["epmem", 260, 380, 150, 46, "CXL.mem IF", "M2S / S2M", "mem", "", "23"],
+    ["epio", 460, 380, 150, 46, "CXL.io IF", "TLP / VDM", "io", "", "123"],
+    ["devcache", 60, 448, 150, 44, "Dev$ 缓存", "CQID 表", "cache", "", "12"],
+    ["hdm", 260, 448, 150, 44, "HDM Decoder", "HPA → DPA", "mem", "", "23"],
+    ["sf", 460, 448, 150, 44, "Snoop Filter", "BI-ID 表", "bi", "", "23"],
+    ["media", 60, 516, 750, 34, "media / DRAM（DPA 空间）", "", "dim", "", "23"]
+  ];
+  var ALINKS = [
+    ["l_core_bus", "M210,68 H250"],
+    ["l_bus_ha", "M420,68 H460"],
+    ["l_ha_mc", "M545,92 V104"],
+    ["l_bus_rc", "M335,92 V104"],
+    ["l_rc_arbh", "M335,150 V158"],
+    ["l_arbh_phyh", "M335,184 V190"],
+    ["l_phyh_phyd", "M335,216 V290"],
+    ["l_phyd_arbd", "M335,316 V322"],
+    ["l_arbd_ecache", "M300,348 V364 H135 V380"],
+    ["l_arbd_emem", "M335,348 V380"],
+    ["l_arbd_eio", "M370,348 V364 H535 V380"],
+    ["l_ecache_dev", "M135,426 V448"],
+    ["l_emem_hdm", "M335,426 V448"],
+    ["l_emem_sf", "M400,426 V436 H535 V448"],
+    ["l_dev_media", "M135,492 V516"],
+    ["l_hdm_media", "M335,492 V516"],
+    ["l_sf_media", "M535,492 V516"]
+  ];
+
+  function svgText(svg, x, y, str, cls, anchor, size, weight) {
+    var t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    t.setAttribute("x", x); t.setAttribute("y", y);
+    t.setAttribute("class", cls || "tt");
+    t.setAttribute("text-anchor", anchor || "start");
+    if (size) t.setAttribute("style", "font-size:" + size + "px" + (weight ? ";font-weight:" + weight : ""));
+    t.textContent = str;
+    return t;
+  }
+
+  function renderArch() {
+    var svg = document.getElementById("sim-arch-svg");
+    if (!svg) return;
+    var NS = "http://www.w3.org/2000/svg";
+    function el(n, a) { var x = document.createElementNS(NS, n); for (var k in a) x.setAttribute(k, a[k]); return x; }
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    /* 流向箭头 marker */
+    var defs = el("defs", {});
+    [["acc", "var(--accent)"], ["cache", "var(--cache)"], ["mem", "var(--mem)"],
+     ["bi", "var(--bi)"], ["dim", "var(--dim)"]].forEach(function (m) {
+      var mk = el("marker", { id: "fl-" + m[0], viewBox: "0 0 10 8", refX: 9, refY: 4,
+        markerWidth: 6, markerHeight: 6, orient: "auto-start-reverse" });
+      mk.appendChild(el("path", { d: "M0,0 L10,4 L0,8 z", fill: m[1] }));
+      defs.appendChild(mk);
+    });
+    svg.appendChild(defs);
+
+    /* HOST 域：一致性总线 / RC，以及主机侧的 ARB/MUX 与 PHY */
+    svg.appendChild(el("rect", { x: 30, y: 20, width: 900, height: 208, rx: 10,
+      fill: "var(--bg2)", stroke: "var(--rule)" }));
+    svg.appendChild(svgText(svg, 42, 38, "HOST（主机侧）", "tk", "start", 9));
+    /* 设备域：设备侧 PHY / ARB/MUX 起，向下到 media */
+    svg.appendChild(el("rect", { x: 30, y: 284, width: 900, height: 274, rx: 10,
+      fill: "var(--bg2)", stroke: "var(--rule)" }));
+    svg.appendChild(svgText(svg, 42, 302, "CXL 设备（EP，设备侧）", "tk", "start", 9));
+
+    svg.appendChild(svgText(svg, 356, 240,
+      "Flex Bus · 唯一物理链路", "tk", "start", 9));
+    svg.appendChild(svgText(svg, 356, 254,
+      "x16 lane · 68B / 256B flit · 全双工", "tk", "start", 8));
+    svg.appendChild(svgText(svg, 356, 268,
+      "两侧 PHY 各归本侧：ARB/MUX 仲裁 → PHY 打包 → 对端解包 → ARB/MUX 解复用", "tk", "start", 8));
+
+    var TYPE = CSI.type || "2";
+    function typesOf(id) {
+      for (var i = 0; i < ANODES.length; i++) if (ANODES[i][0] === id) return ANODES[i][9] || "123";
+      return "123";
+    }
+    ALINKS.forEach(function (L) {
+      var p = el("path", { d: L[1], fill: "none", stroke: "var(--rule)", "stroke-width": 1.4 });
+      p.setAttribute("class", "alink");
+      p.setAttribute("data-l", L[0]);
+      var pr = LINKN[L[0]];
+      if (pr && (typesOf(pr[0]).indexOf(TYPE) < 0 || typesOf(pr[1]).indexOf(TYPE) < 0))
+        p.classList.add("off");
+      svg.appendChild(p);
+    });
+
+    ANODES.forEach(function (N) {
+      var id = N[0], x = N[1], y = N[2], w = N[3], h = N[4], title = N[5], sub = N[6], kind = N[7],
+          shape = N[8];
+      var g = el("g", {});
+      g.setAttribute("class", "anode");
+      g.setAttribute("data-n", id);
+      if ((N[9] || "123").indexOf(TYPE) < 0) g.classList.add("off");
+      var paint = { fill: "var(--bg)", stroke: "var(--" + kind + ")", "stroke-width": 1.2 };
+      if (shape === "mux" || shape === "demux") {
+        var taper = 20;
+        var pts = (shape === "mux")
+          ? [x, y, x + w, y, x + w - taper, y + h, x + taper, y + h]
+          : [x + taper, y, x + w - taper, y, x + w, y + h, x, y + h];
+        paint.points = pts.join(" ");
+        g.appendChild(el("polygon", paint));
+      } else {
+        paint.x = x; paint.y = y; paint.width = w; paint.height = h; paint.rx = 6;
+        g.appendChild(el("rect", paint));
+      }
+      var ty = sub ? y + h * 0.44 : y + h / 2 + 3.5;
+      g.appendChild(svgText(svg, x + w / 2, ty, title, "t-" + kind, "middle", 10, "640"));
+      if (sub) g.appendChild(svgText(svg, x + w / 2, ty + 14, sub, "tk", "middle", 8));
+      svg.appendChild(g);
+    });
+    paintTypebar();
+  }
+
+  function paintTypebar() {
+    var box = document.getElementById("sim-types"), note = document.getElementById("sim-type-note");
+    if (!box) return;
+    var cur = CSI.type || "2";
+    if (!box.children.length) {
+      Object.keys(TYPES).forEach(function (k) {
+        var b = document.createElement("button");
+        b.setAttribute("data-t", k);
+        b.innerHTML = TYPES[k].label + '<i>' + TYPES[k].sub + "</i>";
+        b.onclick = function () { CSI.type = k; renderArch(); focusAt(CSI.i); };
+        box.appendChild(b);
+      });
+    }
+    Array.prototype.forEach.call(box.children, function (b) {
+      b.className = (b.getAttribute("data-t") === cur) ? "on" : "";
+    });
+    if (note) note.textContent = TYPES[cur] ? TYPES[cur].note : "";
+  }
+
+  function focusOf(e) {
+    var ch = e.ch || "", op = e.op || "", n = [], l = [];
+    function add(a) { a.forEach(function (x) { if (n.indexOf(x) < 0) n.push(x); }); }
+    function lnk(a) { a.forEach(function (x) { if (l.indexOf(x) < 0) l.push(x); }); }
+    function flex() {
+      add(["arb_h", "phy_h", "phy_d", "arb_d"]);
+      lnk(["l_rc_arbh", "l_arbh_phyh", "l_phyh_phyd", "l_phyd_arbd"]);
+    }
+
+    if (ch === "Dev.Int") {
+      if (/SF/.test(op)) add(["sf"]);
+      else if (/Decode/.test(op)) add(["hdm"]);
+      else if (/Bias/.test(op)) add(["hdm"]);
+      else add(["devcache"]);
+      if (/Read|Fill|Write|Prefetch|Drop/.test(op)) { add(["media"]); lnk(["l_dev_media"]); }
+      return { n: n, l: l };
+    }
+    if (/^D2H/.test(ch)) {
+      add(["epcache", "rc", "bus", "ha"]);
+      if (ch === "D2H.Req") add(["core"]);
+      flex(); lnk(["l_bus_rc", "l_bus_ha", "l_arbd_ecache"]);
+      if (ch === "D2H.Data") { add(["devcache"]); lnk(["l_ecache_dev"]); }
+      return { n: n, l: l };
+    }
+    if (/^H2D/.test(ch)) {
+      add(["core", "bus", "ha", "rc", "epcache"]);
+      flex(); lnk(["l_core_bus", "l_bus_ha", "l_bus_rc", "l_arbd_ecache"]);
+      if (ch === "H2D.Data") { add(["devcache"]); lnk(["l_ecache_dev"]); }
+      return { n: n, l: l };
+    }
+    if (ch === "S2M.BISnp") {
+      add(["ha", "bus", "rc", "epmem", "sf"]);
+      lnk(["l_bus_ha", "l_bus_rc", "l_emem_sf"]);
+      flex(); lnk(["l_arbd_emem"]);
+      return { n: n, l: l };
+    }
+    if (ch === "M2S.BIRsp") {
+      add(["sf", "epmem", "rc", "bus", "ha"]);
+      lnk(["l_emem_sf", "l_bus_rc", "l_bus_ha"]);
+      flex(); lnk(["l_arbd_emem"]);
+      return { n: n, l: l };
+    }
+    if (/^S2M/.test(ch)) {
+      add(["ha", "bus", "rc", "epmem"]);
+      flex(); lnk(["l_bus_ha", "l_bus_rc", "l_arbd_emem", "l_emem_hdm"]);
+      if (ch === "S2M.DRS" || op === "MemData") { add(["hdm", "media"]); lnk(["l_emem_hdm", "l_hdm_media"]); }
+      return { n: n, l: l };
+    }
+    if (/^M2S/.test(ch)) {
+      add(["epmem", "rc", "bus", "ha"]);
+      flex(); lnk(["l_bus_ha", "l_bus_rc", "l_arbd_emem"]);
+      if (op === "MemRd" || op === "MemRdFwd" || op === "MemSpecRd") {
+        add(["hdm"]); lnk(["l_emem_hdm"]);
+      }
+      if (op === "MemWr") {
+        add(["sf", "hdm", "media"]);
+        lnk(["l_emem_sf", "l_emem_hdm", "l_hdm_media", "l_sf_media"]);
+      }
+      return { n: n, l: l };
+    }
+    add(["rc"]);
+    return { n: n, l: l };
+  }
+
+
+  /* ---------- 按通道过滤 ---------- */
+  var FILTERS = [["all", "全部"], ["cache", ".cache"], ["mem", ".mem"], ["int", "设备内部"]];
+  function matchFilter(e) {
+    var f = CSI.filter || "all";
+    if (f === "all") return true;
+    var k = kindOf(e.ch);
+    if (f === "cache") return k === "cache";
+    if (f === "mem") return k === "mem" || k === "bi";
+    if (f === "io") return k === "io";
+    if (f === "int") return k === "dim";
+    return true;
+  }
+
+  function applyFilter() {
+    var evs = CSI.evs || [], svgA0 = document.getElementById("sim-arch-svg");
+    var hits = 0;
+    evs.forEach(function (e) { if (matchFilter(e)) hits++; });
+    if (!hits) {
+      var t0 = document.getElementById("sim-svg");
+      if (t0) Array.prototype.forEach.call(t0.querySelectorAll(".off"), function (n) { n.classList.remove("off"); });
+      if (svgA0) { renderArch(); }
+      return;
+    }
+    var svgT = document.getElementById("sim-svg"), svgA = document.getElementById("sim-arch-svg");
+    if (svgT) {
+      Array.prototype.forEach.call(svgT.querySelectorAll(".sim-blk"), function (g) {
+        var i = +g.getAttribute("data-i");
+        if (!matchFilter(evs[i])) g.classList.add("off"); else g.classList.remove("off");
+      });
+    }
+    if (svgA) {
+      var usedN = {}, usedL = {}, all = (CSI.filter || "all") === "all";
+      evs.forEach(function (e) {
+        if (!matchFilter(e)) return;
+        var f = focusOf(e);
+        f.n.forEach(function (x) { usedN[x] = 1; });
+        f.l.forEach(function (x) { usedL[x] = 1; });
+      });
+      var T = CSI.type || "2";
+      function typesOf(id) {
+        for (var i = 0; i < ANODES.length; i++) if (ANODES[i][0] === id) return ANODES[i][9] || "123";
+        return "123";
+      }
+      Array.prototype.forEach.call(svgA.querySelectorAll(".anode"), function (g) {
+        var id = g.getAttribute("data-n");
+        var off = typesOf(id).indexOf(T) < 0 || (!all && !usedN[id]);
+        if (off) g.classList.add("off"); else g.classList.remove("off");
+      });
+      Array.prototype.forEach.call(svgA.querySelectorAll(".alink"), function (p) {
+        var id = p.getAttribute("data-l"), pr = LINKN[id];
+        var tOff = pr && (typesOf(pr[0]).indexOf(T) < 0 || typesOf(pr[1]).indexOf(T) < 0);
+        if (tOff || (!all && !usedL[id])) p.classList.add("off"); else p.classList.remove("off");
+      });
+    }
+  }
+
+  /* ---------- 事件的发起方 / 接收方（按通道与 opcode 判定） ---------- */
+  function endsOf(e) {
+    var ch = e.ch || "", op = e.op || "";
+    if (ch === "Dev.Int") {
+      if (/SF/.test(op)) return ["sf", null];
+      if (/Decode|Bias.Lookup/.test(op)) return ["hdm", null];
+      if (/Bias.Write/.test(op)) return ["hdm", null];
+      if (/Alloc|Fill|Evict|Hit/.test(op)) return ["devcache", null];
+      return ["media", null];
+    }
+    if (/^D2H/.test(ch)) return ["epcache", "ha"];
+    if (/^H2D/.test(ch)) return ["ha", "epcache"];
+    if (ch === "M2S.Req") return ["ha", "hdm"];
+    if (ch === "M2S.RwD") return ["ha", "media"];
+    if (ch === "M2S.BIRsp") return ["ha", "sf"];
+    if (ch === "S2M.BISnp") return ["sf", "ha"];
+    if (ch === "S2M.NDR") return ["hdm", "ha"];
+    if (ch === "S2M.DRS") return ["media", "ha"];
+    if (ch === "IO.TLP") return ["rc", "epio"];
+    return ["rc", null];
+  }
+  function isData(e) {
+    return e.ch === "M2S.RwD" || /Data/.test(e.op || "") || /MemWr/.test(e.op || "");
+  }
+  function nodeRect(id) {
+    for (var i = 0; i < ANODES.length; i++)
+      if (ANODES[i][0] === id)
+        return { x: ANODES[i][1], y: ANODES[i][2], w: ANODES[i][3], h: ANODES[i][4], t: ANODES[i][5] };
+    return null;
+  }
+  var HOSTN = ["core", "bus", "ha", "mc", "rc", "arb_h", "phy_h"];
+
+  /* 端点：用于“发送方 → 接收方” */
+  var NODELAB = { ha: "主机 HA", ep: "设备", peer: "peer cache", media: "媒体",
+                  sf: "Snoop Filter", devcache: "Dev$", hdm: "HDM Decoder" };
+  var DIRS = {
+    "M2S.Req": ["ha", "ep"], "M2S.RwD": ["ha", "ep"], "M2S.BIRsp": ["ha", "ep"],
+    "S2M.NDR": ["ep", "ha"], "S2M.DRS": ["ep", "ha"], "S2M.BISnp": ["ep", "ha"],
+    "D2H.Req": ["ep", "ha"], "D2H.Rsp": ["ep", "ha"], "D2H.Data": ["ep", "ha"],
+    "H2D.Req": ["ha", "ep"], "H2D.Rsp": ["ha", "ep"], "H2D.Data": ["ha", "ep"]
+  };
+  function nodeOf(e) {
+    if (/SF/.test(e.op)) return "sf";
+    if (/Decode|Bias|HDM/.test(e.op)) return "hdm";
+    if (/Alloc|Fill|Evict/.test(e.op)) return "devcache";
+    return "media";
+  }
+  function dirOf(e) {
+    if (e.ch === "Dev.Int") { var n = nodeOf(e); return [n, n]; }
+    if (e.ch === "D2H.Req" || e.ch === "D2H.Rsp" || e.ch === "D2H.Data")
+      return [e.ep === "peer" ? "peer" : "ep", "ha"];
+    if (e.ch === "H2D.Req" || e.ch === "H2D.Rsp" || e.ch === "H2D.Data")
+      return ["ha", e.ep === "peer" ? "peer" : "ep"];
+    return DIRS[e.ch] || ["ha", "ep"];
+  }
+  function dirLab(e) {
+    var d = dirOf(e);
+    if (d[0] === d[1]) return "设备内部 · " + NODELAB[d[0]];
+    return NODELAB[d[0]] + " → " + NODELAB[d[1]];
+  }
+
+  /* ---------- 单步标注层：流向箭头 + 步骤标注框 + 引线 ---------- */
+  function annotate(i, f, e) {
+    var svg = document.getElementById("sim-arch-svg");
+    if (!svg) return;
+    var old = svg.querySelector(".flowlay");
+    if (old) svg.removeChild(old);
+    if (!e) return;
+    var NS = "http://www.w3.org/2000/svg";
+    function el(n, a) { var x = document.createElementNS(NS, n); for (var k in a) x.setAttribute(k, a[k]); return x; }
+    function tx(x, y, s, cls, anchor, size, weight) {
+      var t = el("text", { x: x, y: y, "text-anchor": anchor || "start" });
+      t.setAttribute("class", cls || "tt");
+      if (size) t.setAttribute("style", "font-size:" + size + "px" + (weight ? ";font-weight:" + weight : ""));
+      t.textContent = s;
+      return t;
+    }
+    var g = el("g", {});
+    g.setAttribute("class", "flowlay");
+
+    var ends = endsOf(e), from = ends[0], to = ends[1];
+    var dataFlow = isData(e), k = kindOf(e.ch);
+    var stroke = dataFlow ? "var(--" + k + ")" : "var(--accent)";
+    var mk = "url(#fl-" + (dataFlow ? k : "acc") + ")";
+
+    /* 1) 链路流向：以 from 为根做 BFS，箭头一律背离 from */
+    var adj = {};
+    (f.l || []).forEach(function (id) {
+      var pr = LINKN[id];
+      if (!pr) return;
+      (adj[pr[0]] = adj[pr[0]] || []).push([pr[1], id]);
+      (adj[pr[1]] = adj[pr[1]] || []).push([pr[0], id]);
+    });
+    var seen = {}, dirTo = {}, q = [];
+    if (from) { seen[from] = 1; q.push(from); }
+    while (q.length) {
+      var cur = q.shift();
+      (adj[cur] || []).forEach(function (t) {
+        if (seen[t[0]]) return;
+        seen[t[0]] = 1; dirTo[t[1]] = t[0]; q.push(t[0]);
+      });
+    }
+    (f.l || []).forEach(function (id) {
+      var src = svg.querySelector('.alink[data-l="' + id + '"]'), pr = LINKN[id];
+      if (!src || !pr) return;
+      var forward = dirTo[id] === pr[1] || dirTo[id] === undefined;
+      var L = src.getTotalLength();
+      var p = el("path", { d: src.getAttribute("d"), fill: "none", stroke: stroke,
+        "stroke-width": (dataFlow ? 2.4 : 1.7) * (L < 16 ? 0.85 : 1),
+        "stroke-linecap": "round", class: "flowarrow" });
+      if (!dataFlow) p.setAttribute("stroke-dasharray", "7 5");
+      g.appendChild(p);
+      /* 箭头落在该段中点；短链路缩小箭头，过短则不出箭头（只靠粗线示意） */
+      if (L < 7) return;
+      var at = L > 110 ? 0.42 : 0.5;
+      var m1 = src.getPointAtLength(L * at), m2 = src.getPointAtLength(Math.min(L, L * at + 2));
+      var ang = Math.atan2(m2.y - m1.y, m2.x - m1.x) * 180 / Math.PI + (forward ? 0 : 180);
+      var sc = Math.max(0.52, Math.min(1, L / 26));
+      g.appendChild(el("path", { d: "M-4.2,-3.2 L4.2,0 L-4.2,3.2 z", fill: stroke,
+        transform: "translate(" + m1.x + "," + m1.y + ") rotate(" + ang + ") scale(" + sc.toFixed(2) + ")" }));
+    });
+
+    /* 2) 标注框：放在发起方所在的面板空位 */
+    var hostSide = HOSTN.indexOf(from) >= 0;
+    var cx = 640, cy = hostSide ? 46 : 296, CW = 286, CH = 96;
+    g.appendChild(el("rect", { x: cx, y: cy, width: CW, height: CH, rx: 8, class: "calbox",
+      fill: "var(--bg)", stroke: stroke, "stroke-width": 1, "stroke-dasharray": dataFlow ? "" : "5 4" }));
+    var idx = i + 1, total = (CSI.evs || []).length;
+    g.appendChild(tx(cx + 12, cy + 18, "步骤 " + idx + " / " + total + " · " + e.ch, "t-" + k, "start", 10, "640"));
+    var ctrl = dataFlow ? "数据流" : "控制流";
+    var nameOf = function (id) { var r = nodeRect(id); return r ? r.t : "—"; };
+    var fromName = e.ep === "peer" ? "peer cache（另一 agent）" : nameOf(from);
+    g.appendChild(tx(cx + 12, cy + 36, "发起 " + fromName, "tt", "start", 8.6));
+    g.appendChild(tx(cx + 12, cy + 51, "响应 " + (to ? nameOf(to) : "设备内部（不上线）"), "tt", "start", 8.6));
+    g.appendChild(tx(cx + 12, cy + 68, ctrl + " · " + e.op, "tk", "start", 8.4));
+    var st = STEPMAP[CSI.flow] || [], k2 = st[i];
+    if (k2 !== undefined && FLOWS[CSI.flow].steps[k2])
+      g.appendChild(tx(cx + 12, cy + 85, "对应步骤 " + (k2 + 1) + "：" + cut(FLOWS[CSI.flow].steps[k2], 30), "tk", "start", 8.2));
+
+    /* 3) 引线：标注框 → 发起方构件；被其它构件遮挡时改用角标 */
+    var nr = nodeRect(from);
+    if (nr) {
+      var ay = nr.y + nr.h / 2, right = nr.x + nr.w + 8, blocked = false;
+      ANODES.forEach(function (N) {
+        if (N[0] === from) return;
+        if (ay > N[2] - 3 && ay < N[2] + N[4] + 3 && N[1] + N[3] > right && N[1] < cx) blocked = true;
+      });
+      if (!blocked && right < cx - 12) {
+        g.appendChild(el("path", { d: "M" + cx + "," + (cy + 30) + " V" + ay + " H" + right,
+          fill: "none", stroke: stroke, "stroke-width": 1.1, "stroke-dasharray": "3 3",
+          opacity: .75, "marker-end": mk }));
+      } else {
+        var bx = nr.x + nr.w - 6, by = nr.y + 6;
+        g.appendChild(el("circle", { cx: bx, cy: by, r: 7.5, fill: "var(--bg)", stroke: stroke,
+          "stroke-width": 1.2 }));
+        g.appendChild(tx(bx, by + 3, String(idx), "t-" + k, "middle", 8.4, "700"));
+      }
+    }
+    svg.appendChild(g);
+  }
+
+  function nextIndex(from, dir) {
+    var evs = CSI.evs || [], i = from + dir;
+    while (i >= 0 && i < evs.length && !matchFilter(evs[i])) i += dir;
+    if (i < 0 || i >= evs.length) return -1;
+    return i;
+  }
+
+  function focusAt(i) {
+    var evs = CSI.evs || [];
+    var svgA = document.getElementById("sim-arch-svg"), svgT = document.getElementById("sim-svg");
+    if (!svgA) return;
+    Array.prototype.forEach.call(svgA.querySelectorAll(".anode"), function (g) { g.classList.remove("on"); });
+    Array.prototype.forEach.call(svgA.querySelectorAll(".alink"), function (p) { p.classList.remove("on"); });
+    if (svgT) Array.prototype.forEach.call(svgT.querySelectorAll(".sim-blk"), function (g) { g.classList.remove("on"); });
+
+    var e = evs[i];
+    var now = document.getElementById("sim-now");
+    var cnt = document.getElementById("sim-step");
+    if (cnt) {
+      var keep = [];
+      evs.forEach(function (x, j) { if (matchFilter(x)) keep.push(j); });
+      if (!keep.length) cnt.textContent = "0 / 0 · 无此类事件";
+      else cnt.textContent = (keep.indexOf(i) + 1) + " / " + keep.length +
+        ((CSI.filter || "all") === "all" ? "" : " · 已过滤");
+    }
+    if (!e || !matchFilter(e)) {
+      var any = false;
+      evs.forEach(function (x) { if (matchFilter(x)) any = true; });
+      if (now) now.textContent = any ? "—" : "该场景没有此通道的事件";
+      annotate(-1, null, null);
+      markStep(-1);
+      return;
+    }
+    if (now) now.textContent = e.ch + " · " + e.op + " · t=" + e.t + " ns";
+
+    var f = focusOf(e);
+    f.n.forEach(function (id) {
+      var g = svgA.querySelector('.anode[data-n="' + id + '"]');
+      if (g) g.classList.add("on");
+    });
+    f.l.forEach(function (id) {
+      var p = svgA.querySelector('.alink[data-l="' + id + '"]');
+      if (p) p.classList.add("on");
+    });
+    if (svgT) {
+      var b = svgT.querySelector('.sim-blk[data-i="' + i + '"]');
+      if (b) b.classList.add("on");
+    }
+    annotate(i, f, e);
+    var sm = STEPMAP[CSI.flow] || [];
+    markStep(sm[i] === undefined ? -1 : sm[i]);
+  }
+
+  function markStep(k) {
+    var lis = document.querySelectorAll("#sim-desc li");
+    for (var j = 0; j < lis.length; j++) lis[j].className = (j === k) ? "cur" : "";
+  }
+
+  function stepBy(d) {
+    var n = (CSI.evs || []).length;
+    if (!n) return;
+    var t = nextIndex(CSI.i || 0, d);
+    if (t >= 0) { CSI.i = t; focusAt(CSI.i); }
+  }
+
+  function playToggle() {
+    var btn = document.getElementById("sim-play-btn");
+    if (CSI.timer) {
+      clearInterval(CSI.timer); CSI.timer = null;
+      if (btn) btn.textContent = "▶ 播放";
+      return;
+    }
+    if ((CSI.evs || []).length === 0) return;
+    if (nextIndex(CSI.i, 1) < 0) { var f0 = nextIndex(-1, 1); if (f0 >= 0) { CSI.i = f0; focusAt(CSI.i); } }
+    if (btn) btn.textContent = "❚❚ 暂停";
+    CSI.timer = setInterval(function () {
+      if (nextIndex(CSI.i, 1) < 0) {
+        clearInterval(CSI.timer); CSI.timer = null;
+        if (btn) btn.textContent = "▶ 播放";
+        return;
+      }
+      stepBy(1);
+    }, 760);
+  }
+
+  function init() {
+    var box = document.getElementById("sim-flows");
+    var m = /flow=([a-z_]+)/.exec(location.hash || "");
+    CSI.flow = (m && FLOWS[m[1]]) ? m[1] : Object.keys(FLOWS)[0];
+    Object.keys(FLOWS).forEach(function (k, i) {
+      var b = document.createElement("button");
+      b.textContent = FLOWS[k].label;
+      b.className = (k === CSI.flow) ? "on" : "";
+      b.onclick = function () {
+        Array.prototype.forEach.call(box.children, function (c) { c.className = ""; });
+        b.className = "on"; CSI.flow = k; setInjectOptions(); run();
+      };
+      box.appendChild(b);
+    });
+    var mi = /inject=(\w+)/.exec(location.hash || "");
+    CSI.inject = mi ? mi[1] : "none";
+    var selInj = document.getElementById("sim-inject");
+    if (selInj && mi) selInj.value = mi[1];
+    setInjectOptions();
+
+    /* 参数滑块 */
+    var pbox = document.getElementById("sim-params");
+    Object.keys(LAT).forEach(function (k) {
+      var lab = document.createElement("label");
+      var span = document.createElement("span");
+      span.innerHTML = k + " <b>" + LAT[k] + "</b> ns";
+      var inp = document.createElement("input");
+      inp.type = "range"; inp.min = 0; inp.max = 120; inp.step = 1; inp.value = LAT[k];
+      inp.oninput = function () {
+        LAT[k] = +inp.value;
+        span.innerHTML = k + " <b>" + LAT[k] + "</b> ns";
+        run();
+      };
+      lab.appendChild(span); lab.appendChild(inp); pbox.appendChild(lab);
+    });
+
+    renderArch();
+    var fb = document.getElementById("sim-filter");
+    var mf = /filter=(all|cache|mem|io|int)/.exec(location.hash || "");
+    CSI.filter = mf ? mf[1] : (CSI.filter || "all");
+    FILTERS.forEach(function (F) {
+      var b = document.createElement("button");
+      b.textContent = F[1];
+      b.className = (F[0] === CSI.filter) ? "on" : "";
+      b.onclick = function () {
+        CSI.filter = F[0];
+        Array.prototype.forEach.call(fb.children, function (c) { c.className = ""; });
+        b.className = "on";
+        CSI.i = nextIndex(-1, 1);
+        applyFilter();
+        focusAt(CSI.i);
+      };
+      fb.appendChild(b);
+    });
+    var pv = document.getElementById("sim-prev"), nx = document.getElementById("sim-next"),
+        pl = document.getElementById("sim-play-btn");
+    if (pv) pv.onclick = function () { stepBy(-1); };
+    if (nx) nx.onclick = function () { stepBy(1); };
+    if (pl) pl.onclick = playToggle;
+
+    var sel = document.getElementById("sim-inject");
+    sel.onchange = function () { CSI.inject = sel.value; run(); };
+    document.getElementById("sim-run").onclick = run;
+
+    var mx = document.getElementById("sim-modal-x");
+    if (mx) mx.onclick = closeTx;
+    var mm = document.getElementById("sim-modal");
+    if (mm) mm.addEventListener("click", function (ev) { if (ev.target === mm) closeTx(); });
+    document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") closeTx(); });
+    run();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+
+</script>
+<script>
+
+(function () {
+  var modal = document.getElementById("clogModal");
+  var mask = document.getElementById("clogMask");
+  if (!modal || !mask) return;
+  function open() {
+    modal.classList.add("on");
+    mask.classList.add("on");
+    document.body.classList.add("lock");
+    var b = modal.querySelector(".cmodal-body");
+    if (b) b.scrollTop = 0;
+  }
+  function close() {
+    modal.classList.remove("on");
+    mask.classList.remove("on");
+    document.body.classList.remove("lock");
+  }
+  var btns = document.querySelectorAll("[data-clog]");
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function (ev) { ev.preventDefault(); open(); });
+  }
+  mask.addEventListener("click", close);
+  var x = modal.querySelector(".cmodal-x");
+  if (x) x.addEventListener("click", close);
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && modal.classList.contains("on")) close();
+  });
+  if (location.hash === "#changelog") open();
+})();
+
+</script>
+</body>
+</html>
