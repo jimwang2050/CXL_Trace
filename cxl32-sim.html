@@ -368,6 +368,22 @@ svg .sim-blk.on rect{stroke-width:2.6}
 .appx-notes{list-style:none;margin:0;padding:0;display:grid;gap:6px;
   grid-template-columns:repeat(auto-fit,minmax(300px,1fr));font-size:12.3px;line-height:1.66;color:var(--inkbody)}
 .appx-notes li{padding-left:10px;border-left:2px solid var(--accent);max-width:none}
+
+/* 可折叠区块（默认收起） */
+.fold{border:1px solid var(--rule);border-radius:10px;background:var(--bg2);margin:0}
+.fold>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;padding:14px 16px;
+  cursor:pointer;list-style:none;user-select:none}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::before{content:"▸";font-size:11px;color:var(--accent);line-height:1.4;
+  transition:transform .15s;transform-origin:50% 55%}
+.fold[open]>summary::before{transform:rotate(90deg)}
+.fold>summary:hover .fold-t{color:var(--accent)}
+.fold-t{font-size:15px;font-weight:600;color:var(--ink);line-height:1.5}
+.fold-h{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.fold[open]>summary{border-bottom:1px solid var(--rule)}
+.fold-bd{padding:16px 16px 6px}
+.fold-bd>p:first-child{margin-top:0}
+html[data-theme="light"] .fold{background:#fff}
 /* 更新日志 */
 .clog{margin:0}
 .clog > p{margin:0 0 18px;font-size:12.8px;line-height:1.72;color:var(--ink2);max-width:none;padding-top:2px}
@@ -612,7 +628,12 @@ footer a{word-break:break-all}
 
 
 <section class="appx-sec">
-  <h3>自检覆盖表：每条规则靠什么证伪</h3>
+  <details class="fold">
+    <summary>
+      <span class="fold-t">自检覆盖表：每条规则靠什么证伪</span>
+      <span class="fold-h">17 条规则 + 1 条不可判定 · 点开看反面样本与复现方式</span>
+    </summary>
+  <div class="fold-bd">
   <p>只有能被反例触发的规则才算“检查”。下表列出 17 条规则各自需要的反面样本，以及页面上可直接复现的方式
   （<strong>注入</strong> = 下拉里选，<strong>场景</strong> = 现成流程就能看到，<strong>待构造</strong> = 需要改事件，目前只在 CLI 侧手工验证）。</p>
   <table class="appx">
@@ -642,6 +663,8 @@ footer a{word-break:break-all}
     <li>0 命中不再等同于通过：没有对应结构的注入会明确标“注入未生效”。</li>
     <li>标“待构造”的规则由 <code>cxl_trace_gen.py</code> 承接，可用 <code>--inject</code> 或手改 JSONL 触发。</li>
   </ul>
+  </div>
+  </details>
 </section>
 
 </main>
