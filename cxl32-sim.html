@@ -102,6 +102,12 @@ h3{font-size:16.5px;font-weight:640;margin:34px 0 12px;color:var(--ink)}
 h3 .no{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-right:8px;font-weight:400}
 h4{font-size:13.5px;font-weight:640;margin:22px 0 8px;color:var(--accent);
   font-family:var(--mono);letter-spacing:.02em}
+h4.gl-h{font-size:13px;color:var(--ink);margin:26px 0 9px;display:flex;
+  align-items:baseline;gap:9px;font-family:var(--sans)}
+h4.gl-h span{font-family:var(--mono);font-size:9.8px;color:var(--muted);
+  letter-spacing:.08em;font-weight:400;text-transform:uppercase}
+h4.gl-h em{font-style:normal;font-family:var(--mono);font-size:9.6px;color:var(--accent);
+  border:1px solid var(--rule);border-radius:4px;padding:1px 6px;margin-left:auto}
 p{margin:0 0 14px;color:var(--inkbody)}
 ul,ol{margin:0 0 16px;padding-left:22px}
 li{margin:5px 0;color:var(--inkbody)}
@@ -678,7 +684,7 @@ footer a{word-break:break-all}
 <div class="cmask" id="clogMask"></div>
 <div class="cmodal" id="clogModal" role="dialog" aria-modal="true" aria-label="更新日志">
   <div class="cmodal-hd">
-    <div><div class="cmodal-k">Changelog · v1.0 → v1.5</div><h2>更新日志</h2></div>
+    <div><div class="cmodal-k">Changelog · v1.0 → v1.6</div><h2>更新日志</h2></div>
     <button class="cmodal-x" type="button" aria-label="关闭">✕</button>
   </div>
   <div class="cmodal-body">
@@ -688,7 +694,19 @@ footer a{word-break:break-all}
 
 
   <div class="clog-item now">
-    <div class="clog-meta"><span class="clog-v">v1.5</span><span class="clog-d">2026-12-13</span><span class="clog-tag">当前</span></div>
+    <div class="clog-meta"><span class="clog-v">v1.6</span><span class="clog-d">2026-12-13</span><span class="clog-tag">当前</span></div>
+    <div class="clog-body">
+      <h4>§1.1 术语定义扩充为分域词表</h4>
+      <ul>
+        <li><b>33 条术语按五个域分组</b>：地址与内存、一致性与所有权、协议与链路、设备与拓扑、速度与管理，每组给出英文原名与条数。</li>
+        <li><b>新增术语</b>：PDM、Interleave（IW / IG）、NDR / DRS、BI、CXL.cachemem、ARB/MUX、Flex Bus、SLD / MLD / MHD、RCH / RCD、Switch、G-FAM、ECN / CDAT。</li>
+        <li><b>两条新 callout</b>：「建模要点」保留；新增「最容易混的三对」（HDM vs HDM-D/DB、Home vs Host Memory、Evict vs WritePull）。ID 类术语统一收到 §1.2，避免两处重复。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="clog-item">
+    <div class="clog-meta"><span class="clog-v">v1.5</span><span class="clog-d">2026-12-13</span></div>
     <div class="clog-body">
       <h4>术语统一：优先用规范原名</h4>
       <ul>
