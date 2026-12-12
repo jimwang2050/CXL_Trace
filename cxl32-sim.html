@@ -1867,14 +1867,15 @@ footer a{word-break:break-all}
 
   /* ---------- 事务解读弹窗 ---------- */
   function txShape(evs, cur) {
-    var n = evs.length, H = 46 + n * 46 + 14, W = 640, s = "";
+    var n = evs.length, W = 640, PITCH = 50, BH = 32, TOP = 36;
+    var H = TOP + n * PITCH + 6, s = "";
     var hasPeer = evs.some(function (e) { return e.ep === "peer"; });
     var lanes = hasPeer
-      ? [{ k: "dev", x: 112, w: 180, t: "设备（requester）" },
-         { k: "host", x: 320, w: 180, t: "主机（HA / home）" },
-         { k: "peer", x: 528, w: 180, t: "peer（另一 cache agent）" }]
-      : [{ k: "dev", x: 170, w: 216, t: "设备（EP）" },
-         { k: "host", x: 470, w: 216, t: "主机（HA / home）" }];
+      ? [{ k: "dev", x: 110, w: 178, t: "设备（requester）" },
+         { k: "host", x: 320, w: 178, t: "主机（HA / home）" },
+         { k: "peer", x: 530, w: 178, t: "peer（另一 cache agent）" }]
+      : [{ k: "dev", x: 172, w: 224, t: "设备（EP）" },
+         { k: "host", x: 468, w: 224, t: "主机（HA / home）" }];
     function laneOf(e) {
       if (e.ep === "peer") return 2;
       if (e.ep === "host") return 1;
@@ -1882,34 +1883,50 @@ footer a{word-break:break-all}
       return HOSTN.indexOf(endsOf(e)[0]) >= 0 ? 1 : 0;
     }
     s += '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="事务时序：设备 / 主机 / peer 三个端点">';
-    s += '<defs><marker id="txa" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" ' +
-      'markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1 L7 4 L1 7 Z" fill="var(--dim)"/></marker></defs>';
+    s += '<defs><marker id="txa" viewBox="0 0 8 8" refX="6.6" refY="4" markerWidth="7" markerHeight="7" ' +
+      'markerUnits="userSpaceOnUse" orient="auto"><path d="M1.2 1.5 L6.6 4 L1.2 6.5" fill="none" ' +
+      'stroke="var(--dim)" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>';
     lanes.forEach(function (L) {
-      s += '<text class="tk" x="' + L.x + '" y="18" text-anchor="middle" style="font-size:9px">' + L.t + '</text>';
-      s += '<line x1="' + L.x + '" y1="26" x2="' + L.x + '" y2="' + (H - 12) +
+      s += '<text class="tk" x="' + L.x + '" y="16" text-anchor="middle" style="font-size:9px">' + L.t + '</text>';
+      s += '<line x1="' + L.x + '" y1="24" x2="' + L.x + '" y2="' + (H - 8) +
         '" stroke="var(--grid)" stroke-dasharray="3 4"/>';
     });
-    var prev = null;
-    evs.forEach(function (e, i) {
+
+    var boxes = evs.map(function (e, i) {
       var li = hasPeer ? laneOf(e) : (HOSTN.indexOf(endsOf(e)[0]) >= 0 ? 1 : 0);
-      var L = lanes[li], cx = L.x, w = L.w, x = cx - w / 2, y = 36 + i * 46;
-      var k = kindOf(e.ch);
-      s += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="34" rx="6" fill="var(--bg2)" stroke="var(--'
-        + k + ')" stroke-width="' + (i === cur ? 2.2 : 1) + '"/>';
-      s += '<text x="' + (x + 9) + '" y="' + (y + 14) + '" class="t-' + k
-        + '" style="font-size:10px;font-weight:640">' + (i + 1) + ' · ' + e.op + '</text>';
-      var dt = i ? Math.round((e.t - evs[i - 1].t) * 10) / 10 : e.t;
-      s += '<text x="' + (x + 9) + '" y="' + (y + 27) + '" class="tt" style="font-size:8.4px">t=' + e.t
-        + ' ns · +' + dt + '</text>';
-      s += '<text x="' + (x + w - 9) + '" y="' + (y + 27) + '" class="tk" text-anchor="end" style="font-size:8.2px">'
-        + e.ch + '</text>';
-      if (prev) {
-        var d = (prev.cx === cx)
-          ? "M" + cx + "," + prev.b + " V" + (y - 2)
-          : "M" + prev.cx + "," + prev.b + " V" + (prev.b + 5) + " H" + cx + " V" + (y - 2);
-        s += '<path d="' + d + '" fill="none" stroke="var(--dim)" stroke-width="1.1" marker-end="url(#txa)"/>';
+      return { e: e, i: i, cx: lanes[li].x, w: lanes[li].w, y: TOP + i * PITCH };
+    });
+
+    /* 连线先画：肘形走两行之间的中线，不贴框边，也不会压住后面的框 */
+    boxes.forEach(function (b, i) {
+      if (!i) return;
+      var p = boxes[i - 1], y0 = p.y + BH + 4, y1 = b.y - 5, ym = (y0 + y1) / 2, d;
+      if (p.cx === b.cx) {
+        d = "M" + p.cx + "," + y0 + " V" + y1;
+      } else {
+        var sx = p.cx, ex = b.cx, sg = ex > sx ? 1 : -1, r = Math.min(4, Math.abs(ex - sx) / 2);
+        d = "M" + sx + "," + y0 + " V" + (ym - r) +
+            " Q" + sx + "," + ym + " " + (sx + sg * r) + "," + ym +
+            " H" + (ex - sg * r) +
+            " Q" + ex + "," + ym + " " + ex + "," + (ym + r) + " V" + y1;
       }
-      prev = { cx: cx, b: y + 34 };
+      s += '<path d="' + d + '" fill="none" stroke="var(--dim)" stroke-width="1.1" opacity=".85" ' +
+        'marker-end="url(#txa)"/>';
+    });
+
+    boxes.forEach(function (b) {
+      var e = b.e, k = kindOf(e.ch), x = b.cx - b.w / 2, y = b.y;
+      s += '<rect x="' + x + '" y="' + y + '" width="' + b.w + '" height="' + BH + '" rx="6" fill="var(--bg2)" stroke="var(--'
+        + k + ')" stroke-width="' + (b.i === cur ? 2.2 : 1) + '"/>';
+      var chw = e.ch.length * 5 + 6;
+      s += '<text x="' + (x + 9) + '" y="' + (y + 13) + '" class="t-' + k
+        + '" style="font-size:10px;font-weight:640">'
+        + cut((b.i + 1) + ' · ' + e.op, Math.max(8, Math.floor((b.w - 24 - chw) / 5.7))) + '</text>';
+      var dt = b.i ? Math.round((e.t - evs[b.i - 1].t) * 10) / 10 : e.t;
+      s += '<text x="' + (x + 9) + '" y="' + (y + 25) + '" class="tt" style="font-size:8.4px">t=' + e.t
+        + ' ns · +' + dt + '</text>';
+      s += '<text x="' + (x + b.w - 9) + '" y="' + (y + 25) + '" class="tk" text-anchor="end" style="font-size:8.2px">'
+        + e.ch + '</text>';
     });
     return s + '</svg>';
   }

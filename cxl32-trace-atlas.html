@@ -369,6 +369,22 @@ svg .sim-blk.on rect{stroke-width:2.6}
 .appx-notes{list-style:none;margin:0;padding:0;display:grid;gap:6px;
   grid-template-columns:repeat(auto-fit,minmax(300px,1fr));font-size:12.3px;line-height:1.66;color:var(--inkbody)}
 .appx-notes li{padding-left:10px;border-left:2px solid var(--accent);max-width:none}
+
+/* 可折叠区块（默认收起） */
+.fold{border:1px solid var(--rule);border-radius:10px;background:var(--bg2);margin:0}
+.fold>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;padding:14px 16px;
+  cursor:pointer;list-style:none;user-select:none}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::before{content:"▸";font-size:11px;color:var(--accent);line-height:1.4;
+  transition:transform .15s;transform-origin:50% 55%}
+.fold[open]>summary::before{transform:rotate(90deg)}
+.fold>summary:hover .fold-t{color:var(--accent)}
+.fold-t{font-size:15px;font-weight:600;color:var(--ink);line-height:1.5}
+.fold-h{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.fold[open]>summary{border-bottom:1px solid var(--rule)}
+.fold-bd{padding:16px 16px 6px}
+.fold-bd>p:first-child{margin-top:0}
+html[data-theme="light"] .fold{background:#fff}
 /* 更新日志 */
 .clog{margin:0}
 .clog > p{margin:0 0 18px;font-size:12.8px;line-height:1.72;color:var(--ink2);max-width:none;padding-top:2px}
