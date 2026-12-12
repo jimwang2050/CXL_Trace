@@ -678,7 +678,7 @@ footer a{word-break:break-all}
 <div class="cmask" id="clogMask"></div>
 <div class="cmodal" id="clogModal" role="dialog" aria-modal="true" aria-label="更新日志">
   <div class="cmodal-hd">
-    <div><div class="cmodal-k">Changelog · v1.0 → v1.4</div><h2>更新日志</h2></div>
+    <div><div class="cmodal-k">Changelog · v1.0 → v1.5</div><h2>更新日志</h2></div>
     <button class="cmodal-x" type="button" aria-label="关闭">✕</button>
   </div>
   <div class="cmodal-body">
@@ -688,7 +688,21 @@ footer a{word-break:break-all}
 
 
   <div class="clog-item now">
-    <div class="clog-meta"><span class="clog-v">v1.4</span><span class="clog-d">2026-12-13</span><span class="clog-tag">当前</span></div>
+    <div class="clog-meta"><span class="clog-v">v1.5</span><span class="clog-d">2026-12-13</span><span class="clog-tag">当前</span></div>
+    <div class="clog-body">
+      <h4>术语统一：优先用规范原名</h4>
+      <ul>
+        <li><b>Home 不译“家”</b>：HA 与 cacheline 的归属点统一写作 <code>Home</code>；架构图副标题改为「HDM-H 解码 · 一致性 Home」与「HDM-H 的物理存储」。</li>
+        <li><b>credit 不译“授信”</b>：通道责任表头改为「谁给 credit」，代码注释改为「受对端 credit 限制」。</li>
+        <li><b>accounting 不译“记账”</b>：按语境改为「记录 / 计数」（Bias Table 记录、按 BI-ID 计数）。</li>
+        <li><b>去口语化</b>：「落点 / 锚点 / 分家 / 兜底 / 中转」改为「对应位置 / Home / 分离（split）/ 回退（fallback）/ 转发」。</li>
+        <li><b>WritePull</b>：标签由「脏驱逐」改为「取回脏行」，避免与 <code>Evict</code>（交还 snoop ownership）混淆。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="clog-item">
+    <div class="clog-meta"><span class="clog-v">v1.4</span><span class="clog-d">2026-12-13</span></div>
     <div class="clog-body">
       <h4>事务状态检查与覆盖扩展（P1 / P2）</h4>
       <ul>
@@ -701,7 +715,7 @@ footer a{word-break:break-all}
         <li><b>自检覆盖表</b>：17 条规则逐条给出反面样本与复现方式。</li>
         <li><b>Bias 模型</b>：新增 Device Bias 本地访问（零线上消息）与 Bias 回翻两条流程，图谱 §6.8 配状态图与“没消息≠丢包”的判断技巧。</li>
         <li><b>架构图按设备类型切换</b>：Type 1（仅缓存）/ Type 2（缓存 + 内存）/ Type 3（内存扩展）三档，缺的构件自动淡化并给出规范出处。</li>
-        <li><b>Home Agent 拆分</b>：原“内存控制器 / HDM-H 的家”改为 <code>Home Agent（HA）</code>＋<code>Host Memory（DDR）</code> —— HA 负责 HDM 解码与一致性仲裁，内存控制器只落 DRAM。</li>
+        <li><b>Home Agent 拆分</b>：原“内存控制器 / HDM-H”的含混表述改为 <code>Home Agent（HA）</code>＋<code>Host Memory（DDR）</code> —— HA 负责 HDM 解码与一致性仲裁，内存控制器只落 DRAM。</li>
         <li><b>箭头避让</b>：架构图的流向箭头按链路长度缩放（&lt; 7px 只画粗线），ARB/MUX 扇出拆成三个起点；时间图的因果箭头在紧凑间距下自动缩小，块标题按列宽自适应。</li>
         <li><b>CLI 对齐</b>：<code>cxl_trace_gen.py</code> 同步 13 条流程与规则 14–17，两端标准场景判定一致。</li>
         <li><b>原始日志可折叠</b>：JSONL 从右侧窄栏移到时间图下方，改为默认收起的日志条（<code>&lt;details&gt;</code>），展开后每行一个事件、不折行，宽度足够直接对照 <code>cat *.jsonl</code>。</li>
@@ -1121,7 +1135,7 @@ footer a{word-break:break-all}
       return e;
     } },
     write_pull: {
-      label: "WritePull（脏驱逐）", mode: "cache", need: {},
+      label: "WritePull（取回脏行）", mode: "cache", need: {},
       init: "Dev$ X = M（脏）· 主机需要这份数据",
       desc: "脏行的 Evict 是三段式：WritePull 只表示“主机收下数据”，数据走 D2H.Data，GO-I 才表示所有权交还完成。把 WritePull 当成完成信号，会让设备过早丢行。",
       steps: [
@@ -1300,7 +1314,7 @@ footer a{word-break:break-all}
     hdm_db_read: [
       ["多主机 / 多设备共享（MLD、fabric）", "同一行被多个 cache 持有，靠 BISnp 收敛"],
       ["AI 加速器读 CPU 刚写的权重", "读前必须确认主机 cache 里的旧行已失效"],
-      ["虚拟机 / 容器热迁移", "迁移后旧副本仍在，BISnp 是兜底"]
+      ["虚拟机 / 容器热迁移", "迁移后旧副本仍在，BISnp 作为回退手段"]
     ],
     hdm_d_read: [
       ["轻量 Type-2（成本敏感、无 SF）", "每次都要问主机，适合低频元数据"],
@@ -2064,8 +2078,8 @@ footer a{word-break:break-all}
   var ANODES = [
     ["core", 60, 44, 150, 48, "CPU Core + LLC", "Cache Agent", "mem", "", "123"],
     ["bus", 250, 44, 170, 48, "CXL 一致性总线", "Coherent fabric · LLC", "mem", "", "123"],
-    ["ha", 460, 44, 170, 48, "Home Agent（HA）", "HDM-H 解码 · 一致性锚点", "mem", "", "123"],
-    ["mc", 460, 104, 170, 40, "Host Memory（DDR）", "HDM-H 的物理落点", "dim", "", "123"],
+    ["ha", 460, 44, 170, 48, "Home Agent（HA）", "HDM-H 解码 · 一致性 Home", "mem", "", "123"],
+    ["mc", 460, 104, 170, 40, "Host Memory（DDR）", "HDM-H 的物理存储", "dim", "", "123"],
     ["rc", 250, 104, 170, 46, "RC Port", "CXL.io · .cache · .mem", "io", "", "123"],
     ["arb_h", 235, 158, 200, 26, "ARB/MUX（Host）", "", "io", "mux", "123"],
     ["phy_h", 235, 190, 200, 26, "PHY（Host）", "", "dim", "", "123"],

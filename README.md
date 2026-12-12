@@ -51,7 +51,7 @@ CXL 3.2 的**模型解剖 + 事务流图谱 + 浏览器内可视化仿真器**�
 | `dev_q` | 设备侧排队 | 设备收到请求到开始处理之间的空档变大 |
 | `media` | 设备内存访问（DDR / HBM） | 读数据返回前的最大一段延迟变长 |
 | `snoop` | 主机 snoop / SF 查找 | CXL.cache 的 GO 与 BISnp 的响应变慢 |
-| `bi` | BI 记账与 BIRsp 往返 | HDM-DB 的 BISnp → BIRsp 闭环变长 |
+| `bi` | BI 计数与 BIRsp 往返 | HDM-DB 的 BISnp → BIRsp 闭环变长 |
 | `host_q` | 主机侧完成队列 | 完成消息回给请求方的尾部延迟变大 |
 
 ### 4. 设备类型切换
