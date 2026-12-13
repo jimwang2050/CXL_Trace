@@ -1379,13 +1379,13 @@ $ echo $?
 <p>浏览器用于演示内置流程与注入。Python 校验器还支持截断窗口、显式作用域和版本对照。运行 <code>python3 -B test_atlas.py</code> 可复现缺包测试，需要 Node.js。</p></div>
 
 <p>§7.3.5 是命令行版。为了不改环境也能试，同一套模型搬进了一个<strong>独立页面</strong> <code>cxl32-sim.html</code>（页头、目录栏、下方按钮都有入口）：<strong>选流程、拖延迟参数、切错误注入，
-右侧立刻给出事件块图与自检结果，对应的 JSONL 原始日志折叠在时间图下方（点开就是 <code>cat *.jsonl</code> 的那几行）</strong>。参数是可标定的——把 <code>prop</code> 调大模拟多跳交换机，
+事件块图、事件表与右侧常驻 Inspector（字段 / 关联事务 / 自检）同步刷新，对应的 JSONL 原始日志折叠在时间图下方（点开就是 <code>cat *.jsonl</code> 的那几行）</strong>。参数是可标定的——把 <code>prop</code> 调大模拟多跳交换机，
 把 <code>media</code> 调小模拟 HBM，图的形状会跟着变。<br>上方是<strong>系统架构视图</strong>（HOST 侧：一致性总线、RC Port、<code>ARB/MUX</code>、<code>PHY</code>；设备侧：<code>PHY</code>、<code>ARB/MUX</code>、<code>CXL.cache / mem / io IF</code> 与 Dev$ / HDM Decoder / Snoop Filter；两侧 PHY 之间是唯一物理链路），点 ▶ 播放会按事件逐步高亮经过的构件与路径；左侧过滤条可只看 <code>.cache</code>、<code>.mem</code> 或设备内部步骤，单步与播放都只在剩下的通道里走。<br>每个场景都在下方给出<strong>「场景说明 + 流程步骤」</strong>，与 §5 / §6 的时序图一一对应；横轴按 <strong>HOST → DEVICE / DEVICE → HOST / 设备内部</strong> 归类，纵轴是时间，<strong>悬停或点击通道名</strong>会弹出该通道的发起侧、方向与语义，<strong>点击任一事件块</strong>会打开<strong>事务解读</strong>弹窗（时序形状 + 逐行表格 + 一句话结论），切换场景时坐标刻度会自动重排。</p>
 
 <div class="sim-cta">
   <div class="sim-cta-txt">
     <h4>在线仿真器已拆成独立页面</h4>
-    <p>15 条流程 · 延迟滑块 · 状态机自检 · 按场景启用的错误注入 · 系统架构联动高亮 · 按通道过滤 · 点事件块看<strong>事务解读</strong>。
+    <p>15 条流程 · 延迟滑块 · 状态机自检 · 按场景启用的错误注入 · 系统架构联动高亮 · 按通道过滤 · 单击选中、双击看<strong>事务解读</strong>。
       独立页里没有正文干扰，架构图与时间图都能铺得更宽。每条流的说明右侧还给出<strong>典型载体 · 应用解读</strong>，
       页尾是 <strong>CPU / GPU / attached memory / AI 加速器 / DPU / 交换机</strong> 与事务流的对照表。</p>
     <p class="dim">文件：<code>cxl32-sim.html</code>（与本页同目录，双击即开，无需服务器；页头与目录栏都有入口）</p>

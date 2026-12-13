@@ -430,7 +430,7 @@ body.lock{overflow:hidden}
 .sim-params label{font-family:var(--mono);font-size:10px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
 .sim-params b{color:var(--ink);font-weight:600}
 .sim-params input[type=range]{width:100%;accent-color:var(--accent);height:14px}
-.sim-out{display:grid;grid-template-columns:1fr 318px;gap:14px}
+.sim-out{display:block}
 .sim-stage{border:1px solid var(--rule);border-radius:10px;overflow:hidden;
   background:var(--stage);position:relative}
 .sim-stage svg{display:block;width:100%;height:auto;background:none;border:none}
@@ -472,7 +472,100 @@ html[data-theme="light"] .sim-log pre{background:#fff}
 .sim-check li{padding:2px 0;color:var(--muted);white-space:normal;word-break:break-word}
 .sim-check li.ok{color:var(--accent)}
 .sim-check li.bad{color:var(--bi)}
-@media (max-width:980px){.sim-out{grid-template-columns:1fr}}
+/* ------------------------------------------------------- workspace (P0) -- */
+main.simpg-main{max-width:1760px}
+.sim-ws{display:grid;grid-template-columns:var(--navi-w,212px) 7px minmax(0,1fr) 7px var(--insp-w,326px);
+  align-items:start;margin:22px 0}
+.sim-ws > .sim{margin:0}
+.sim-ws > .sim-navi{grid-column:1}
+.sim-ws > .sim-split[data-side="l"]{grid-column:2}
+.sim-ws > .sim{grid-column:3}
+.sim-ws > .sim-split[data-side="r"]{grid-column:4}
+.sim-ws > .sim-insp{grid-column:5}
+.sim-ws.no-navi{grid-template-columns:0 0 minmax(0,1fr) 7px var(--insp-w,326px)}
+.sim-ws.no-insp{grid-template-columns:var(--navi-w,212px) 7px minmax(0,1fr) 0 0}
+.sim-ws.no-navi.no-insp{grid-template-columns:0 0 minmax(0,1fr) 0 0}
+.sim-ws.no-navi .sim-navi,.sim-ws.no-navi .sim-split[data-side="l"]{display:none}
+.sim-ws.no-insp .sim-insp,.sim-ws.no-insp .sim-split[data-side="r"]{display:none}
+.sim-navi,.sim-insp{border:1px solid var(--rule);border-radius:12px;background:var(--bg2);
+  position:sticky;top:10px;max-height:calc(100vh - 20px);display:flex;flex-direction:column;overflow:hidden}
+.navi-hd,.insp-hd{display:flex;align-items:center;gap:6px;padding:7px 10px;border-bottom:1px solid var(--rule);
+  font-family:var(--mono);font-size:9.6px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.navi-hd b,.insp-hd b{color:var(--accent);font-weight:600;letter-spacing:0;text-transform:none;font-size:10.5px}
+.navi-hd button,.insp-hd button{margin-left:auto;border:1px solid var(--rule);background:var(--bg3);
+  color:var(--muted);cursor:pointer;border-radius:5px;font-size:10px;line-height:1;padding:3px 6px}
+.navi-hd button:hover,.insp-hd button:hover{color:var(--accent);border-color:var(--accent)}
+.navi-q{margin:8px;padding:5px 8px;font-family:var(--mono);font-size:10.5px;border-radius:7px;
+  border:1px solid var(--rule);background:var(--bg3);color:var(--ink);outline:none}
+.navi-q:focus{border-color:var(--accent)}
+.navi-tree{overflow:auto;padding:0 6px 10px}
+.navi-g{padding:9px 7px 3px;font-family:var(--mono);font-size:9.2px;letter-spacing:.07em;
+  color:var(--muted);text-transform:uppercase}
+.navi-i{display:block;width:100%;text-align:left;padding:5px 8px;margin:1px 0;border-radius:7px;
+  border:1px solid transparent;background:none;color:var(--inknav);font-size:11.5px;cursor:pointer;line-height:1.35}
+.navi-i:hover{background:var(--bg3);color:var(--ink)}
+.navi-i.on{border-color:var(--accent);color:var(--accent);background:rgba(78,201,176,.1)}
+.navi-i i{display:block;font-style:normal;font-family:var(--mono);font-size:8.8px;color:var(--muted);margin-top:2px}
+.navi-i.on i{color:var(--accent);opacity:.8}
+.navi-empty{padding:10px;font-size:11px;color:var(--muted)}
+.sim-split{cursor:col-resize;position:sticky;top:10px;height:calc(100vh - 20px);border-radius:3px}
+.sim-split:hover{background:var(--accent);opacity:.3}
+.insp-body{overflow:auto;padding:9px 10px 11px;display:flex;flex-direction:column;gap:9px;flex:1 1 auto}
+.insp-ev{font-family:var(--mono);font-size:11.5px;color:var(--ink);line-height:1.45}
+.insp-ev span{display:block;font-size:9.6px;color:var(--muted);margin-top:2px}
+.insp-kv{display:grid;grid-template-columns:58px 1fr;gap:3px 8px;font-size:11px;margin:0}
+.insp-kv dt{font-family:var(--mono);font-size:9.4px;color:var(--muted);letter-spacing:.04em}
+.insp-kv dd{margin:0;color:var(--inknav);word-break:break-all;line-height:1.4}
+.insp-sec-h{font-family:var(--mono);font-size:9.2px;letter-spacing:.1em;color:var(--muted);
+  text-transform:uppercase;padding:6px 0 3px;border-top:1px dashed var(--rule)}
+.insp-rel{display:flex;flex-direction:column;gap:3px}
+.insp-rel button{text-align:left;border:1px solid var(--rule);background:var(--bg3);color:var(--inknav);
+  border-radius:6px;padding:4px 7px;font-size:10.6px;cursor:pointer;font-family:var(--mono);line-height:1.35}
+.insp-rel button:hover{border-color:var(--accent);color:var(--accent)}
+.insp-rel button.on{border-color:var(--accent);color:var(--accent)}
+.insp-rel em{font-style:normal;color:var(--muted);font-family:var(--sans);font-size:10px}
+.insp-act{display:flex;gap:6px;flex-wrap:wrap}
+.insp-act button{border:1px solid var(--rule);background:var(--bg3);color:var(--inknav);border-radius:6px;
+  padding:4px 9px;font-size:10.5px;cursor:pointer;font-family:var(--mono)}
+.insp-act button:hover{border-color:var(--accent);color:var(--accent)}
+.insp-empty{font-size:11px;color:var(--muted);line-height:1.6}
+.insp-check{border-top:1px solid var(--rule);padding:8px 10px 10px;max-height:46%;overflow:auto;flex:0 0 auto}
+.insp-check .sim-check{margin-top:6px}
+.insp-check .err-jump{border:none;background:none;padding:0;text-align:left;cursor:pointer;
+  color:var(--bi);font-size:10.5px;font-family:var(--mono);line-height:1.5;text-decoration:underline dotted}
+.insp-check .err-jump:hover{color:var(--ink)}
+.sim-panbtns{display:inline-flex;gap:6px}
+.sim-panbtns button{font-family:var(--mono);font-size:10.5px;padding:5px 9px;border-radius:7px;
+  border:1px solid var(--rule);background:var(--bg3);color:var(--inknav);cursor:pointer}
+.sim-panbtns button:hover{border-color:var(--accent);color:var(--accent)}
+.sim-qa{display:flex;align-items:center;gap:8px;margin:12px 0 6px;flex-wrap:wrap}
+.sim-qa h6{margin:0;font-family:var(--mono);font-size:9.6px;letter-spacing:.11em;color:var(--muted);text-transform:uppercase}
+.sim-qa input{flex:1 1 200px;padding:5px 9px;font-family:var(--mono);font-size:10.5px;border-radius:7px;
+  border:1px solid var(--rule);background:var(--bg3);color:var(--ink);outline:none}
+.sim-qa input:focus{border-color:var(--accent)}
+.sim-qa .qa-n{font-family:var(--mono);font-size:10px;color:var(--accent);white-space:nowrap}
+.sim-tbl{max-height:268px;overflow:auto;border:1px solid var(--rule);border-radius:8px;background:var(--bg2)}
+table.evt{width:100%;border-collapse:collapse;font-size:10.8px}
+table.evt th{position:sticky;top:0;z-index:2;background:var(--bg3);color:var(--muted);
+  font-family:var(--mono);font-size:9.2px;letter-spacing:.07em;text-transform:uppercase;
+  padding:5px 8px;text-align:left;border-bottom:1px solid var(--rule);white-space:nowrap}
+table.evt td{padding:4px 8px;border-bottom:1px solid var(--rule);color:var(--inknav);vertical-align:top}
+table.evt tr{cursor:pointer}
+table.evt tbody tr:hover td{background:var(--bg3)}
+table.evt tr.cur td{background:rgba(78,201,176,.12)}
+table.evt tr.rel td{background:rgba(96,165,250,.09)}
+table.evt tr.dim{opacity:.3}
+table.evt td.m{font-family:var(--mono);font-size:10px;white-space:nowrap}
+table.evt td.dim{color:var(--muted)}
+.sim-blk.rel rect{stroke-dasharray:4 2}
+.sim-blk.err rect{stroke:var(--bi);stroke-width:2}
+.sim-blk.qf{opacity:.1}
+@media (max-width:1500px){ main.simpg-main{max-width:1500px} }
+@media (max-width:1180px){
+  .sim-ws,.sim-ws.no-navi,.sim-ws.no-insp{grid-template-columns:0 0 minmax(0,1fr)}
+  .sim-navi,.sim-insp,.sim-split{display:none}
+}
+
 
 footer{margin-top:80px;padding-top:28px;border-top:1px solid var(--rule);
   font-size:12.5px;color:var(--muted)}
@@ -513,7 +606,7 @@ footer a{word-break:break-all}
   <div>
     <div class="simpg-kicker">CXL 3.2 · Interactive Simulator</div>
     <h1>CXL Trace · Sim</h1>
-    <p>15 条事务流 · 参数可标定 · 状态机自检 · 错误注入 · 按通道过滤 · 事务解读</p>
+    <p>15 条事务流 · 场景树 · 常驻 Inspector · 事件表 · 参数可标定 · 状态机自检 · 错误注入</p>
     <p class="simpg-note"><b>模型说明：</b>时间为<strong>示意参数</strong>（ns），t 取<strong>发送点</strong>，接收与处理时间另计；
       播放顺序只是讲解顺序，<strong>按端点、通道与在途 ID 关联事务</strong>（Tag / CQID / UQID / BI-ID）。</p>
     <p class="simpg-note req"><b>阅读前提：</b>需要具备 CXL <strong>Type 1 / 2 / 3</strong> 的差异，
@@ -529,8 +622,19 @@ footer a{word-break:break-all}
 </header>
 
 <main class="simpg-main">
+<div class="sim-ws" id="sim-ws">
+  <aside class="sim-navi" id="sim-navi">
+    <div class="navi-hd"><span>Scenarios</span><b id="navi-n">15 条</b><button id="tg-navi" title="收起场景树">⟨</button></div>
+    <input class="navi-q" id="navi-q" placeholder="搜索：场景 / 通道 / opcode" autocomplete="off">
+    <div class="navi-tree" id="navi-tree"></div>
+  </aside>
+  <div class="sim-split" data-side="l" title="拖动调整宽度"></div>
 <div class="sim">
   <div class="sim-ctl">
+    <span class="sim-panbtns">
+      <button id="tg-navi-on" title="显示 / 隐藏场景树">☰ 场景</button>
+      <button id="tg-insp-on" title="显示 / 隐藏 Inspector">ⓘ 详情</button>
+    </span>
     <div class="sim-flows" id="sim-flows"></div>
     <label class="sim-inj">注入
       <select id="sim-inject">
@@ -558,22 +662,40 @@ footer a{word-break:break-all}
     <button id="sim-next" title="下一步">▶</button>
     <span class="sim-step" id="sim-step">0 / 0</span>
     <span class="sim-now" id="sim-now">—</span>
-    <span class="sim-hint">点事件块 → 事务解读 · 高亮 = 经过的构件</span>
+    <span class="sim-hint">单击选中 · 双击事务解读 · ↑↓ 步进 · 空格播放</span>
   </div>
   <div class="sim-out">
     <div class="sim-stage">
       <svg id="sim-svg" viewBox="0 0 960 560" role="img" aria-label="interactive CXL trace"></svg>
       <div class="sim-pop" id="sim-pop" role="tooltip"></div>
     </div>
-    <div class="sim-side">
-      <div class="sim-stats" id="sim-stats"></div>
-      <ul class="sim-check" id="sim-check"></ul>
-    </div>
+  </div>
+  <div class="sim-qa">
+    <h6>事件表</h6>
+    <input id="ev-q" placeholder="过滤：ch=M2S.Req · tag=0x1f · addr=0x80000000 · 或直接输入关键字" autocomplete="off">
+    <span class="qa-n" id="ev-n"></span>
+  </div>
+  <div class="sim-tbl">
+    <table class="evt">
+      <thead><tr><th>事件</th><th>t / ns</th><th>Opcode</th><th>通道</th><th>事务</th><th>ID</th><th>读法</th></tr></thead>
+      <tbody id="ev-body"></tbody>
+    </table>
   </div>
   <details class="sim-log" id="sim-log">
     <summary>原始日志 · JSONL · 每行一个事件　<b id="sim-log-n"></b></summary>
     <pre id="sim-json"></pre>
   </details>
+</div>
+  <div class="sim-split" data-side="r" title="拖动调整宽度"></div>
+  <aside class="sim-insp" id="sim-insp">
+    <div class="insp-hd"><span>Inspector</span><b id="insp-tag">未选中</b><button id="tg-insp" title="收起 Inspector">⟩</button></div>
+    <div class="insp-body" id="insp-body"></div>
+    <div class="insp-check">
+      <div class="insp-sec-h">自检与统计</div>
+      <div class="sim-stats" id="sim-stats"></div>
+      <ul class="sim-check" id="sim-check"></ul>
+    </div>
+  </aside>
 </div>
 <div class="sim-modal" id="sim-modal" aria-hidden="true">
   <div class="sim-modal-box" role="dialog" aria-modal="true" aria-labelledby="sim-modal-t">
@@ -684,7 +806,7 @@ footer a{word-break:break-all}
 <div class="cmask" id="clogMask"></div>
 <div class="cmodal" id="clogModal" role="dialog" aria-modal="true" aria-label="更新日志">
   <div class="cmodal-hd">
-    <div><div class="cmodal-k">Changelog · v1.0 → v1.6</div><h2>更新日志</h2></div>
+    <div><div class="cmodal-k">Changelog · v1.0 → v1.7</div><h2>更新日志</h2></div>
     <button class="cmodal-x" type="button" aria-label="关闭">✕</button>
   </div>
   <div class="cmodal-body">
@@ -694,7 +816,22 @@ footer a{word-break:break-all}
 
 
   <div class="clog-item now">
-    <div class="clog-meta"><span class="clog-v">v1.6</span><span class="clog-d">2026-12-13</span><span class="clog-tag">当前</span></div>
+    <div class="clog-meta"><span class="clog-v">v1.7</span><span class="clog-d">2026-12-13</span><span class="clog-tag">当前</span></div>
+    <div class="clog-body">
+      <h4>工作区改造：场景树 / Inspector / 事件表（GUI P0）</h4>
+      <ul>
+        <li><b>多面板工作区</b>：左侧场景树 + 中央时间图 + 右侧 Inspector，分隔条可拖动改宽，面板可收起，宽度与开合状态记在 <code>localStorage</code>；窗口窄于 1500 px 时默认收起场景树。</li>
+        <li><b>场景分类树</b>：15 条流程按「基础 / 设备一致性 / Bias / CXL.cache / 异常并发 / 设备内部」分组，支持按场景、通道、opcode 关键字搜索，与顶部流程按钮双向同步。</li>
+        <li><b>常驻 Inspector</b>：单击事件即刷新（通道、方向、地址、Tag/CQID/UQID/BI、状态、说明），列出同事务关联事件并可点击跳转；提供「事务解读 ↗ / 复制 JSONL / 字段规范 §9」三个动作。双击事件块才打开原弹窗。</li>
+        <li><b>事件表</b>：时间图下方新增可滚动表格（事件 / t / Opcode / 通道 / 事务 / ID / 读法），与时间图、Inspector 三向联动；支持 <code>ch=</code> <code>op=</code> <code>addr=</code> <code>tag=</code> <code>cqid=</code> 组合过滤，未命中事件同时淡出时间图。</li>
+        <li><b>错误导航</b>：自检违规项变为可点击，点一次跳到首个可判定事件；违规事件块在时间图上描红。</li>
+        <li><b>键盘</b>：<code>↑↓ / ←→</code> 步进，<code>空格</code> 播放暂停，<code>F</code> 聚焦当前事件，<code>Esc</code> 关闭弹窗。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="clog-item">
+    <div class="clog-meta"><span class="clog-v">v1.6</span><span class="clog-d">2026-12-13</span></div>
     <div class="clog-body">
       <h4>§1.1 术语定义扩充为分域词表</h4>
       <ul>
@@ -1818,8 +1955,10 @@ footer a{word-break:break-all}
       var g = el("g", {});
       g.setAttribute("class", "sim-blk");
       g.setAttribute("data-i", idx);
+      g.setAttribute("data-id", e.id || "");
       g.style.cursor = "pointer";
-      g.addEventListener("click", function () { openEvent(idx); });
+      g.addEventListener("click", function () { selectEvent(idx); });
+      g.addEventListener("dblclick", function () { selectEvent(idx); openTx(idx); });
       g.appendChild(el("line", { x1: 84, y1: Y(e.t), x2: x, y2: Y(e.t),
         stroke: "var(--" + k + ")", "stroke-width": 1, "stroke-dasharray": "2 3", opacity: .45 }));
       g.appendChild(el("rect", { x: x, y: y, width: w, height: h, rx: 5,
@@ -2000,8 +2139,7 @@ footer a{word-break:break-all}
   }
 
   function openEvent(i) {
-    CSI.i = i;
-    focusAt(i);
+    selectEvent(i);
     openTx(i);
   }
 
@@ -2042,7 +2180,9 @@ footer a{word-break:break-all}
     var f0 = nextIndex(-1, 1);
     CSI.i = f0;
     applyFilter();
-    focusAt(CSI.i);
+    paintTable();
+    applyQ();
+    selectEvent(CSI.i);
     var bad = check(evs, FLOWS[CSI.flow]);
     var scope = CSI.scope || { mem: 0, cache: 0, snoop: 0, bi: 0 };
     document.getElementById("sim-json").textContent = evs.map(asJson).join("\n");
@@ -2060,8 +2200,30 @@ footer a{word-break:break-all}
     ul.appendChild(li);
     bad.forEach(function (b) {
       var x = document.createElement("li");
-      x.className = "bad"; x.textContent = "  " + b; ul.appendChild(x);
+      x.className = "bad";
+      var mi = /e\d+/.exec(b);
+      if (mi) {
+        var btn = document.createElement("button");
+        btn.className = "err-jump";
+        btn.textContent = b.trim();
+        btn.onclick = function () {
+          var idx = idIndex(mi[0]);
+          if (idx >= 0) { selectEvent(idx); scrollBlkIntoView(idx); }
+        };
+        x.appendChild(btn);
+      } else x.textContent = "  " + b;
+      ul.appendChild(x);
     });
+    var svgE = document.getElementById("sim-svg");
+    if (svgE) {
+      Array.prototype.forEach.call(svgE.querySelectorAll(".sim-blk"), function (g) { g.classList.remove("err"); });
+      bad.forEach(function (b) {
+        var mi = /e\d+/.exec(b);
+        if (!mi) return;
+        var g = svgE.querySelector('.sim-blk[data-id="' + mi[0] + '"]');
+        if (g) g.classList.add("err");
+      });
+    }
     (CSI.und || []).forEach(function (u) {
       var x = document.createElement("li");
       x.className = "und"; x.textContent = "  ? 不可判定 · " + u; ul.appendChild(x);
@@ -2603,6 +2765,350 @@ footer a{word-break:break-all}
     }, 760);
   }
 
+  /* ================= 工作区：场景树 / Inspector / 事件表（P0） ================= */
+  var FLOWCAT = [
+    ["基础 · HDM-H 内存扩展", ["hdm_h_read", "hdm_h_write"]],
+    ["设备一致性 · HDM-D / HDM-DB", ["hdm_d_read", "hdm_db_read", "hdm_db_dirty"]],
+    ["Bias · 偏向翻转", ["bias_flip", "bias_device_hit", "bias_flip_back"]],
+    ["CXL.cache 流", ["cache_rd_own", "cache_data_first", "cache_evict_clean", "write_pull"]],
+    ["异常与并发", ["sf_victim", "concurrent_id"]],
+    ["设备内部", ["mem_spec_rd"]]
+  ];
+
+  function idIndex(id) {
+    var evs = CSI.evs || [];
+    for (var i = 0; i < evs.length; i++) if (evs[i].id === id) return i;
+    return -1;
+  }
+
+  function relatedIdx(i) {
+    var evs = CSI.evs || [], e = evs[i], out = [], basis = "";
+    if (!e) return { list: out, basis: basis };
+    if (e.txn) {
+      basis = "事务 " + e.txn;
+      evs.forEach(function (x, j) { if (j !== i && x.txn === e.txn) out.push(j); });
+      return { list: out, basis: basis };
+    }
+    var keys = [["cqid", "CQID"], ["uqid", "UQID"], ["bi", "BI-ID"], ["tag", "Tag"]];
+    for (var k = 0; k < keys.length; k++) {
+      var f = keys[k][0];
+      if (!e[f]) continue;
+      basis = keys[k][1] + " " + e[f] + "（按 ID 推断）";
+      evs.forEach(function (x, j) { if (j !== i && x[f] === e[f]) out.push(j); });
+      break;
+    }
+    return { list: out, basis: basis };
+  }
+
+  function scrollBlkIntoView(i) {
+    var b = document.querySelector('.sim-blk[data-i="' + i + '"]');
+    if (!b) return;
+    try { b.scrollIntoView({ block: "nearest" }); } catch (err) { }
+  }
+
+  function kvRow(label, val) {
+    if (val === undefined || val === null || val === "") return "";
+    return "<dt>" + label + "</dt><dd>" + val + "</dd>";
+  }
+
+  function paintInsp(i) {
+    var body = document.getElementById("insp-body"), tag = document.getElementById("insp-tag");
+    if (!body) return;
+    var evs = CSI.evs || [], e = evs[i];
+    if (!e) {
+      body.innerHTML = '<p class="insp-empty">单击时间图的事件块或下方事件表，这里显示字段、关联事务与可执行操作；双击事件块打开事务解读。</p>';
+      if (tag) tag.textContent = "未选中";
+      return;
+    }
+    if (tag) tag.textContent = e.id + " · " + e.op;
+    var rel = relatedIdx(i), cm = CHDESC[e.ch] || ["", "", ""];
+    var h = '<div class="insp-ev">' + e.id + " · " + e.op +
+      "<span>" + e.ch + " · " + dirLab(e) + " · t=" + e.t + " ns</span></div>";
+    h += '<dl class="insp-kv">' +
+      kvRow("通道", '<span class="t-' + kindOf(e.ch) + '">' + e.ch + "</span>") +
+      kvRow("地址", e.addr) + kvRow("DPA", e.dpa) +
+      kvRow("Tag", e.tag) + kvRow("CQID", e.cqid) + kvRow("UQID", e.uqid) +
+      kvRow("BI", e.bi) + kvRow("BITag", e.bitag) +
+      kvRow("端点", e.ep) + kvRow("状态", e.state) + kvRow("元数据", e.meta) +
+      kvRow("说明", e.note || cm[2].split("。")[0]) + "</dl>";
+    h += '<div class="insp-sec-h">关联事务 · ' + (rel.basis || "无 ID") + "</div>";
+    if (rel.list.length) {
+      h += '<div class="insp-rel">' + rel.list.map(function (j) {
+        var x = evs[j];
+        return '<button data-i="' + j + '">' + x.id + " · " + x.op +
+          " <em>" + x.ch + " · t=" + x.t + " ns</em></button>";
+      }).join("") + "</div>";
+    } else {
+      h += '<p class="insp-empty">没有同事务事件的关联（孤立完成或缺少 ID）。</p>';
+    }
+    h += '<div class="insp-act"><button id="insp-tx">事务解读 ↗</button>' +
+      '<button id="insp-cp">复制 JSONL</button>' +
+      '<button id="insp-atlas">字段规范 §9 ↗</button></div>';
+    body.innerHTML = h;
+    Array.prototype.forEach.call(body.querySelectorAll(".insp-rel button"), function (b) {
+      b.onclick = function () {
+        var j = +b.getAttribute("data-i");
+        selectEvent(j); scrollBlkIntoView(j);
+      };
+    });
+    var btx = document.getElementById("insp-tx");
+    if (btx) btx.onclick = function () { openTx(i); };
+    var bcp = document.getElementById("insp-cp");
+    if (bcp) bcp.onclick = function () {
+      var s = asJson(e);
+      try { navigator.clipboard.writeText(s); } catch (err) { }
+      bcp.textContent = "已复制";
+      setTimeout(function () { bcp.textContent = "复制 JSONL"; }, 1200);
+    };
+    var bat = document.getElementById("insp-atlas");
+    if (bat) bat.onclick = function () { window.open("cxl32-trace-atlas.html#s9-2", "_blank"); };
+  }
+
+  function markTable(i, rel) {
+    var tb = document.getElementById("ev-body");
+    if (!tb) return;
+    var relSet = {};
+    (rel || []).forEach(function (j) { relSet[j] = 1; });
+    Array.prototype.forEach.call(tb.children, function (tr) {
+      var j = +tr.getAttribute("data-i"), c = "";
+      if (j === i) c = "cur"; else if (relSet[j]) c = "rel";
+      if (tr.getAttribute("data-match") === "0") c += (c ? " " : "") + "dim";
+      tr.className = c;
+    });
+    var cur = tb.querySelector("tr.cur"), box = document.querySelector(".sim-tbl");
+    if (cur && box) {
+      var r = cur.getBoundingClientRect(), br = box.getBoundingClientRect();
+      if (r.top < br.top + 28 || r.bottom > br.bottom - 6) box.scrollTop += (r.top - br.top) - 46;
+    }
+  }
+
+  function selectEvent(i) {
+    var evs = CSI.evs || [];
+    if (!evs[i]) return;
+    CSI.i = i;
+    focusAt(i);
+    paintInsp(i);
+    var rel = relatedIdx(i).list, svgT = document.getElementById("sim-svg");
+    if (svgT) {
+      Array.prototype.forEach.call(svgT.querySelectorAll(".sim-blk"), function (g) { g.classList.remove("rel"); });
+      rel.forEach(function (j) {
+        var g = svgT.querySelector('.sim-blk[data-i="' + j + '"]');
+        if (g) g.classList.add("rel");
+      });
+    }
+    markTable(i, rel);
+  }
+
+  function paintTable() {
+    var tb = document.getElementById("ev-body"), evs = CSI.evs || [];
+    if (!tb) return;
+    tb.innerHTML = evs.map(function (e, j) {
+      var cm = CHDESC[e.ch] || ["", "", ""];
+      var id = e.tag || e.cqid || e.uqid || e.bi || "";
+      return '<tr data-i="' + j + '">' +
+        '<td class="m">' + e.id + "</td>" +
+        '<td class="m">' + e.t + "</td>" +
+        '<td><span class="t-' + kindOf(e.ch) + '">' + e.op + "</span></td>" +
+        '<td class="m">' + e.ch + "</td>" +
+        "<td>" + (e.txn || "") + "</td>" +
+        '<td class="m">' + id + "</td>" +
+        '<td class="dim">' + cut(e.note || cm[2].split("。")[0], 42) + "</td></tr>";
+    }).join("");
+    var n = document.getElementById("ev-n");
+    if (n) n.textContent = evs.length + " 条";
+  }
+
+  function normVal(v) {
+    var s = String(v).trim().toLowerCase();
+    if (/^0x[0-9a-f]+$/.test(s)) return parseInt(s, 16);
+    if (/^\d+$/.test(s)) return parseInt(s, 10);
+    return s;
+  }
+
+  function parseQ(q) {
+    var toks = (q || "").trim().split(/\s+/).filter(Boolean), out = [];
+    toks.forEach(function (t) {
+      var m = /^([a-z]+)(==|=)(.+)$/i.exec(t);
+      if (m) out.push({ k: m[1].toLowerCase(), v: m[3].replace(/^["']|["']$/g, "") });
+      else out.push({ k: "text", v: t });
+    });
+    return out;
+  }
+
+  function evMatch(e, q) {
+    for (var i = 0; i < q.length; i++) {
+      var c = q[i];
+      if (c.k === "text") {
+        var hay = [e.id, e.ch, e.op, e.note, e.txn, e.addr, e.tag, e.cqid, e.uqid, e.bi].join(" ").toLowerCase();
+        if (hay.indexOf(c.v.toLowerCase()) < 0) return false;
+        continue;
+      }
+      var raw = e[c.k];
+      if (raw === undefined || raw === "") return false;
+      var a = normVal(raw), b = normVal(c.v);
+      if (typeof b === "number") { if (a !== b) return false; }
+      else if (String(raw).toLowerCase() !== String(c.v).toLowerCase()) return false;
+    }
+    return true;
+  }
+
+  function applyQ() {
+    var inp = document.getElementById("ev-q");
+    var q = parseQ(inp ? inp.value : "");
+    var evs = CSI.evs || [], tb = document.getElementById("ev-body"), svgT = document.getElementById("sim-svg");
+    var hit = 0;
+    Array.prototype.forEach.call(tb ? tb.children : [], function (tr) {
+      var j = +tr.getAttribute("data-i"), ok = evMatch(evs[j], q);
+      tr.setAttribute("data-match", ok ? "1" : "0");
+      if (ok) hit++;
+    });
+    if (svgT) Array.prototype.forEach.call(svgT.querySelectorAll(".sim-blk"), function (g) {
+      var j = +g.getAttribute("data-i");
+      if (q.length && !evMatch(evs[j], q)) g.classList.add("qf"); else g.classList.remove("qf");
+    });
+    var n = document.getElementById("ev-n");
+    if (n) n.textContent = q.length ? hit + " / " + evs.length + " 命中" : evs.length + " 条";
+    if (CSI.i !== undefined) markTable(CSI.i, relatedIdx(CSI.i).list);
+  }
+
+  function pickFlow(k) {
+    if (!FLOWS[k]) return;
+    CSI.flow = k;
+    Array.prototype.forEach.call(document.querySelectorAll("#sim-flows button"), function (b) {
+      b.className = b.getAttribute("data-flow") === k ? "on" : "";
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#navi-tree .navi-i"), function (b) {
+      b.className = "navi-i" + (b.getAttribute("data-flow") === k ? " on" : "");
+    });
+    setInjectOptions();
+    run();
+  }
+
+  function filterNavi(q) {
+    q = (q || "").trim().toLowerCase();
+    var shown = 0;
+    Array.prototype.forEach.call(document.querySelectorAll("#navi-tree .navi-i"), function (b) {
+      var k = b.getAttribute("data-flow"), f = FLOWS[k];
+      var hay = (f.label + " " + k + " " + (f.desc || "") + " " + (f.steps || []).join(" ")).toLowerCase();
+      var ok = !q || hay.indexOf(q) >= 0;
+      b.style.display = ok ? "" : "none";
+      if (ok) shown++;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#navi-tree .navi-g"), function (g) {
+      var any = false, sib = g.nextElementSibling;
+      while (sib && !sib.classList.contains("navi-g")) {
+        if (sib.style.display !== "none") any = true;
+        sib = sib.nextElementSibling;
+      }
+      g.style.display = any ? "" : "none";
+    });
+    var n = document.getElementById("navi-n");
+    if (n) n.textContent = q ? shown + " / " + Object.keys(FLOWS).length : Object.keys(FLOWS).length + " 条";
+  }
+
+  function renderNavi() {
+    var box = document.getElementById("navi-tree");
+    if (!box) return;
+    var h = "";
+    FLOWCAT.forEach(function (g) {
+      var items = g[1].filter(function (k) { return FLOWS[k]; });
+      if (!items.length) return;
+      h += '<div class="navi-g">' + g[0] + "</div>";
+      items.forEach(function (k) {
+        var f = FLOWS[k];
+        h += '<button class="navi-i' + (k === CSI.flow ? " on" : "") + '" data-flow="' + k + '">' +
+          f.label + "<i>" + k + " · " + f.steps.length + " 步</i></button>";
+      });
+    });
+    box.innerHTML = h;
+    Array.prototype.forEach.call(box.querySelectorAll(".navi-i"), function (b) {
+      b.onclick = function () { pickFlow(b.getAttribute("data-flow")); };
+    });
+    filterNavi(document.getElementById("navi-q") ? document.getElementById("navi-q").value : "");
+  }
+
+  function paintPanelWidth() {
+    var ws = document.getElementById("sim-ws");
+    if (!ws) return;
+    var nw = localStorage.getItem("cxl.naviW"), iw = localStorage.getItem("cxl.inspW");
+    if (nw) ws.style.setProperty("--navi-w", nw + "px");
+    if (iw) ws.style.setProperty("--insp-w", iw + "px");
+  }
+
+  function paintPanelState() {
+    var ws = document.getElementById("sim-ws");
+    if (!ws) return;
+    ws.classList.toggle("no-navi", localStorage.getItem("cxl.navi") === "0");
+    ws.classList.toggle("no-insp", localStorage.getItem("cxl.insp") === "0");
+  }
+
+  function togglePanel(which) {
+    var key = which === "navi" ? "cxl.navi" : "cxl.insp";
+    localStorage.setItem(key, localStorage.getItem(key) === "0" ? "1" : "0");
+    paintPanelState();
+  }
+
+  function initWorkspace() {
+    paintPanelWidth();
+    if (localStorage.getItem("cxl.navi") === null)
+      localStorage.setItem("cxl.navi", window.innerWidth < 1500 ? "0" : "1");
+    paintPanelState();
+    renderNavi();
+    var nq = document.getElementById("navi-q");
+    if (nq) nq.oninput = function () { filterNavi(nq.value); };
+    ["tg-navi", "tg-navi-on"].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) b.onclick = function () { togglePanel("navi"); };
+    });
+    ["tg-insp", "tg-insp-on"].forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) b.onclick = function () { togglePanel("insp"); };
+    });
+    var evq = document.getElementById("ev-q");
+    if (evq) evq.oninput = applyQ;
+    var tb = document.getElementById("ev-body");
+    if (tb) tb.addEventListener("click", function (ev) {
+      var tr = ev.target.closest ? ev.target.closest("tr[data-i]") : null;
+      if (!tr) return;
+      var i = +tr.getAttribute("data-i");
+      selectEvent(i); scrollBlkIntoView(i);
+    });
+    var ws = document.getElementById("sim-ws"), drag = null;
+    Array.prototype.forEach.call(document.querySelectorAll(".sim-split"), function (sp) {
+      sp.addEventListener("mousedown", function (ev) {
+        drag = sp.getAttribute("data-side");
+        document.body.style.cursor = "col-resize";
+        ev.preventDefault();
+      });
+    });
+    document.addEventListener("mousemove", function (ev) {
+      if (!drag || !ws) return;
+      var r = ws.getBoundingClientRect();
+      if (drag === "l") {
+        var w = Math.max(160, Math.min(300, ev.clientX - r.left));
+        ws.style.setProperty("--navi-w", w + "px");
+        localStorage.setItem("cxl.naviW", Math.round(w));
+      } else {
+        var w2 = Math.max(250, Math.min(460, r.right - ev.clientX));
+        ws.style.setProperty("--insp-w", w2 + "px");
+        localStorage.setItem("cxl.inspW", Math.round(w2));
+      }
+    });
+    document.addEventListener("mouseup", function () {
+      drag = null; document.body.style.cursor = "";
+    });
+    document.addEventListener("keydown", function (ev) {
+      var t = ev.target;
+      if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) return;
+      if (ev.key === "ArrowDown" || ev.key === "ArrowRight") { stepBy(1); ev.preventDefault(); }
+      else if (ev.key === "ArrowUp" || ev.key === "ArrowLeft") { stepBy(-1); ev.preventDefault(); }
+      else if (ev.key === " ") { playToggle(); ev.preventDefault(); }
+      else if (ev.key === "Escape") { closeTx(); }
+      else if (ev.key === "f" || ev.key === "F") { scrollBlkIntoView(CSI.i); }
+    });
+    paintInsp(CSI.i);
+  }
+
   function init() {
     var box = document.getElementById("sim-flows");
     var m = /flow=([a-z_]+)/.exec(location.hash || "");
@@ -2610,11 +3116,9 @@ footer a{word-break:break-all}
     Object.keys(FLOWS).forEach(function (k, i) {
       var b = document.createElement("button");
       b.textContent = FLOWS[k].label;
+      b.setAttribute("data-flow", k);
       b.className = (k === CSI.flow) ? "on" : "";
-      b.onclick = function () {
-        Array.prototype.forEach.call(box.children, function (c) { c.className = ""; });
-        b.className = "on"; CSI.flow = k; setInjectOptions(); run();
-      };
+      b.onclick = function () { pickFlow(k); };
       box.appendChild(b);
     });
     var mi = /inject=(\w+)/.exec(location.hash || "");
@@ -2672,6 +3176,7 @@ footer a{word-break:break-all}
     var mm = document.getElementById("sim-modal");
     if (mm) mm.addEventListener("click", function (ev) { if (ev.target === mm) closeTx(); });
     document.addEventListener("keydown", function (ev) { if (ev.key === "Escape") closeTx(); });
+    initWorkspace();
     run();
   }
 
