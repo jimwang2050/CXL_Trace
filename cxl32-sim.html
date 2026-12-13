@@ -882,7 +882,7 @@ footer a{word-break:break-all}
 <div class="cmask" id="clogMask"></div>
 <div class="cmodal" id="clogModal" role="dialog" aria-modal="true" aria-label="更新日志">
   <div class="cmodal-hd">
-    <div><div class="cmodal-k">Changelog · v1.0 → v1.8</div><h2>更新日志</h2></div>
+    <div><div class="cmodal-k">Changelog · v1.0 → v1.9</div><h2>更新日志</h2></div>
     <button class="cmodal-x" type="button" aria-label="关闭">✕</button>
   </div>
   <div class="cmodal-body">
@@ -892,7 +892,21 @@ footer a{word-break:break-all}
 
 
   <div class="clog-item now">
-    <div class="clog-meta"><span class="clog-v">v1.8</span><span class="clog-d">2026-12-13</span><span class="clog-tag">当前</span></div>
+    <div class="clog-meta"><span class="clog-v">v1.9</span><span class="clog-d">2026-12-13</span><span class="clog-tag">当前</span></div>
+    <div class="clog-body">
+      <h4>时间图自适应：短 trace 的纵轴刻度与横轴标签不再被裁掉</h4>
+      <ul>
+        <li><b>原因</b>：图高按 <code>172 + tmax × scale</code> 估算，而 <code>scale</code> 上限只有 2.4 px/ns。像「Device Bias 本地访问」这种 3 ns 的 trace 只得到约 179 px 总高，列头、事件块、底部通道轴挤在一起；事件块还压住通道列头，刻度步长固定 25 ns，于是纵轴只剩 <code>0</code> 一个刻度。</li>
+        <li><b>纵轴比例</b>：短 trace 至少铺开 132 px（<code>scale = 132 / tmax</code>），长 trace 仍压在 430 px 行程内。</li>
+        <li><b>图高与底部轴</b>：先做同列避让、算出所有事件块的最低点，再据此放纵轴与底部通道轴，<code>H = 最低点 + 74</code>，通道标签不再被切。</li>
+        <li><b>刻度步长</b>：由 <code>tmax</code> 反推 1 / 2 / 5 × 10ⁿ 的整数步长，保证至少 3 个主刻度（3 ns 的 trace 现在是 0 / 1 / 2 / 3）。</li>
+        <li><b>留白</b>：首块顶部与通道列头之间留 8 px；纵轴标题移到列头上方，不再被列头色块盖住。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="clog-item">
+    <div class="clog-meta"><span class="clog-v">v1.8</span><span class="clog-d">2026-12-13</span></div>
     <div class="clog-body">
       <h4>底部工作台：Tracker / 性能 / Flit / Cacheline / 对比 / 导入 / 导出（P1 + P2）</h4>
       <ul>
@@ -1967,20 +1981,40 @@ footer a{word-break:break-all}
     var n = chs.length;
     var x0 = 88, x1 = 950, colW = (x1 - x0) / n;
     var tmax = evs[evs.length - 1].t;
-    var scale = Math.max(0.85, Math.min(2.4, 430 / (tmax || 1)));
-    var W = 960, H = 172 + tmax * scale;
-    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
 
-    var yTop = 96;
+    /* 纵向比例：长 trace 把时间行程压在 430 px 内；短 trace（如 3 ns 的设备本地访问）
+       至少铺开 132 px，否则事件块会挤在通道列头下沿、纵轴只剩一个刻度 */
+    var yTop = 104, BH = 32;
+    var scale = Math.max(0.85, Math.min(2.4, 430 / (tmax || 1)));
+    if (tmax > 0 && tmax * scale < 132) scale = 132 / tmax;
     function Y(t) { return yTop + t * scale; }
+
+    /* 同列避让先算位置：底部轴要落在所有事件块之下，不能只按 tmax 估高 */
+    var lastBottom = {}, boxY = [];
+    evs.forEach(function (e) {
+      var y = Y(e.t) - BH / 2;
+      if (lastBottom[e.ch] !== undefined && y < lastBottom[e.ch] + 6) y = lastBottom[e.ch] + 6;
+      lastBottom[e.ch] = y + BH;
+      boxY.push(y);
+    });
+    var yPlot = Y(tmax);
+    Object.keys(lastBottom).forEach(function (k) { if (lastBottom[k] > yPlot) yPlot = lastBottom[k]; });
+
+    var W = 960, H = yPlot + 74;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    var yAxis = yPlot + 44;
     CSI.geom = { yTop: yTop, scale: scale, tmax: tmax };
 
     /* ---- 纵轴：时间 ---- */
-    var yEnd = Y(tmax), yAxis = yEnd + 46;
-    var step = tmax > 300 ? 100 : (tmax > 140 ? 50 : 25);
+    var step = 1;
+    (function () {
+      var raw = (tmax || 1) / 6;
+      var p = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), m = raw / p;
+      step = Math.max(1, (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p);
+    })();
     svg.appendChild(el("line", { x1: 84, y1: yTop - 18, x2: 84, y2: yAxis,
       stroke: "var(--rule)", "stroke-width": 1, "marker-end": "url(#ax)" }));
-    svg.appendChild(tx(8, 34, "时间 / ns（发送点）", "tk", "start", 9));
+    svg.appendChild(tx(8, 14, "时间 / ns（发送点）", "tk", "start", 9));
     var minor = step / 5;
     for (var tm = 0; tm <= tmax + 0.01; tm += minor) {
       var ym = Y(tm);
@@ -2037,14 +2071,12 @@ footer a{word-break:break-all}
     });
     svg.appendChild(tx(x1 + 8, yAxis + 17, "通道", "tk", "end", 8.5));
 
-    /* 事件块（同列避让） */
-    var lastBottom = {}, boxes = [];
+    /* 事件块（位置已在上面预留，含同列避让） */
+    var boxes = [];
     evs.forEach(function (e, idx) {
       var i = chs.indexOf(e.ch), k = kindOf(e.ch);
-      var x = x0 + i * colW + 6, w = colW - 12, h = 32;
-      var y = Y(e.t) - h / 2;
-      if (lastBottom[e.ch] !== undefined && y < lastBottom[e.ch] + 6) y = lastBottom[e.ch] + 6;
-      lastBottom[e.ch] = y + h;
+      var x = x0 + i * colW + 6, w = colW - 12, h = BH;
+      var y = boxY[idx];
       boxes.push({ x: x, y: y, w: w, h: h, e: e });
       var g = el("g", {});
       g.setAttribute("class", "sim-blk");
