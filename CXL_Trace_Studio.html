@@ -1,0 +1,1460 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>芯城夜市 · 双 GPU 与内存池 | CXL Trace Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080f16;color:#edf7fa;font:14px system-ui}main{max-width:1440px;margin:auto;padding:5vw 3vw}canvas{pointer-events:none}h1{font-size:clamp(23px,3.1vw,44px);margin:9px 0;letter-spacing:-.045em;font-weight:600}small{font:12px monospace;color:#65e4cb;letter-spacing:.13em}p{color:#9cb7c3;margin:0;line-height:1.8}nav{display:flex;gap:6px;flex-wrap:wrap;margin:20px 0}button{cursor:pointer;border:1px solid #294451;color:#b7ccd4;background:#12202c;padding:8px 15px;border-radius:8px}button[aria-pressed=true]{background:#143934;color:#80ebd3;border-color:#449d8b}
+#play{color:#9cb7c3;line-height:2.3}#launch{background:#ffd074;color:#14243b;font-weight:bold}#lab{margin:12px 0;padding:14px;background:#0c1d29;border:1px solid #254457;border-radius:12px}#lab select{font:inherit;background:#142e3b;color:#cce9f2;border:1px solid #34556a;border-radius:6px;padding:6px}#lab label{display:inline-block;margin-right:15px}#seek{width:80%;accent-color:#65e4cb;vertical-align:middle}#lab table{width:100%;white-space:nowrap;text-align:left;border-collapse:collapse;font:13px monospace}#lab td,#lab th{padding:9px;border-bottom:1px solid #233d4e}#lab td{color:#75eed5}#lab th{color:#b5c5d9}#lab p{font-size:13px}#caption{color:#cfe7ee}#play button{margin:2px}#modes{margin:10px 0}main{padding:18px clamp(12px,3vw,44px) 32px}.topbar,.topbar span{display:flex;align-items:center;flex-wrap:wrap;gap:16px}.topbar{justify-content:space-between;padding:8px 2px 19px;color:#92aebb;font:13px system-ui}.topbar b{font:600 13px monospace;letter-spacing:.08em;color:#ccdfeb}.topbar i{display:inline-block;width:10px;height:10px;border-radius:3px;background:#63eacf;box-shadow:0 0 13px #49f6df66;margin-right:10px}.topbar a{color:#afc9d6;text-decoration:none}.topbar a:hover{color:#76f3cc}button:hover{border-color:#77bbbe}button:focus-visible,a:focus-visible{outline:2px solid #facc74;outline-offset:3px}#storyName{color:#ffd075;font-size:16px}#random{margin-left:auto}#caption:not([hidden]){padding:14px 18px;background:#102330;border-left:3px solid #58cdbd;border-radius:4px}#chapters{margin:14px 0}#play{min-width:0}#lab select{max-width:100%}#lab label{max-width:100%}@media(max-width:850px){#random{margin-left:0}#modes button{flex:1 1 140px}.topbar{gap:9px}}[hidden]{display:none!important}:root{color-scheme:dark;--sea:#6af4d5;--gold:#ffda79;--edge:#2b3956}
+body{background:radial-gradient(ellipse at 70% 0%,#20194388,transparent 58%),#080f20;color:#edf4ff;font-family:system-ui,"PingFang SC",sans-serif;min-height:100vh}
+main{max-width:1320px;padding:18px clamp(14px,3vw,42px) 32px}
+.topbar{border-bottom:1px solid var(--edge);padding:0 0 14px;gap:12px}.topbar b{font-size:15px}.topbar #links{margin-right:auto}
+.switcher,#cinema,#transport,.actions,#intro{display:flex;align-items:center;gap:8px}
+.switcher{padding:4px;background:#080e1e;border:1px solid var(--edge);border-radius:14px}
+button{font:500 14px system-ui;color:#b7c9e3;border-radius:10px;background:#152039;border:1px solid #324464;transition:background .16s,transform .16s}
+button:not(:disabled):active{transform:translateY(2px)}button:disabled{cursor:default}
+.switcher button{border:0;background:none;padding:9px 16px}.switcher button[aria-pressed=true]{color:#102332;background:var(--sea);font-weight:750}
+#intro{justify-content:space-between;margin:18px 0 14px}
+h1{font-weight:800;margin:3px 0;letter-spacing:0;font-size:clamp(22px,2.3vw,32px)}h1 span{font-weight:500;color:#b1bee1;font-size:.75em}
+#score{color:var(--gold);font-weight:650;font-variant-numeric:tabular-nums}
+#route{display:grid;grid-template-columns:repeat(7,1fr);margin:0 0 18px;gap:10px}
+#route button{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:3px 10px;text-align:left;padding:11px 12px;background:#10192d;border:1px solid var(--edge);position:relative}
+#route button+button:before{content:"";position:absolute;top:50%;left:-11px;width:10px;border-top:2px dashed #476589}
+#route i{font:bold 15px monospace;grid-row:span 2;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#233055;color:#9db0dc;font-style:normal}
+#route em{font:11px monospace;color:#9fafcb;letter-spacing:1px}
+#route button:disabled{color:#8492b1}#route button[aria-pressed=true]{background:linear-gradient(125deg,#273755,#182640);color:white;border-color:var(--gold);box-shadow:inset 0 -2px #ffc05c}
+#route button[aria-pressed=true] i{background:var(--gold);color:#32200d}#route button[data-clear=yes] em{color:var(--gold)}
+#deck{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(300px,1fr);gap:18px;align-items:stretch}
+#stage,#quest{border:1px solid var(--edge);border-radius:19px;overflow:hidden;background:#101a31;min-width:0}
+#stage{display:flex;flex-direction:column;align-self:start}
+#stage canvas{display:block;position:static;width:100%;height:auto;aspect-ratio:760/532;background:#0a1534}
+#transport{padding:10px 15px;background:#0d162c;border-bottom:1px solid var(--edge)}
+#transport button{font-size:12px;padding:6px 10px}#transport button:disabled{opacity:.55}
+#scrub{flex:1;min-width:36px;accent-color:var(--sea)}#scrub:disabled{opacity:.8}#elapsed{font:12px monospace;color:#b8c9e4}
+#subtitles{display:flex;align-items:baseline;gap:12px;padding:15px 18px;line-height:1.7;min-height:70px;color:#dce8ff}
+#speaker{color:var(--sea);flex:none}
+#quest{background:radial-gradient(circle at top right,#42355c,transparent 45%),#121c34;padding:clamp(16px,2vw,28px);display:flex;flex-direction:column}
+#eyebrow{color:var(--gold);font:600 13px monospace;letter-spacing:1px}
+h2{font-size:23px;margin:14px 0 10px}#dots{height:5px;background:#394562;border-radius:8px;overflow:hidden;margin:4px 0 16px}
+#dots:after{content:"";display:block;width:var(--progress,0%);height:100%;background:var(--sea)}
+#prompt{color:#ecf0ff;font-size:16px;line-height:1.7}#feedback{color:#afc3e2;padding:12px 0;line-height:1.65}
+#answers{display:grid;gap:9px;margin-top:14px}#answers button{text-align:left;line-height:1.45;padding:11px 14px;background:#1d2b48;color:#e7eeff}
+#answers button:disabled{color:#ff9ca3;border-color:#a05470;background:#351f36}
+#answers button:hover:not(:disabled){background:#234552;border-color:var(--sea)}
+.actions{margin-top:auto}#primary{background:var(--gold);box-shadow:0 4px #a36430;color:#291c15;padding:12px 10px;font-weight:750;flex:1}
+#tip{margin-left:auto}#note{font-size:12px;color:#9aabcb;margin:15px 0;line-height:1.8}
+#cinema{justify-content:center;flex-wrap:wrap;margin:16px auto}
+main[data-view=anime] #deck{display:block;max-width:920px;margin:auto}
+main[data-view=anime] #subtitles{font-size:17px;background:#0b1227}
+main[data-view=free] #deck{display:block;max-width:800px;margin:auto}
+#explore{margin:20px auto 0}#play{line-height:2.3}
+@media(max-width:990px){#route{grid-template-columns:repeat(3,1fr)}#route button:before{display:none}#deck{grid-template-columns:1fr}#quest{gap:3px}#answers{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:620px){.topbar #links{font-size:12px}.switcher{width:100%}.switcher button{flex:1;font-size:13px;padding:9px 1px}#intro{margin:14px 0}#score{font-size:12px;max-width:105px;text-align:right}#route{gap:5px;margin-bottom:10px}#route button{display:flex;flex-direction:column;padding:6px 1px;font-size:12px;gap:4px}#route i{display:none}#route em{font-size:10px}#deck{gap:10px}#subtitles{font-size:13px;padding:10px 12px;min-height:0}#answers{grid-template-columns:1fr}#transport{padding:8px;gap:4px}#transport button{padding:7px}h2{font-size:20px;margin:6px 0}#dots{margin-bottom:6px}#prompt{font-size:15px}#cinema button{font-size:12px;padding:8px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+#poolPanel{padding:16px;background:#111d35;border:1px solid #374761;border-radius:12px;margin:10px 0}#poolPanel h2{margin:0}#shelves{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:10px 0}#shelves button{color:var(--host);border-color:var(--host);line-height:1.65}#shelves button[aria-pressed=true]{background:var(--host);color:#0a1833}#poolPanel table{width:100%;white-space:nowrap;text-align:left;border-spacing:12px 2px}#poolPanel td{color:#a6eddc}#poolPanel p{color:#b1c1de}#route button{padding:10px 7px;column-gap:5px}@media(max-width:1110px){#route{grid-template-columns:repeat(4,1fr)}}@media(max-width:620px){#shelves{grid-template-columns:repeat(2,1fr)}#route button{padding:6px 0}#poolPanel{padding:8px}}.skies{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:0 0 14px}.skies button{font-size:13px;padding:6px 12px}.skies span{font-size:12px;color:#bac9df;margin-left:6px}@media(max-width:660px){.skies span{width:100%;margin:0;font-size:11px}}
+#skySwitch{display:inline-flex;align-items:center;gap:10px;padding:9px 5px;min-height:44px;border:0;background:transparent;color:#9bacc9;white-space:nowrap}
+#skySwitch i{display:block;width:48px;height:26px;padding:3px;border-radius:20px;background:#46375d;box-shadow:inset 0 0 0 1px #ac87d2}
+#skySwitch i::before{content:"";display:block;width:20px;height:20px;border-radius:50%;background:#ffdc97;box-shadow:0 1px 5px #080e24;transition:transform .22s ease,background .22s}
+#skySwitch[aria-checked=false] b:first-child{color:#ffdc97}
+#skySwitch[aria-checked=true] i{background:#143d55;box-shadow:inset 0 0 0 1px #499cba}
+#skySwitch[aria-checked=true] i::before{transform:translateX(22px);background:#80eedc}
+#skySwitch[aria-checked=true] b:last-child{color:#80eedc}
+@media(prefers-reduced-motion:reduce){#skySwitch i::before{transition:none}}
+</style>
+<main><div class="topbar"><b><i></i>CXL Trace Studio</b><span id="links">离线版</span><div class="switcher" aria-label="体验模式">
+<button id="game">✦　游戏模式</button><button id="anime">▶　动漫模式</button><button id="free">自由探索</button>
+</div></div>
+<div id="intro"><div><small>CXL 3.2　 /　 双 GPU · 双主机</small><h1>芯城夜市 <span id="actTitle">· 踩门铃</span></h1></div><div id="score"></div></div>
+<div class="skies" role="group" aria-label="地标背景"><button id="skySwitch" type="button" role="switch" aria-label="世界夜景" aria-checked="false" aria-describedby="places"><b>中国夜景</b><i aria-hidden="true"></i><b>世界夜景</b></button><span aria-live="polite" id="places"></span></div>
+<nav id="route" aria-label="夜市路线"></nav>
+<div id="deck"><section id="stage">
+<canvas width="760" height="532" aria-label="芯城夜市双 GPU 与双主机内存池动画"></canvas>
+<div id="transport"><button id="pause">暂停动效</button><input id="scrub" type="range" min="0" max="23999" step="1" value="0" aria-label="剧情进度"><span id="elapsed">00 / 24</span><button id="replay">↺ 重播</button></div>
+<div id="subtitles"><b id="speaker"></b><span id="line"></span></div>
+</section>
+<aside id="quest">
+<div id="eyebrow"></div><h2 id="heading"></h2><div id="dots"></div>
+<p id="prompt"></p><div id="answers" role="group" aria-label="选择行动"></div><p role="status" id="feedback"></p>
+<div class="actions"><button id="primary"></button><button id="tip">提示</button></div>
+</aside></div>
+<div id="cinema"><button id="speed">1× 倍速</button><button id="prevEp">← 上一集</button><button id="autoplay">连续播放</button><button id="mix">随机播放</button><button id="nextEp">下一集 →</button></div>
+<div id="note"></div>
+<section id="explore"><strong id="storyName"></strong>
+<div id="play"><nav id="modes"><button id="io">CXL.io · 踩门铃</button><button id="cache">CXL.cache · 拉摇杆</button><button id="mem">CXL.mem · 物流中心</button><button id="coherence">CXL.cache · 地图争夺战</button><button id="pool">CXL.mem · 双城共享仓</button><button id="random">随机轮播</button><button id="shuffle">随机换场 ↗</button></nav><section id="poolPanel" hidden><h2>双城共享仓 · 2 GiB</h2>
+<p>先选发起方，再点一个 Entry 试读。每格代表 256 MiB 容量区间。两个主机共用一台设备，每格只分给一台主机。</p>
+<button id="cpu0">CPU 0 发起</button><button id="cpu1">CPU 1 发起</button><button id="duet">双路同时读</button> <button id="dispatch">↻ 重播发令</button>
+<div id="shelves"></div><div style="overflow:auto"><table><thead><tr><th>发起方</th><th>本地 HPA</th><th>目标</th><th>LD 内 DPA</th><th>Entry · 归属</th><th>状态</th></tr></thead><tbody id="poolRows"></tbody></table></div>
+<p>两组颜色表示逻辑路径。交换机到内存设备共用一条物理链路。未映射时仅给出本地提示。</p></section>
+<section id="lab"><p id="explain" style="color:#edf7fa;font-size:15px;margin-bottom:8px"></p><label>任务 <select id="cases"></select></label><label>HPA 偏移 <select id="addr"><option value="0">+0x000</option><option value="256">+0x100</option><option value="512">+0x200</option><option value="768">+0x300</option></select></label><label>回程 <select id="order"><option value="0">数据先到</option><option value="1">响应先到</option></select></label><div><input type="range" min="0" max="23999" step="1" id="seek" aria-label="回放位置"> <output id="stamp"></output></div><div style="overflow:auto"><table><thead><tr><th>请求</th><th>标识</th><th>HPA</th><th>路径</th><th>DPA</th><th>DRS</th><th>NDR</th><th>状态</th></tr></thead><tbody id="ledger"></tbody></table></div><button id="runChecks">运行模型自检</button> <span id="verdict"></span><p id="extra">HDM · 基址 0x100000000 · 双路 256 B 交织 · 设备 DPA 从 0 开始</p></section><button id="launch">↻ 重播动作</button> <button id="probe">定位探测</button> <button id="returnLine">定位数据回传</button> <button id="cold">查缓存 · 未命中</button> <button id="warm">查缓存 · 命中</button> <button id="next">下一事件 →</button> </div><nav id="chapters" aria-label="选幕并暂停" title="选择章节后暂停，点击播放动效继续"></nav><p id="caption"></p></section></main>
+<script>
+const canvas=document.querySelector('canvas'),pause=document.querySelector('#pause');let ctx=canvas.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+let paused=reduce.matches,clock=0,last=0,frame=0;
+function path(shape,fill,stroke,width=1){
+ const p=new Path2D(shape);
+ if(fill){ctx.fillStyle=fill;ctx.fill(p)}
+ if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke(p)}
+}
+function dot(x,y,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()}
+let warm=false;let mode=0,randomize=false,bag=[];
+const $=id=>document.querySelector('#'+id);
+const story=[
+ [0,'LINE A','跳跳把地图 A 放进主机抽屉。GPU 1 的紫色工具柜还空着。'],
+ [1,'RdShared','阿卷请求共享地图 A，使用 CQID 21h。'],
+ [3,'GO-S','主机授予共享权限，数据还未到达设备。'],
+ [4,'H2D Data','GPU 1 收到授权，等待完整的 64 B 地图。'],
+ [5,'S  /  SHARED','两端都持有第 1 版。阿卷可以读，暂时不能改。'],
+ [6,'RdOwnNoData','阿卷已持有整行，用 CQID 22h 申请独占权限，本次无需再取数据。'],
+ [8,'INVALIDATE','主机撤销本地共享副本，完成失效后才能发放写权限。'],
+ [9,'GO-E','独占钥匙正在前往 GPU 1。此时还不能动笔。'],
+ [11,'E  /  EXCLUSIVE','钥匙抵达。设备有写权限，地图内容仍是第 1 版。'],
+ [12,'M  /  MODIFIED','阿卷盖章改道，设备持有第 2 版。DRAM 的第 1 版已旧。'],
+ [14,'SnpData','跳跳再次读图。主机发出探测，UQID 35h 指定返回缓冲。'],
+ [16,'RspSFwdM','探测命中修改行。设备降为 S，保留新版，并发送探测响应。'],
+ [18,'D2H Data','主机已收到响应，尚未取得整行。新版地图按 UQID 35h 返回。'],
+ [20,'HOST FILL','主机收齐响应和 64 B 新数据。双方共享第 2 版，主机负责更新主存。'],
+ [22,'SYNCED','本例在此时更新 DRAM。两座缓存和主存中的地图都是第 2 版。']
+];
+function statusAt(t){
+ const i=story.reduce((n,e,j)=>t>=e[0]?j:n,0);
+ return {i,host:t<8?'S':t<20?'I':'S',device:t<5?'I':t<11?'S':t<12?'E':t<16?'M':'S',
+ hv:t<8?1:t<20?0:2,dv:t<5?0:t<12?1:2,ram:t<22?1:2}
+}
+const steps=[[2,4,6,8,9,9.5,10,12,16,18,20],[2,4,6,6.6,7.1,7.8,8,10,12,14,16,18,20],[2,4,6,8,9,9.5,10,12,14,16,18,20]];
+steps.push(story.slice(1).map(e=>e[0]));steps.push([2.8,3.5,4,6,7,8.8,10,11.9,13,14,16,18,20]);const protocols=['io','cache','mem','coherence','pool'];
+const profiles={read:'刷卡取图',clean:'缓存命中',dirty:'追踪新版',write:'整行寄送',patch:'局部修图',multi:'双城并发',bi:'脏行召回',race:'同址早冲突',poison:'破损货箱 · Poison',timeout:'丢失响应 · Timeout',wrong:'错投 · Tag 不匹配'};
+let demo='dirty',offset=0,first=false;
+const hx=n=>'0x'+n.toString(16).toUpperCase();
+function decoder(o){
+ if(!Number.isSafeInteger(o)||o<0||o>=0x20000000||o%64)throw Error('HDM address');
+ const stripe=Math.floor(o/256);
+ return {hpa:0x100000000+o,g:stripe%2,dpa:Math.floor(stripe/2)*256+o%256}
+}
+function mergeBytes(partial,commit){
+ return Array.from({length:64},(_,i)=>commit&&(!partial||i>=8&&i<16||i>=32&&i<40)?128+i:i)
+}
+function plan(id,o,early){
+ const rows=[],ev=[];
+ function row(n,off,op='MemRd'){
+  const v={...decoder(off),tag:hx(0x32+n),op,n};
+  rows.push(v);return v
+ }
+ function add(v,t,end,kind,msg,route='',result='',bad=false){ev.push({v,t,end,kind,msg,route,result,bad})}
+ function read(v,src,nd,ds){
+  add(v,0,2,'HDM','跳跳刷卡。主机地址命中双路 HDM 窗口，按 256 B 条带选择目标。');
+  add(v,2,4,'MemRd','M2S Req 发往交换机，Meta0-State=S，SnpData。','us');
+  add(v,4,6,'DSP '+v.g,'交换机选择下行端口 '+v.g+'，端点去交织后得到本地 DPA。','sd');
+  add(v,6,8,'DCOH','设备一致性逻辑查询本地缓存，确认这条地图的最新版本。');
+  if(src==='clean'||src==='dirty'){
+   add(v,8,10,'CACHE HIT',src==='dirty'?'缓存持有 v2，HBM 中的 v1 已旧。阿卷取出新版，禁止用旧数据应答。':'命中干净的 v1，直接从设备缓存取数，跳过 HBM。','cache');
+   add(v,10,12,src==='dirty'?'UPDATE':'READY',src==='dirty'?'本例先将 v2 送回本地存储，再按共享读返回数据。':'设备准备共享响应，HBM 保持静止。',src==='dirty'?'toRam':'')
+  }else{
+   add(v,8,9,'CACHE MISS','设备缓存未命中，内存控制器向本地 HBM 发起读取。','toRam');
+   add(v,9,10,'HBM READ','升降梯定位目标货架，取出地图 B。');
+   add(v,10,12,'LOCAL DATA','地图 B 通过本地接口返回设备，尚未到达主机。','fromRam')
+  }
+  add(v,nd-4,nd,'Cmp-S','S2M NDR 返回共享响应，按端点和 Tag 关联。','back','ndr');
+  add(v,ds-4,ds,'MemData','S2M DRS 返回整行地图，按端点和 Tag 关联。','back','drs');
+  add(v,20,24,'FILL','数据与共享响应收齐，主机缓存填入可用副本。')
+ }
+ if(id==='write'||id==='patch'){
+  const v=row(0,o,id==='write'?'MemWr':'MemWrPtl');
+  add(v,0,2,'PACK','跳跳封装 64 B 货箱。亮格为本次有效字节。');
+  add(v,2,6,v.op,'M2S RwD 发送数据，Meta0-State=I，SnpInv。主机不保留副本。','out');
+  add(v,6,9,'DCOH','设备先处理本地副本。本例起始为干净行，按写掩码合并并失效。');
+  add(v,9,12,'WRITE','内存控制器将合并后的地图写入本地 HBM。','toRam');
+  add(v,12,16,'COMMIT','目标字节已更新，主机仍等待完成。');
+  add(v,16,20,'Cmp','S2M NDR 返回 Cmp，写请求不等待 MemData。','back','ndr');
+  add(v,20,24,'DONE','写完成。亮格是更新的字节，灰格保留原值。')
+ }else if(id==='multi'){
+  for(let i=0;i<4;i++){
+   const v=row(i,i*256),end=[19,17,20,18][i];
+   add(v,i+1,i+5,'MemRd','地址 '+hx(v.hpa)+' 经 DSP '+v.g+' 发往对应设备。','out');
+   add(v,i+5,i+7,'DCOH','双路并发，各目标独立取图。','fromRam');
+   add(v,end-7,end-4,i%2?'Cmp-S':'MemData','第一项返回，仍需按目标和 Tag 等待另一项。','back',i%2?'ndr':'drs');
+   add(v,end-3,end,i%2?'MemData':'Cmp-S','乱序返回，检查对应行的完成位。','back',i%2?'drs':'ndr')
+  }
+  add(rows[0],20,24,'ALL DONE','四笔读按 33h、35h、32h、34h 依次收齐，两个设备各返回两行。')
+ }else if(id==='bi'||id==='race'){
+  const b=row(0,o,'BISnpInv');b.tag='BI 01/07';
+  if(id==='bi'){
+   const w=row(1,o,'MemWr');
+   add(b,0,2,'HDM-DB','主机缓存持有脏地图 v2。设备需要收回该行。');
+   add(b,2,6,'BISnpInv','S2M BISnp 召回，BI-ID 01h，BI Tag 07h。','back');
+   add(w,6,10,'MemWr','主机先写回 v2，Meta0-State=I，No-Op。BI 仍未完成。','out');
+   add(w,10,14,'Cmp','设备接收新版，返回写完成。','back','ndr');
+   add(b,14,16,'INVALIDATE','主机确认本地失效，准备应答原探测。');
+   add(b,16,20,'BIRspI','M2S BIRsp 返回原 BI 标识。','out','bi');
+   add(b,20,24,'RECLAIM','设备收到失效确认，可继续处理目标行。')
+  }else{
+   const r=row(1,o);
+   add(r,0,3,'MemRd','主机请求独占，Meta0-State=A，SnpInv。','out');
+   add(b,1,4,'BISnpInv','同一地址已有反向探测，设备阻塞读请求。','back');
+   add(r,4,7,'BIConflict','主机使用原读 Tag 33h 报告冲突。','out');
+   add(r,7,10,'BIConflictAck','确认先于 Cmp-E 到达，判定为早冲突。它不结束读事务。','back','ack');
+   add(b,10,13,'BIRspI','本例主机没有可用副本，先响应失效探测。','out','bi');
+   add(r,13,16,'Cmp-E','原读继续，收到独占授权，仍等待数据。','back','ndr');
+   add(r,16,20,'MemData','返回原读的完整数据。','back','drs');
+   add(r,20,24,'FILL E','原读收齐，主机获得独占副本。')
+  }
+ }else read(row(0,o),id,early?16:20,early?20:16);
+ if(['poison','timeout','wrong'].includes(id)){
+  const dr=ev.find(e=>e.result==='drs'),nd=ev.find(e=>e.result==='ndr'),end=ev.find(e=>e.kind==='FILL');
+  if(id==='poison'){dr.bad=true;dr.msg='S2M DRS 携带 Poison，跟踪返回但隔离数据。';end.kind='POISON';end.msg='响应已收齐，数据有毒。本例隔离该行，禁止正常填充。'}
+  if(id==='timeout'){nd.kind='DROP NDR';nd.result='';nd.route='';nd.msg='注入丢失 NDR，保留未决记录。';end.kind='TIMEOUT';end.msg='超过演示截止时间，未收到 Cmp-S。检查 NDR 路径。'}
+  if(id==='wrong'){dr.v={...dr.v,tag:'0x72'};dr.bad=true;dr.msg='注入错误 Tag 72h，主机预期 32h。';end.kind='TAG ERROR';end.msg='错误 Tag 的数据被拒收，原请求仍缺少匹配的 DRS。'}
+ }
+ return {id,rows,ev:ev.sort((a,b)=>a.t-b.t)}
+}
+function sample(p,t){
+ const state=p.rows.map(v=>{
+  const rec=p.ev.filter(e=>e.v.g===v.g&&e.v.tag===v.tag&&e.end<=t&&e.result);
+  const got=k=>rec.some(e=>e.result===k),ndr=got('ndr'),drs=got('drs');
+  const bi=v.op==='BISnpInv',rd=v.op==='MemRd';
+  const done=bi?got('bi'):rd?ndr&&drs:ndr;
+  const err=rec.some(e=>e.bad)?'POISON':p.ev.some(e=>e.end<=t&&e.bad&&e.v.tag!==v.tag)?'BAD TAG':p.id==='timeout'&&t>=20?'TIMEOUT':'';
+  const fill=rd&&done&&!err;
+  const ack=got('ack');
+  return {...v,ndr,drs,done,fill,ack,err,state:err|| (p.id==='multi'&&t<v.n+1?'QUEUED':bi?(done?'BIRspI':'WAIT BI'):!rd?(done?'DONE':p.id==='bi'&&t<6?'QUEUED':'WAIT CMP'):done?'FILL':ndr?'WAIT DATA':drs?'WAIT CMP':t<2?'READY':'PENDING')}
+ });
+ return {state,active:p.ev.filter(e=>e.t<=t&&t<e.end),ok:state.every(v=>v.done&&!v.err)}
+}
+let cur;
+function checkMem(){
+ const checks=[];function test(label,val){checks.push([label,!!val])}
+ for(let i=0;i<4;i++){
+  const a=decoder(i*256);test('HDM '+i,a.g===i%2&&a.dpa===Math.floor(i/2)*256)
+ }
+ for(const id of Object.keys(profiles)){
+  const p=plan(id,0,false),s=sample(p,20),bad=['wrong','poison','timeout'].includes(id);
+  test(id,bad?!s.ok&&!s.state[0].fill&&s.state[0].err:s.ok)
+ }
+ for(const b of [false,true]){
+  const p=plan('read',0,b),a=sample(p,16).state[0];test('order '+b,a.drs!==b&&a.ndr===b&&!a.fill&&sample(p,20).state[0].fill)
+ }
+ test('BE',mergeBytes(true,true).every((b,i)=>b===i+((i>=8&&i<16||i>=32&&i<40)?128:0)));
+ test('BI',!sample(plan('bi',0,false),14).ok);
+ test('Ack',!sample(plan('race',0,false),11).state[1].done);
+ test('OOO',sample(plan('multi',0,false),18).state.map(v=>+v.done).join('')==='0101');
+ test('poison complete',sample(plan('poison',0,false),20).state[0].done);
+ test('wrong DRS',!sample(plan('wrong',0,false),20).state[0].drs);
+ return checks
+}
+$('runChecks').onclick=()=>{
+ const a=checkMem(),bad=a.filter(x=>!x[1]);
+ $('verdict').textContent='模型自检 '+(a.length-bad.length)+' / '+a.length+(bad.length?' · '+bad.map(x=>x[0]).join(', '):' 通过')
+};
+function prepare(){
+ $('addr').disabled=demo==='multi';$('order').disabled=!['read','clean','dirty'].includes(demo);
+ cur=plan(demo,offset,!$('order').disabled&&first);
+ steps[2]=[...new Set(cur.ev.flatMap(e=>[e.t,e.end]))].filter(n=>n>0&&n<24).sort((a,b)=>a-b);
+ $('addr').parentElement && ($('addr').parentElement.hidden=demo==='multi');
+ $('order').parentElement && ($('order').parentElement.hidden=$('order').disabled);
+ $('cases').value=demo;$('addr').value=String(offset);$('order').value=first?'1':'0';
+}
+function selectMem(){mode=2;bag=[];randomize=false;restart()}
+$('cases').onchange=e=>{demo=e.target.value;selectMem()};
+$('addr').onchange=e=>{offset=Number(e.target.value);selectMem()};
+$('order').onchange=e=>{first=e.target.value==='1';selectMem()};
+$('seek').oninput=e=>{clock=Number(e.target.value);paused=true;refresh()};
+$('cases').innerHTML=Object.entries(profiles).map(([id,name])=>'<option value="'+id+'">'+name+'</option>').join('');
+const poolColors=['#5af7d6','#ffbb65'];
+const slots=Array.from({length:8},(_,i)=>({id:i,owner:i>>2,ld:i>>2,local:i%4}));
+let probeOwner=0,probeEntry=null;
+function poolAccess(h,i){
+ const slot=slots[i],ok=slot.owner===h;
+ return {...slot,h,ok,tag:'0x32',hpa:ok?hx(0x100000000+slot.local*0x10000000):'—',dpa:ok?hx(slot.local*0x10000000):'—'}
+}
+const poolCards=slots.map(s=>{
+ const b=document.createElement('button');
+ b.innerHTML='<strong>E0'+s.id+'</strong><br>CPU '+s.owner+' · LD '+s.ld;
+ b.style.setProperty('--host',poolColors[s.owner]);b.onclick=()=>poolTry(s.id);
+ $('shelves').appendChild(b);return b
+});
+function poolTry(i){
+ probeEntry=i;clock=0;randomize=false;syncMode();paused=reduce.matches||!poolAccess(probeOwner,i).ok;refresh()
+}
+for(const h of [0,1])$('cpu'+h).onclick=()=>{probeOwner=h;poolTry(probeEntry??h*4)};
+$('duet').onclick=()=>{probeEntry=null;restart()};
+$('dispatch').onclick=()=>{clock=2450;paused=reduce.matches||probeEntry!==null&&!poolAccess(probeOwner,probeEntry).ok;refresh()};
+function poolPanel(){
+ $('poolPanel').hidden=mode!==4;
+ if(mode!==4)return;
+ for(let h=0;h<2;h++)$('cpu'+h).setAttribute('aria-pressed',probeOwner===h);
+ poolCards.forEach((b,i)=>b.setAttribute('aria-pressed',probeEntry===i));
+ $('duet').setAttribute('aria-pressed',probeEntry===null)
+}
+function poolScene(t){
+ const solo=view==='free'&&probeEntry!==null;
+ const requests=solo?[poolAccess(probeOwner,probeEntry)]:[poolAccess(0,1),poolAccess(1,5)];
+ const deny=!requests[0].ok,red='#ff849a';
+ function textAt(x,y,s,c='#eaf3ff',size=14){
+  ctx.save();ctx.font='bold '+size+'px monospace';ctx.textAlign='center';ctx.fillStyle=c;ctx.fillText(s,x,y);ctx.restore()
+ }
+ function plate(x,y,w,h,c,edge){
+  ctx.fillStyle=c;ctx.fillRect(x,y,w,h);ctx.strokeStyle=edge;ctx.lineWidth=1.5;ctx.strokeRect(x,y,w,h)
+ }
+ if(!deny&&t>=20)party(t-20);
+ plate(12,12,736,36,'#0c182fee','#46577c');
+ textAt(380,36,deny?'NOT MAPPED   /   NO REQUEST':t<4?'CXL.mem   /   READY TO SEND':t<6?'MemRd   /   DISPATCH':t<8?'CXL SWITCH   /   SORTING':t<10?'TYPE 3   /   LIFT':t<14?'TYPE 3   /   PICK DATA':t<20?'MemData   /   RETURN':'READ COMPLETE   /   OWNERS UNCHANGED',deny?red:'#ffdb83',16);
+ const ink='#0a1229',brass='#ffd281',steel='#8296bd';
+ const enabled=h=>requests.some(a=>a.h===h&&a.ok);
+ const routes=[[[126,152],[161,152],[207,193],[223,193]],[[126,316],[161,316],[207,254],[223,254]]];
+ function segment(x,y,u,v,c,w=2){path('M'+x+' '+y+'L'+u+' '+v,null,c,w)}
+ function bolt(x,y){dot(x,y,3,ink);dot(x-.5,y-.7,1.7,steel)}
+ function wheel(x,y,r,c,spin){
+  ctx.save();ctx.translate(x,y);ctx.rotate(spin);
+  for(let j=0;j<10;j++){ctx.rotate(Math.PI/5);ctx.fillStyle=c;ctx.fillRect(-2,-r-2,4,5)}
+  dot(0,0,r,c);dot(0,0,r*.7,ink);
+  for(let j=0;j<3;j++){ctx.rotate(Math.PI/3);segment(0,-r*.65,0,r*.65,c,2)}
+  dot(0,0,r*.23,'white');ctx.restore()
+ }
+ function crate(x,y,c,id,s=1){
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+  path('M-20 -10 l7 -6 h33 l-6 6Z','#ffe8b4');
+  path('M14 -10 l6 -6 v21 l-6 6Z','#a36a45');
+  plate(-20,-10,34,21,c,ink);segment(-18,8,11,-8,'#59362877',2);
+  plate(-16,-6,27,12,'#fff1ce',brass);textAt(-2,4,'E0'+id,ink,12);ctx.restore()
+ }
+ for(let h=0;h<2;h++){
+  const y=152+164*h,c=poolColors[h],on=enabled(h),s=on?t:0;
+  bridge(routes[h]);chip(93,y,2,'CPU '+h,c,on?t%1:0);
+  const jump=!h&&s>=3&&s<4?36*Math.sin((s-3)*Math.PI):0;
+  const push=ease((s-3.16)/.84)-ease((s-4.55)/.7);
+  const celebrate=s>=20?12*Math.abs(Math.sin(6*(s-20))):0;
+  const px=h?68+28*ease((s-1.5)/1.65)-13*push:63+57*ease((s-2.3)/1.7)-42*ease((s-4.2)/1.2);
+  const py=y-19+(h?0:5*(ease((s-3.94)/.06)-ease((s-4.4)/.4)));
+  if(!h){
+   const sink=5*(ease((s-3.94)/.06)-ease((s-4.4)/.4));
+   oval(120,y-14,18,6,ink);oval(120,y-17+sink,17,6,'#177c81');oval(120,y-21+sink,17,6,c);
+   path('M114 131 h12 M120 127 v8',null,'#11615e',2)
+  }
+  ctx.save();ctx.translate(px,py);ctx.scale(.72,.72);ctx.rotate(h?-.17*push:0);
+  rider(0,0,!h,(s>1.5&&s<5.4||s>=20)?s:0,jump+celebrate,s>=20,true,s>5&&s<20?s:0);ctx.restore();
+  if(h){
+   const knobX=142-36*push,knobY=277-10*Math.sin(push*Math.PI);
+   oval(124,302,16,5,ink);segment(124,299,knobX,knobY,ink,9);segment(124,299,knobX,knobY,'#c9dcf1',4);
+   if(on&&s>=2&&s<5.25){
+    const reach=ease((s-2)/1.15)*(1-ease((s-4.4)/.85));
+    const dx=px+9,dy=py-20;
+    segment(dx,dy,dx+(knobX-dx)*reach,dy+(knobY-dy)*reach,'#d48556',6)
+   }
+   dot(knobX,knobY,9,ink);dot(knobX,knobY,7,c);dot(knobX-2,knobY-3,2,'white')
+  }
+  if(s>=4&&s<4.8){glow(124,y-12,40,c);burst(124,y-15,(s-4)/.8,c)}
+  if(s>=20)crate(127,y-31,c,requests.find(a=>a.h===h).id,.85);
+  plate(22,y+60,146,24,ink,c);
+  textAt(95,y+77,!on?'HOST '+h+'  IDLE':s<4?(h?'PULL LEVER':'STEP ON PAD'):s<10?'MemRd SENT':s<20?'WAIT DATA':'RECEIVED',c,13)
+ }
+ // Switch sorting hall. Two logical lanes converge on one MLD-facing link.
+ path('M375 223 H447',null,'#101626',30);path('M375 223 H447',null,steel,23);
+ path('M375 223 H447',null,'#1c2a45',20);
+ for(let h=0;h<2;h++)segment(377,217+h*12,444,217+h*12,poolColors[h],2);
+ textAt(412,201,'CXL',brass,13);
+ plate(206,129,177,159,'#2a3150','#727da6');
+ path('M194 136 L227 100 H361 L393 136Z','#154667','#78c4ed',2);
+ for(let j=0;j<10;j++)segment(230+j*14,102,201+j*20,134,'#32658d',3);
+ path('M194 136 H393 V144 H194Z','#d98c44',brass,2);
+ for(let x=202;x<391;x+=16)dot(x,140,2.4,paleColor(x));
+ function paleColor(x){return Math.sin(t*4+x)>0?'#fff8bd':'#f4b566'}
+ plate(224,110,139,24,ink,brass);textAt(294,127,'CXL SWITCH',brass,16);
+ wheel(294,92,14,brass,t*1.3);wheel(316,96,8,steel,-t*2);
+ for(let h=0;h<2;h++){
+  const y=193+h*61,c=poolColors[h],on=enabled(h),back=t>=14;
+  const flow=on&&(t>=6&&t<8||t>=16&&t<18);
+  const gate=on?(ease((t-5.4)/.6)-ease((t-8)/.55)+ease((t-15.4)/.6)-ease((t-18)/.55)):0;
+  plate(212,y-41,165,56,'#111933','#495b8a');
+  textAt(292,y-24,'USP '+h+' / VCS '+h,c,13);
+  plate(214,y-12,160,25,'#283756','#6379a0');
+  for(let j=0;j<10;j++)wheel(223+16*j,y,5.6,flow?c:'#677c96',t*(flow?(back?-6:6):0));
+  for(const x of [219,370]){
+   segment(x,y+10,x,y-32,steel,4);dot(x,y-32,5,ink);dot(x,y-32,3,gate>.85?c:'#ee727c');
+  }
+  segment(363,y+7,363-20*Math.sin(gate*1.57),y+7-19*Math.cos(gate*1.57),brass,5);
+  bolt(363,y+7)
+ }
+ textAt(294,282,'1 MLD PORT','#d1daf9',12);
+ // Warehouse roof, side wall and split lifting rails.
+ path('M435 97 L462 61 H716 L746 97Z','#452c57','#ecb484',2);
+ for(let i=0;i<14;i++)segment(463+19*i,63,440+i*23,96,'#ae6071',2);
+ plate(441,96,302,288,'#242841','#7c91b5');
+ plate(433,94,315,9,'#d47b48',brass);
+ for(let i=443;i<745;i+=18)dot(i,98,2.3,paleColor(i));
+ plate(474,69,234,25,ink,brass);textAt(591,86,'TYPE 3 · ATTACHED MEM',brass,16);
+ textAt(592,119,'1 MLD   /   2 GiB','#e3e6fd',13);
+ const center=i=>[544+(i%2)*123,170+Math.floor(i%4/2)*45+(i>>2)*128];
+ for(let h=0;h<2;h++){
+  const c=poolColors[h],y=125+128*h;
+  plate(478,y,258,118,h?'#48333c':'#113745',c);
+  textAt(607,y+16,'LD '+h+'  /  CPU '+h+'  /  1 GiB',c,13);
+  plate(446,y,28,118,ink,steel);
+  for(let k=0;k<10;k++)segment(450,y+6+11*k,470,y+6+11*k,'#32425d',2);
+  for(let x of [451,469])segment(x,y+4,x,y+114,steel,2);
+  wheel(460,y+12,8,c,(enabled(h)&&t>=8&&t<16)?t*5:0)
+ }
+ for(const s of slots){
+  const [x,y]=center(s.id),c=poolColors[s.owner],selected=requests.some(r=>r.id===s.id);
+  const open=selected&&!deny?ease((t-10)/.8)-ease((t-13.6)/.7):0;
+  const edge=selected?(deny?red:'#ffe8a2'):c;
+  plate(x-58,y-20,116,40,selected&&deny?'#622338':ink,edge);
+  ctx.save();ctx.translate(x-54,y-16);
+  ctx.beginPath();ctx.rect(0,0,34,32);ctx.clip();
+  crate(18,17,c,s.id,.76);
+  for(let j=0;j<5;j++){
+   const sy=j*7-35*open;
+   plate(0,sy,34,7,'#344663','#6888a2')
+  }
+  ctx.restore();
+  textAt(x+18,y-2,'E0'+s.id+' CPU'+s.owner,c,13);
+  textAt(x+18,y+13,'256 MiB','#e1e9fb',12);
+  dot(x+52,y-14,3,selected?deny?red:open?brass:c:'#445471');
+  if(open)glow(x-37,y,23,c+'88')
+ }
+ for(let h=0;h<2;h++){
+  const a=requests.find(r=>r.h===h&&r.ok),port=217+h*12;
+  const [x,y]=a?center(a.id):[0,port];
+  const lift=port+(y-port)*(ease((t-8.8)/1.2)-ease((t-14)/1.2));
+  plate(445,lift-10,30,21,'#1e2840',poolColors[h]);
+  if(!a)continue;
+  const c=poolColors[h];
+  if(t>=10.7&&t<14){
+   const f=ease((t-10.7)/.7)-ease((t-13)/.65);
+   const xg=460+(x-37-460)*f;
+   const grip=ease((t-11.4)/.4)-ease((t-12.1)/.45);
+   segment(460,y-22,xg,y-22,steel,4);segment(xg,y-22,xg,y-14+grip*8,brass,3);
+   for(let sign of [-1,1])segment(xg,y-14+grip*8,xg+sign*11,y-6+grip*8,brass,2);
+   if(t>=11.9)crate(xg,y+grip*6,c,a.id,.72)
+  }
+  if(t>=14&&t<15.2)crate(460,lift,c,a.id,.71);
+  const routeA=routes[h],routeB=[[223,193+h*61],[370,193+h*61]],routeC=[[370,193+h*61],[394,port],[460,port]];
+  const back=t>=14;
+  const sec=back?24-t:t;
+  if(sec>=4&&sec<10){
+   const r=sec<6?routeA:sec<8?routeB:routeC;
+   const q=sec<6?(sec-4)/2:sec<8?(sec-6)/2:(sec-8)/.8;
+   if(q<=1){
+    const [xx,yy]=point(r,q);
+    signal(back?r.slice().reverse():r,back?1-q:q,c,0);glow(xx,yy,21,c);
+    if(back)crate(xx,yy,c,a.id,.86);
+    else{plate(xx-14,yy-9,28,18,c,ink);path('M'+(xx-13)+' '+(yy-8)+' l13 10 13 -10',null,ink,1.8)}
+   }
+  }
+  if(t>=8.8&&t<10){dot(460,lift,7,c);dot(460,lift,3,'white')}
+ }
+ plate(182,307,249,76,'#0b162c','#41527b');
+ textAt(307,325,deny?'ISOLATED':'HOST / LD / ENTRY',deny?red:'#c5cee9',13);
+ requests.forEach((a,i)=>textAt(307,348+20*i,'CPU '+a.h+(a.ok?' > LD '+a.ld+' > ':'  X  ')+'E0'+a.id,a.ok?poolColors[a.h]:red,15));
+ const a=requests[0],note=deny?'E0'+a.id+' 分给 CPU '+a.owner+'。CPU '+a.h+' 的映射中没有这个 Entry，未发出 MemRd。':solo?'CPU '+a.h+' → VCS '+a.h+' → LD '+a.ld+' → E0'+a.id+'。读取不会改变该区间的归属。':t<4?'跳跳踩下踏板，阿卷拉动摇杆，两台主机各自发出 MemRd。':t<6?'两封取件单已发出。青色和橙色分别代表 CPU 0 和 CPU 1。':t<8?'分拣站开闸。两路请求按各自的 VCS 与 LD 绑定送往同一台设备。':t<10?'两边都读本地主机地址 0x110000000，交换机按主机绑定分别选择 LD 0 与 LD 1。':t<14?'E01 属于 CPU 0，E05 属于 CPU 1。两个 LD 的本地偏移相同，实际容量区间不同。':t<20?'数据按原路径返回。即使 Tag 都是 0x32，两台主机也各自跟踪。':'两台主机各自收到一份数据，所有 Entry 的归属保持不变。';
+ if($('caption').textContent!==note)$('caption').textContent=note;
+ const rows=requests.map(r=>'<tr><td>CPU '+r.h+'</td><td>'+r.hpa+'</td><td>'+(r.ok?'LD '+r.ld:'—')+'</td><td>'+r.dpa+'</td><td>E0'+r.id+' · CPU '+r.owner+'</td><td>'+(!r.ok?'未映射':t<4?'待发':t<10?'MemRd':t<14?'读取中':t<20?'回传':'已收到')+'</td></tr>').join('');
+ if($('poolRows').innerHTML!==rows)$('poolRows').innerHTML=rows;
+ ctx.fillStyle=deny?red:poolColors[0];ctx.fillRect(14,411,732*t/24,3)
+}
+function pick(){
+ if(!bag.length)bag=[0,1,2,3,4].filter(i=>i!==mode);
+ probeEntry=null;mode=bag.splice(Math.floor(Math.random()*bag.length),1)[0];
+}
+function syncMode(){
+ poolPanel();
+ $('lab').hidden=mode!==2; $('caption').hidden=mode===2;
+ if(mode===2)prepare();
+ for(const id of ['cold','warm'])$(id).hidden=mode!==1;
+ for(const id of ['probe','returnLine'])$(id).hidden=mode!==3;
+ $('storyName').textContent=['CXL.io  ·  踩门铃','CXL.cache  ·  拉摇杆','CXL.mem  ·  物流中心','CXL.cache  ·  地图争夺战','CXL.mem  ·  双城共享仓'][mode];
+ $('random').setAttribute('aria-pressed',randomize);
+ protocols.forEach((name,i)=>$(name).setAttribute('aria-pressed',mode===i));
+ focusHBM.hidden=mode!==0&&!(mode===2&&demo==="read");
+ $('warm').setAttribute('aria-pressed',mode===1&&warm);
+ $('cold').setAttribute('aria-pressed',mode===1&&!warm);
+ const names=[acts,['拉杆发起','主机处理','授权与数据','共享填充'],['地址分拣','一致性检查','返回阶段','收齐检查'],['共享副本 S','独占钥匙 E','修改盖章 M','探测返图 S'],['踩板与拉杆','分拣站开闸','机械爪取数','双城签收']][mode];
+ if(mode===2){
+  const groups={write:['封装','合并','设备更新','写完成'],patch:['字节使能','合并','更新','写完成'],bi:['反向探测','脏行写回','失效','确认'],race:['冲突','握手','恢复读','独占填充'],multi:['分发','并发','乱序返回','核对']};
+  if(groups[demo])names.splice(0,4,...groups[demo])
+ }
+ Array.from(chapters.children).forEach((b,i)=>b.textContent=names[i]);
+ lastAct=-1
+}
+function restart(){clock=0;paused=reduce.matches;syncMode();refresh()}
+protocols.forEach((name,i)=>$(name).onclick=()=>{mode=i;probeEntry=null;bag=[];randomize=false;restart()});
+$('random').onclick=()=>{randomize=!randomize;bag=[];syncMode();if(randomize&&!reduce.matches)paused=false;refresh()};
+$('shuffle').onclick=()=>{pick();restart()};
+for(const id of ['cold','warm'])$(id).onclick=()=>{
+ warm=id==='warm';randomize=false;mode=1;bag=[];clock=5900;paused=reduce.matches;syncMode();refresh()
+};
+for(const [id,ms] of [['probe',14900],['returnLine',19100]])$(id).onclick=()=>{
+ randomize=false;bag=[];mode=3;clock=ms;paused=true;syncMode();refresh()
+};
+const acts=['探索 · 踩门铃','挑战 · 接收','成长 · 执行','收获 · 中断'];
+const chapters=document.querySelector('#chapters');
+let lastAct=-1;
+acts.forEach((name,i)=>{
+ const b=document.createElement('button');
+ b.textContent=name;
+ b.onclick=()=>{clock=mode===4?[3500,7100,12400,20600][i]:mode===2?[3100,9350,15600,21200][i]:mode===3?[5500,11200,12200,20500][i]:i*6000+[1500,500,2400,3700][i];paused=true;refresh()};
+ chapters.appendChild(b);
+});
+const focusHBM=document.createElement('button');
+focusHBM.textContent='定位 HBM 读取';
+focusHBM.onclick=()=>{clock=9680;paused=true;refresh()};
+document.querySelector('#play').appendChild(focusHBM);
+function oval(x,y,w,h,color,angle=0){
+ ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,w,h,angle,0,Math.PI*2);ctx.fill()
+}
+function glow(x,y,r,color){
+ const g=ctx.createRadialGradient(x,y,0,x,y,r);
+ g.addColorStop(0,color);g.addColorStop(1,'transparent');dot(x,y,r,g)
+}
+function ease(v){
+ v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)
+}
+function rider(x,y,bunny,t,jump,cheer,onFoot,idle=0){
+ ctx.save();ctx.translate(x,y);
+ oval(0,2,36,4,'#050f25aa');
+ ctx.translate(0,-jump);ctx.rotate(-jump*.007);
+ const ink='#1b1932',fur=bunny?'#fff0d4':'#ca7952',suit=bunny?'#ff5844':'#2adaab';
+ if(!onFoot){
+ for(let a of [-20,20]){
+  ctx.save();ctx.translate(a,-7);ctx.rotate(t*12);
+  dot(0,0,bunny?10:6,ink);dot(0,0,bunny?7:4,suit);dot(0,0,3,ink);dot(1,-3,1.5,'white');ctx.restore()
+ }
+ path('M-32 -16 Q-30 -12 -21 -12 L25 -12 Q32 -12 34 -18',null,bunny?'#ffcb49':'#89f9e8',4);
+ if(bunny)path('M20 -7 L24 -36 L15 -36 M-18 -8 L-6 -22 H9 L20 -8',null,'#ffcb49',4);
+ }
+ if(!bunny)for(let i=8;i>=0;i--)oval(-12-i*4,-25-i*1.7+Math.sin(t*6+i*.35)*4,7,9,i%4<2?'#59384a':'#e69b6a');
+ ctx.translate(0,Math.sin(t*11)*1.4);
+ oval(-4,-26,15,13,suit,-.4);
+ if(onFoot){
+  for(const side of [-1,1]){
+   const swing=side*Math.sin(13*t),foot=side*7+swing*9;
+   const height=-3-Math.max(0,side*Math.cos(t*13))*7;
+   path('M'+(side*5)+' -19 L'+foot+' '+height,null,ink,6);
+   oval(foot+2,height,7,3.5,ink)
+  }
+ }else path('M-6 -23L-12 -16L-5 -16 M5 -23L10 -16L14 -16',null,ink,5);
+ path('M0 -31 Q11 -24 19 -36',null,fur,6);
+ if(idle){
+  const listen=ease((idle-15.6)/.55);
+  path('M-7 -31 Q-28 -32 -20 '+(-28-22*listen+Math.sin(idle*6)*3),null,fur,6);
+  ctx.rotate(.065*Math.sin(idle*2.7)+.075*listen);
+ }
+ ctx.translate(1,-51);ctx.rotate(.07*Math.sin(t*5));
+ for(const a of [-1,1]){
+  if(bunny){
+   const tilt=-.57+(idle?.23*Math.sin(idle*4+a)+.42*ease((idle-16)/.5):0)+.17*Math.sin(t*10+a);
+   oval(a*10-7,-21,6.5,19,fur,tilt);oval(a*10-7,-21,3.2,15,'#ff9a85',tilt)
+  }else{dot(a*16,-11,8,ink);dot(a*16,-11,5,'#ffb489')}
+ }
+ oval(0,0,23,18,fur);
+ if(!bunny){
+  oval(3,7,19,10,'#ffe0b5');
+  for(let a of [-1,1])oval(a*11,1,12,7.5,ink,a*.3);
+  path('M-22 -8 Q-20 -28 3 -22 Q16 -22 20 -9 Q-1 -12 -22 -8','#6c4ee1');
+  path('M-18 -9 Q-36 -15 -30 -7 L-13 -5','#9c8aff')
+ }else{
+  path('M-23 -6 Q-19 -26 3 -20 Q19 -19 23 -7 L24 -5 Q0 -12 -23 -2','#ffb31b');
+  path('M-8 -19 L-4 -9 L3 -10 L0 -20','#fff4be');
+  dot(-20,-1,6,ink);dot(-20,-1,4,'#ff7756')
+ }
+ for(let a of [-6,12]){
+  if(cheer)path('M'+(a-4)+' 2 q4 -7 8 0',null,bunny?ink:'white',2);
+  else if(idle&&idle%3.4<.15)path('M'+(a-4)+' 1 h8',null,ink,2);
+  else{oval(a,1,5.3,6.4,'white');oval(a+1.7,1,3.5,5,ink);dot(a+2,-1,1.4,'white')}
+ }
+ oval(5,7,3.3,2,bunny?'#c44f46':ink);
+ path('M2 10 Q7 16 12 10',null,ink,1.7);
+ if(bunny)oval(-14,8,4,2,'#ffab9c');
+ ctx.restore()
+}
+function point(route,q){
+ const lengths=route.slice(1).map(([x,y],i)=>Math.hypot(x-route[i][0],y-route[i][1]));
+ let distance=Math.min(1,Math.max(0,q))*lengths.reduce((a,b)=>a+b,0);
+ for(let i=0;i<lengths.length;i++){
+  if(distance<=lengths[i]){
+   const f=distance/lengths[i];
+   return route[i].map((v,j)=>v+(route[i+1][j]-v)*f)
+  }
+  distance-=lengths[i]
+ }
+ return route.at(-1)
+}
+function chip(x,y,layers,name,color,light){
+ ctx.save();ctx.translate(x,y);
+ const top='M-73 0 L-20 -23 H73 L20 23 H-73Z'.replace('H-73Z','Z');
+ for(let j=layers-1;j>=0;j--){
+  ctx.save();ctx.translate(0,j*19);
+  path('M-73 0 L20 23 L73 0 V14 L20 37 L-73 14 Z','#081329','#060d21',2);
+  path('M-73 0 L20 23 V36 L-73 13 Z','#202b50');
+  for(let k=0;k<8;k++){
+   const px=-64+k*10;
+   path('M'+px+' '+(6+k*2.48)+' v5',null,k===Math.floor(light*8)?'#fff':color,3)
+  }
+  path('M26 30 L67 12',null,color,2);
+  path(top,'#233661',color,1.6);
+  if(j===0){
+   path('M-55 0 L-16 -17 H56 L17 17Z','#101d3a',color,1);
+   ctx.save();ctx.transform(1,0,-.42,.88,0,0);
+   ctx.fillStyle='#f1fbff';ctx.textAlign='center';ctx.font='bold 19px monospace';ctx.fillText(name,0,6);ctx.restore()
+  }
+  ctx.restore()
+ }
+ ctx.restore()
+}
+function bridge(route){
+ const shape='M'+route.map(p=>p.join(' ')).join(' L');
+ path(shape,null,'#040b23',17);path(shape,null,'#42578b',13);path(shape,null,'#12264b',10);
+ ctx.setLineDash([5,9]);path(shape,null,'#9cb7d3',1.3);ctx.setLineDash([])
+}
+function signal(route,q,color,offset){
+ for(let i=6;i>=0;i--){
+  const [x,y]=point(route,q-i*.006);
+  ctx.globalAlpha=1-i*.13;
+  if(!i)glow(x,y+offset,18,color);
+  dot(x,y+offset,4-i*.4,i?color:'#ffffdf')
+ }
+ ctx.globalAlpha=1
+}
+function burst(x,y,p,color){
+ if(p<=0||p>=1)return;
+ ctx.save();ctx.translate(x,y);ctx.globalAlpha=1-p*p;
+ for(let i=0;i<22;i++){
+  const a=i*Math.PI/11,r=(i%2?55:36)*Math.sqrt(p);
+  const dx=r*Math.cos(a),dy=r*Math.sin(a);
+  path('M'+dx*.7+' '+(dy*.7+24*p*p)+' L'+dx+' '+(dy+24*p*p),null,color,1.8);
+  dot(dx,dy+24*p*p,1.9,'#fff8ca')
+ }
+ ctx.restore()
+}
+function party(t){
+ const colors=['#ff7188','#ffc447','#4affdd','#bea0ff'];
+ for(let i=0;i<4;i++)burst([124,370,603,493][i],[75,84,54,57][i],(t*1.35+i*.32)%1,colors[i]);
+ for(let i=0;i<12;i++){
+  const x=(i%2?680:17)+(i%6)*7+Math.sin(t*4+i)*9,y=348-((t*91+i*65)%420);
+  ctx.save();ctx.translate(x,y);
+  path('M0 14 Q-9 27 3 39 T1 56',null,'#ffe6d9aa',1);
+  oval(0,0,12,16,colors[i%4]);oval(-4,-6,3,5,'#ffffffab',.5);
+  path('M0 14 l-3 5 h6 Z',colors[i%4]);ctx.restore()
+ }
+ for(let i=0;i<76;i++){
+  ctx.save();ctx.translate((i*137+19*Math.sin(3*t+i))%760,(i*83+t*79)%302);
+  ctx.rotate(i+t*5);ctx.fillStyle=colors[i%4];ctx.fillRect(-1,-3,3,7);ctx.restore()
+ }
+}
+function logistics(t){
+ const {state,active,ok}=sample(cur,t);
+ const gold='#ffd075',mint='#5fffe3',ice='#85ceff',red='#ff7e83',purple='#c6a5ff';
+ const msg=active.at(-1),v=msg?.v||state[0],target=v.g;
+ const chipPos=[[462,160],[462,321]],ramPos=[[654,126],[654,289]];
+ const up=[[96,167],[171,167],[225,200],[278,200]];
+ const paths=chipPos.map(([x,y],g)=>[[278,200],[334,200],[388,y],[x,y]]);
+ function tag(x,y,str,c=ice,size=14){
+  ctx.save();ctx.font='bold '+size+'px monospace';ctx.textAlign='center';
+  const w=ctx.measureText(str).width+16;
+  ctx.fillStyle='#081426f5';ctx.fillRect(x-w/2,y-15,w,23);ctx.fillStyle=c;ctx.fillText(str,x,y+1);ctx.restore()
+ }
+ function box(x,y,version,c){
+  ctx.save();ctx.translate(x,y);path('M-19 -9 L-12 -14 H19 L13 -9Z','#fff2c7');path('M-19 -9 H13 V10 H-19Z',c);
+  path('M13 -9 L19 -14 V5 L13 10Z','#af8252');
+  ctx.font='bold 13px monospace';ctx.textAlign='center';ctx.fillStyle='#10233c';ctx.fillText(version,-3,5);ctx.restore()
+ }
+ const write=['write','patch'].includes(demo),bi=demo==='bi',multi=demo==='multi';
+ const fail=state.find(a=>a.err);
+ const version=demo==='dirty'||bi||write&&t>=12?'v2':'v1';
+ const returning=state.filter(a=>a.fill);
+ if(ok&&t>=20)party(t-20);
+ for(const r of [up,...paths])bridge(r);
+ chip(96,167,2,'CPU',ice,t%1);chip(278,200,2,'CXL SW',purple,t%1);
+ tag(278,264,'HDM DEC',purple,13);
+ for(let g=0;g<2;g++){
+  const [x,y]=chipPos[g],[rx,ry]=ramPos[g],live=state.some(a=>a.g===g);
+  ctx.save();if(!live)ctx.globalAlpha=.46;
+  for(let j=-2;j<=2;j++)path('M'+x+' '+(y+j*4)+' h75 l50 '+(ry-y)+' H'+rx,null,ice,1.4);
+  chip(x,y,2,'GPU '+g,mint,t%1);chip(rx,ry,4,'HBM '+g,gold,t%1);
+  tag(360,y-19,'DSP '+g,live?mint:ice,12);
+  tag(x,y+64,'DCOH',purple,13);
+  path('M518 '+(y+17)+' h62 v39 h-62Z','#44286c',purple,2);
+  tag(549,y+26,'CACHE',purple,11);
+  if(live&&(['clean','dirty'].includes(demo)||write&&t<9))box(552,y+44,version,version==='v2'?gold:ice);
+  else tag(549,y+49,'I',ice,11);
+  if(live){
+   const lift=active.some(e=>e.v.g===g&&e.kind==='HBM READ');
+   const ly=ry+33+(lift?34*ease(t%1):34);
+   if(lift){glow(rx,ly,52,'#63eeffbb');path('M581 '+(ry+36)+' l93 23 52 -23',null,mint,5)}
+   box(rx,ly,(demo==='dirty'||write)&&t>=12||bi&&t>=10?'v2':'v1',(demo==='dirty'&&t<12||bi&&t<10)?red:gold);
+   if(demo==='dirty'&&t<12)tag(rx,ry+97,'STALE',red,12)
+  }
+  ctx.restore()
+ }
+ function actor(x,y,b,dir){
+  ctx.save();ctx.translate(x,y);ctx.scale(.75*dir,.75);rider(0,0,b,t,ok?14*Math.abs(Math.sin(5*t)):0,ok,true);ctx.restore()
+ }
+ actor(81,145,true,1);actor(456,chipPos[target][1]-20,false,-1);
+ if(t<2.5)box(119,95+42*ease(t/2),'ID',gold);
+ for(const e of active){
+  const g=e.v.g,y=chipPos[g][1],r=paths[g],full=[...up,...r.slice(1)];
+  const routes={us:up,sd:r,back:full.slice().reverse(),out:full,toRam:[chipPos[g],ramPos[g]],fromRam:[ramPos[g],chipPos[g]],cache:[[549,y+44],chipPos[g]]};
+  const route=routes[e.route];if(!route)continue;
+  const q=(t-e.t)/(e.end-e.t),[x,z]=point(route,q);
+  const c=e.bad?red:e.result==='ndr'?mint:e.result==='bi'?purple:gold;
+  signal(route,q,c,0);
+  if(e.bad)box(x,z,'!',red);
+  else if(e.kind.startsWith('MemWr')||e.kind==='WRITE')box(x,z,'v2',mint);
+  else if(e.result==='drs'||['cache','fromRam'].includes(e.route)||e.kind==='UPDATE')box(x,z,version,c);
+  else{dot(x,z,10,c);dot(x-3,z-1,1.6,'#102542');dot(x+3,z-1,1.6,'#102542')}
+ }
+ tag(380,27,'CXL.mem   /   '+(fail?.err||msg?.kind||'WAIT'),fail?red:ok?mint:gold,16);
+ tag(96,243,'HOST LLC',ice);
+ if(!write&&!bi){
+  tag(337,347,'DRS     NDR',purple,12);
+  state.forEach((a,i)=>{
+   const y=363+i*13;
+   for(const [x,yes] of [[307,a.drs],[365,a.ndr]]){
+    ctx.fillStyle=yes?(a.err&&x===317?red:mint):'#425577';ctx.fillRect(x-20,y,40,7)
+   }
+   ctx.fillStyle=ice;ctx.font='11px monospace';ctx.textAlign='center';ctx.fillText(a.tag,257,y+7)
+  })
+ }
+ path('M20 259 H176 V308 H20Z','#163951',ice,1.5);
+ if(fail)tag(98,287,'BLOCKED',red);
+ else if(multi){for(const a of state)if(a.fill)box(43+37*a.n,283,a.tag.slice(2),mint)}
+ else if(bi&&t<14)box(99,283,t<6?'M2':'WB',red);
+ else if(returning.length)box(99,283,version,mint);else tag(98,287,'NO FILL',ice);
+ tag(115,334,'HPA '+hx(v.hpa),gold);tag(115,360,'GPU '+target+'  DPA '+hx(v.dpa),mint);
+ tag(115,389,state[v.n].tag+'  '+state[v.n].state,fail?red:ice);
+ ctx.fillStyle=mint;ctx.fillRect(40,415,680*t/24,3);
+ $('seek').value=Math.floor(t*1000);
+ $('stamp').textContent=t.toFixed(1)+' s';
+ const desc=profiles[demo]+' · '+(msg?.msg||'等待返回。');
+ if($('caption').textContent!==desc)$('caption').textContent=desc;
+ if($('explain').textContent!==desc)$('explain').textContent=desc;
+ const lines=state.map(a=>[a.op,a.tag,hx(a.hpa),'DSP '+a.g,hx(a.dpa),a.op!=='MemRd'?'—':a.err==='POISON'?'Poison':a.drs?'MemData ✓':'等待',a.op==='BISnpInv'?'—':a.ndr?(a.op!=='MemRd'?'Cmp ✓':demo==='race'?'Cmp-E ✓':'Cmp-S ✓'):a.ack?'Ack ≠ Cmp':'等待',a.state]);
+ const info=fail?'故障定位 · '+fail.err+' · GPU '+fail.g+' / '+fail.tag+' · '+({POISON:'DRS Poison=1，隔离数据',TIMEOUT:'NDR 未到，20 s 为演示阈值', 'BAD TAG':'收到 0x72，预期 0x32，拒绝匹配'})[fail.err]:write?(demo==='patch'?'BE 0x000000FF0000FF00 · 更新 Byte 8–15、32–39':'BE 全有效 · 64 B 整行更新')+' · '+(t<12?'写入前':'写入后')+'<br>'+mergeBytes(demo==='patch',t>=12).map((b,i)=>'<code style="color:'+(b>=128?'#61ffe4':'#94aabb')+'">'+b.toString(16).padStart(2,'0')+'</code>'+((i+1)%8?' ':'　')).join(''):bi||demo==='race'?'HDM-DB · BI-ID 01h / BI Tag 07h · 与普通读写 Tag 分开关联':'HPA 基址 0x100000000 · 双路 256 B 交织 · 端点 DPA 从 0 开始 · 已收齐 '+state.filter(a=>a.done).length+' / '+state.length;
+ const detail=info+(demo==='race'?' · Meta0-State=A / SnpInv':demo==='bi'?' · MemWr / Meta0-State=I / No-Op':write?' · Meta0-State=I / SnpInv':' · MemRd / Meta0-State=S / SnpData');
+ if($('extra').innerHTML!==detail)$('extra').innerHTML=detail;
+ if(write){
+  for(let i=0;i<8;i++){ctx.fillStyle=demo==='write'||i===1||i===4?(t>=12?mint:gold):'#465878';ctx.fillRect(252+i*22,383,18,15)}
+  tag(337,367,'BYTE ENABLE  /  8 x 8 B',ice,12)
+ }
+ const html=lines.map(line=>'<tr>'+line.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+ if($('ledger').innerHTML!==html)$('ledger').innerHTML=html
+}
+let world=false;
+try{world=localStorage.getItem('cxl.skyline')==='world'}catch{}
+function skyLabels(){
+ $('skySwitch').setAttribute('aria-checked',String(world));
+ $('places').textContent=world?'北京天坛 · 纽约自由女神像 · 巴黎埃菲尔铁塔 · 伦敦大本钟':'北京天坛 · 上海东方明珠 · 西安钟楼 · 广州塔'
+}
+function selectSky(n){
+ world=Boolean(n);
+ skyLabels();
+ try{localStorage.setItem('cxl.skyline',world?'world':'china')}catch{}
+ draw()
+}
+$('skySwitch').onclick=()=>selectSky(world?0:1);
+$('skySwitch').onkeydown=e=>{
+ if(e.key!=='ArrowLeft'&&e.key!=='ArrowRight')return;
+ e.preventDefault();e.stopPropagation();
+ if(!e.repeat)selectSky(e.key==='ArrowRight'?1:0)
+};
+skyLabels();
+const layers=new Map();
+function skyline(international){
+ if(!layers.has(international)){
+  const layer=document.createElement('canvas');layer.width=1520;layer.height=636;
+  const off=layer.getContext('2d');off.setTransform(2,0,0,2,0,224);
+  const live=ctx;
+  try{ctx=off;paintSky(international)}finally{ctx=live}
+  layers.set(international,layer)
+ }
+ return layers.get(international)
+}
+function horizon(t){
+ ctx.save();
+ ctx.drawImage(skyline(world),0,-112,760,318);
+ const blue=Number(world);
+ ctx.translate(0,-112);
+ for(let i=0;i<22;i++)dot(i*151%760,i*31%66,.7+.5*Math.sin(i+t*2),'#fff1ce');
+ ctx.globalAlpha=1-blue;dot(292,7,1.9+.6*Math.sin(t*4),'#ff76a4');glow(662,32+(t*18)%68,13,'#9ffaff9a');
+ ctx.globalAlpha=blue;glow(269,12,15+5*Math.sin(6*t),'#ffd367ad');glow(486,10,9+4*Math.sin(t*4),'#ffca6288');
+ ctx.globalAlpha=1;
+ for(let j=0;j<36;j++){
+  const y=128+j*1.24,w=3+13*(.5+.5*Math.sin(j*39+t*2));
+  const x=385+Math.sin(5*j+t)*(.8*j+2);ctx.fillStyle='#ffedb261';ctx.fillRect(x-w,y,2*w,1.2)
+ }
+ for(let j=0;j<52;j++){
+  const x=j*113%760+4*Math.sin(j+t),y=128+j*13%43;
+  ctx.fillStyle=j%3?'#b2cfff47':'#fcbfa65a';ctx.fillRect(x,y,5+j%12,1)
+ }
+ ctx.restore()
+}
+function paintSky(world){
+ const t=0;
+ ctx.save();ctx.translate(0,-112);
+ const pale='#fff4bc',gold='#ffbf61',dark='#171935',teal='#53d9cd',rose='#ff76a4';
+ const sky=ctx.createLinearGradient(0,0,0,316);
+ sky.addColorStop(0,world?'#071a47':'#191546');
+ sky.addColorStop(.27,world?'#316898':'#994674');
+ sky.addColorStop(.39,world?'#eab096':'#ffa269');
+ sky.addColorStop(.56,world?'#345280':'#554270');sky.addColorStop(1,'#08152d');
+ ctx.fillStyle=sky;ctx.fillRect(0,0,760,318);
+ ctx.lineJoin='round';ctx.lineCap='round';
+ for(let i=32;i<78;i++)dot(i*151%760,i*31%94,.72+.48*Math.sin(i+t*2),'#fff9ef');
+ glow(387,50,66,'#ffce7699');dot(387,50,21,pale);
+ // Keep the skyline open around the landmarks.
+ path('M0 80 Q33 58 76 91 T170 87 L210 68 L246 86 Q288 102 330 80 T400 89 Q457 61 527 88 L583 64 L621 77 Q669 101 760 62 V132 H0Z',world?'#365389':'#744577');
+ path('M0 100 Q40 80 102 97 T218 97 Q245 84 313 96 T442 95 L474 78 Q533 110 580 86 T692 92 L760 74 V132 H0Z',world?'#253e6b':'#483b6c');
+ for(const [x,w,h,style] of [[4,15,46,2],[23,12,31,0],[176,17,30,1],[196,20,55,2],[220,13,39,1],[337,12,25,0],[412,12,21,0],[554,18,40,2],[575,14,32,1],[596,11,22,0],[712,14,29,1],[730,22,51,2]]){
+  const y=121-h;
+  rect(x,y,w,h,'#1e2b50');
+  if(style===2){rect(x+3,y-5,w-6,6,'#1e2b50');rect(x+w/2,y-12,1,10,pale)}
+  if(style===1)path('M'+x+' '+y+' l'+w+' -8 v9Z','#1e2b50');
+  for(let k=0;k<h-6;k+=8)if((x+k)%3)rect(x+3,y+k+4,w-6,2,k%3?'#987fa4':'#e9b88d')
+ }
+ path('M0 114 Q89 108 200 114 T380 115 Q506 107 660 114 T760 112 V125 H0Z','#142546');
+ for(const x of [18,32,163,176,236,251,332,344,425,436,551,604,618,709,720,755]){
+  const h=7+x%9;
+  rect(x-1,99,2,20,'#1a2441');oval(x,115-h,6,h,'#12304a');oval(x-1,112-h,4,h*.65,'#205069')
+ }
+ const water=ctx.createLinearGradient(0,120,0,315);
+ water.addColorStop(0,world?'#42779a':'#996185');water.addColorStop(.28,world?'#153960':'#392e59');water.addColorStop(1,'#091631');
+ rect(0,121,760,196,water);
+ for(let i=0;i<42;i++){const x=i*89%760;dot(x,119,1.2,pale);rect(x,123,1.4,4+i%10,'#ffd58774')}
+ for(const x of [104,292,486,662]){
+  for(let i=0;i<14;i++)rect(x-21+Math.cos(i*2+x)*19,128+i*2.7,22+Math.sin(i*5)*16,1.6,i%3?'#ffca9859':'#b0edff4d')
+ }
+ ctx.save();ctx.translate(0,2);ctx.scale(1,.9);
+ function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+ function place(x,fn){ctx.save();ctx.translate(x,0);fn();ctx.restore()}
+ function roof(y,r,h,c){
+  ctx.save();ctx.translate(0,y);ctx.scale(r,h);
+  path('M-1 0 Q-.38 -.23 0 -1 Q.38 -.23 1 0 Q0 .32 -1 0Z',c);
+  ctx.restore();
+  for(let i=-4;i<=4;i++)path('M0 '+(y-h)+' Q'+i*r*.065+' '+(y-h*.38)+' '+i*r*.19+' '+(y+2),null,'#599dd4',.8);
+  path('M'+(-r)+' '+y+' Q0 '+(y+7)+' '+r+' '+y,null,gold,2)
+ }
+ function pillars(y,r,n){
+  rect(-r,y,2*r,19,'#902841');
+  for(let i=0;i<n;i++){const x=-r+2*r*i/(n-1);rect(x-1,y,2,19,'#ff7348');if(i<n-1)rect(x+3,y+4,2*r/(n-1)-6,8,pale)}
+ }
+ place(103,()=>{
+  for(let j=0;j<3;j++){oval(0,106+j*5,50+j*8,5,'#e2cbb6');oval(0,104+j*5,50+j*8,4,'#6a5681')}
+  pillars(81,37,9);pillars(63,30,8);pillars(46,23,7);
+  roof(84,50,21,'#122960');roof(65,41,20,'#173373');roof(47,32,24,'#143570');
+  path('M0 25 V15',null,gold,2);dot(0,21,3,gold);
+  for(let j=0;j<9;j++)rect(-9-j,99+j*2,18+2*j,1,pale)
+ });
+ if(!world){
+  place(292,()=>{
+   for(let j=-1;j<=1;j++){path('M'+j*4+' 46 L'+j*6+' 88 L'+j*25+' 123',null,'#dfa7e8',3)}
+   path('M0 45 V7',null,pale,1.8);rect(-3,24,6,15,rose);
+   for(const [y,r] of [[86,18],[43,11],[24,4]]){
+    glow(0,y,r*2,'#ff5eaa75');dot(0,y,r,'#b33178');dot(-r*.18,y-r*.18,r*.75,rose);
+    oval(0,y,r+1,3,'#633674');path('M-'+r+' '+y+' h'+2*r,null,pale,1.4);
+    dot(-r*.35,y-r*.45,r*.17,'#ffedde')
+   }
+   dot(0,7,2+Math.sin(t*4),rose)
+  });
+  place(486,()=>{
+   rect(-54,92,108,27,'#58465a');
+   path('M-10 120 V107 A10 10 0 0 1 10 107 V120Z',dark);
+   for(let j=0;j<3;j++){
+    const y=87-j*19,r=59-j*10;
+    pillars(y-5,r-17,8);
+    path('M-'+r+' '+(y-6)+' Q-'+(r-10)+' '+(y+3)+' -'+(r-32)+' '+(y-15)+' H'+(r-32)+' Q'+(r-10)+' '+(y+3)+' '+r+' '+(y-6)+' Q0 '+(y+7)+' -'+r+' '+(y-6)+'Z','#116165',gold,1.6);
+    rect(7-r,y+8,2*r-14,2,'#ff7751')
+   }
+   path('M-19 34 Q0 32 0 21 Q0 32 19 34Z','#257877',gold,1.4);dot(0,21,2.5,gold)
+  });
+  place(662,()=>{
+   const tower=ctx.createLinearGradient(0,27,0,120);
+   for(const [v,c] of [[0,rose],[.36,'#d2a1ff'],[.7,teal],[1,pale]])tower.addColorStop(v,c);
+   path('M0 30 V5',null,pale,2);dot(0,5,1.8,rose);
+   path('M-15 29 Q1 80 -20 119 H20 Q-1 80 15 29Z','#343568');
+   for(let i=-5;i<=5;i++)path('M'+i*3+' 29 Q'+(-i*2)+' 78 '+i*4+' 118',null,tower,1.6);
+   for(let j=0;j<14;j++){const y=31+j*6.5,w=6+Math.pow(y-68,2)/190;oval(0,y,w,1.25,tower)}
+   oval(0,29,15,3,pale);
+  })
+ }else{
+  place(291,()=>{
+   rect(-21,96,42,23,'#b58e78');rect(-25,94,50,5,pale);rect(-17,88,34,6,'#7f6880');
+   path('M-16 89 L-9 53 L-18 44 L-24 21 L-19 20 L-10 38 L-4 42 L-6 31 H5 L4 43 L13 49 L17 65 L10 65 L16 90Z','#51b7aa','#9aefd1',1.3);
+   for(let j=-2;j<=2;j++)path('M2 48 L'+j*6+' 88',null,'#207675',2);
+   path('M-11 47 L7 62 L-11 79',null,'#9ae9ce',2);
+   dot(0,35,6,'#86d3ac');for(let j=-3;j<=3;j++)path('M0 33 L'+j*5+' '+(18+Math.abs(j)*4),null,teal,1.8);
+   path('M6 48 l11 -4 5 16 -12 4Z','#226b71',teal,1.2);
+   rect(-27,18,11,4,gold);glow(-22,11,21,'#ffd367cc');
+   path('M-22 18 Q-30 13 -21 4 Q-22 10 -18 11 Q-16 16 -22 18Z',pale)
+  });
+  place(486,()=>{
+   for(const sign of [-1,1]){
+    ctx.save();ctx.scale(sign,1);
+    path('M0 15 Q6 78 41 117 H26 Q14 87 0 89Z','#8e5c4c',gold,2);
+    for(let j=0;j<9;j++){let y=36+8*j,w=(y-26)**2/246;path('M'+w+' '+y+' l-9 8 h13',null,pale,1)}
+    ctx.restore()
+   }
+   rect(-23,78,46,5,gold);rect(-12,57,24,4,gold);rect(-4,22,8,5,pale);
+   path('M0 22 V7 M-28 111 Q0 66 28 111',null,gold,2);glow(0,9,15,'#ffca62aa')
+  });
+  place(661,()=>{
+   rect(-16,48,32,72,'#835e4c');rect(-20,43,40,38,'#c69453');
+   path('M-22 44 L-13 33 L-8 31 L0 8 L8 31 L13 33 L22 44Z','#1b414e',gold,1.5);
+   for(const x of [-18,18])path('M'+x+' 73 V33',null,gold,2);
+   rect(-21,78,42,4,gold);rect(-13,32,26,3,teal);
+   for(let j=-2;j<=2;j++)rect(j*6-1,84,2,31,gold);
+   dot(0,61,16,dark);dot(0,61,14,pale);
+   for(let i=0;i<12;i++)dot(11*Math.sin(i*Math.PI/6),61+11*Math.cos(i*Math.PI/6),1,dark);
+   path('M-6 57 L0 61 L6 53',null,dark,2)
+  })
+ }
+ // Each plinth meets the waterline at a different height.
+ place(103,()=>{
+  for(const s of [-1,1])for(let j=0;j<6;j++){
+   const x=s*(21+j*7),y=119-j*.6;
+   rect(x,y-8,2,9,'#ecdbc1');dot(x+1,y-8,1.6,pale)
+  }
+  for(let i=0;i<5;i++){rect(-17-i*2,116+i*2,34+4*i,2,i%2?'#a69cb3':'#fff0d3')}
+  path('M-66 118 Q0 135 66 118 L65 124 Q0 139 -65 124Z','#847ba0','#f8d5ab',1)
+ });
+ if(!world){
+  place(292,()=>{
+   oval(0,128,49,6,'#362959');oval(0,124,46,6,'#dc94ba');
+   oval(0,122,40,5,'#312b5d');oval(0,119,32,4,'#914b83');
+   for(let k=-4;k<=4;k++)dot(k*9,128-k*k*.17,1.3,pale)
+  });
+  place(486,()=>{
+   rect(-57,115,114,11,'#703e46');
+   for(let s of [-1,1]){
+    for(let j=0;j<4;j++)rect(s*(16+10*j)-3,106,7,12,'#372841');
+    rect(51*s-1,98,2,23,gold);oval(51*s,106,3,5,'#ff6039')
+   }
+   path('M-10 126 V109 A10 10 0 0 1 10 109 V126Z','#201b33',gold,1.3);
+   rect(-64,126,128,3,'#c5826d');rect(-67,129,134,3,'#664259');
+   for(let i=0;i<3;i++)rect(-12-i*3,126+2*i,24+i*6,1,pale)
+  });
+  place(662,()=>{
+   path('M-52 129 Q-40 107 0 119 Q31 125 51 109 L43 128Z','#375686','#76ecfa',2);
+   path('M-47 128 Q-19 106 14 118 T52 123 L48 131 H-47Z','#29385e','#dda3fc',1.6);
+   for(let i=-4;i<=4;i++)rect(i*10-2,125,6,3,teal)
+  })
+ }else{
+  place(291,()=>{
+   for(let j=-2;j<=2;j++)rect(j*7-1,100,3,12,'#775761');
+   rect(-25,115,50,4,'#edc39a');
+   path('M-44 128 L-24 118 H24 L44 128 L28 132 H-28Z','#705365',pale,1);
+   for(let j=-3;j<=3;j++)rect(j*8-1,123,4,5,'#241e3a')
+  });
+  place(486,()=>{
+   rect(-50,116,100,5,'#dec096');rect(-56,121,112,8,'#5b475c');
+   for(let j=-3;j<=3;j++)path('M'+(j*15-5)+' 130 v-3 a5 5 0 0 1 10 0 v3Z',dark,gold,1);
+   for(let s of [-1,1]){rect(s*47,103,1.5,14,gold);dot(s*47,103,2.6,pale)}
+  });
+  place(661,()=>{
+   for(let s of [-1,1]){
+    const x=s<0?-51:16;rect(x,104,35,23,'#95634c');
+    for(let j=0;j<4;j++){rect(x+2+j*8,100,4,6,gold);rect(x+3+j*8,110,3,11,pale)}
+    rect(x,105,35,2,gold)
+   }
+   rect(-55,124,110,4,'#e1b182');rect(-60,128,120,4,'#3a3451')
+  })
+ }
+ ctx.restore();
+ ctx.restore()
+}
+function adventure(t){
+ t%=24;
+ const act=Math.floor(t/6);
+ if(lastAct!==act){
+  lastAct=act;
+  Array.from(chapters.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===act))
+ }
+ horizon(t);
+ ctx.lineJoin='round';ctx.lineCap='round';
+ for(const [x,y] of [[0,113],[51,137],[171,166],[310,142],[556,155],[714,128]]){
+  path('M'+x+' 204 v-'+(201-y)+' l19 -10 20 10 V204Z','#121f42');
+  for(let j=0;j<3;j++)ctx.fillStyle='#5b6495',ctx.fillRect(x+6+j*10,y+10,4,8)
+ }
+ ctx.fillStyle='#0a1534';ctx.fillRect(0,201,760,219);
+ for(let i=-8;i<=8;i++)path('M380 100 L'+(380+i*96)+' 300',null,'#244260',1);
+ for(let i=0;i<5;i++)path('M0 '+(204+i*i*6)+' h760',null,'#223557',1);
+ if(mode===4)return poolScene(t);
+ if(mode===2)return logistics(t);
+ const mint='#51ffe3',gold='#ffcb57',pink='#ff90ca',ice='#72cfff';
+ const cpu=[107,177],sw=[286,129],gpu=[474,172],hbm=[653,130];
+ const up=[cpu,[168,177],[222,129],sw],down=[sw,[347,129],[402,172],gpu],local=[gpu,[536,172],[588,130],hbm];
+ const coh=mode===3,st=statusAt(t),cache=mode===1||coh,mem=mode===2,second=[474,320],ram=[653,304];
+ const branch=[sw,[286,272],[339,320],second],rev=a=>a.slice().reverse();
+ const events=[
+ [0,'READY','跳跳，踩下金色门铃！','夜市快开门了，灯还没亮。GPU 已经备好灯光任务，等跳跳发令。',gold],
+ [2,'MWr','CPU → Switch','跳跳落地！CPU 向 GPU 的 BAR 门铃寄存器写入队尾索引，通知它有新任务。',gold],
+ [4,'MWr','Switch → GPU','交换机转发这笔 CXL.io Posted Write。阿卷跑到 GPU 收件台。',gold],
+ [6,'RX','GPU 收到门铃','门铃寄存器更新，阿卷取出待执行的灯光任务。此时任务尚未完成。',mint],
+ [8,'READ','GPU → HBM','GPU 的内存控制器通过封装内接口读取灯光图案。',ice],
+ [10,'DATA','HBM → GPU','图案数据沿本地接口返回 GPU，阿卷准备开灯。',ice],
+ [12,'RUN','GPU 执行灯光任务','GPU 按图案逐区点亮夜市。看，空中列车的车窗也亮了！',mint],
+ [16,'MSI-X','GPU → Switch','GPU 完成任务并更新本地状态，发出独立的 MSI-X 中断写。',pink],
+ [18,'MSI-X','Switch → CPU','交换机向主机转发中断。这是设备发起的新写事务，与门铃写的接收分开显示。',pink],
+ [20,'IRQ','主机收到中断','灯光秀开场！主机收到本例专用中断，跳跳和阿卷一起庆祝。',gold]
+ ];
+ const readEvents=[
+ [0,'LEVER','拉动摇杆','阿卷在 GPU 1 拉动摇杆，申请共享主机的夜市地图。',gold],
+ [2,'RdShared','GPU 1 → Switch','D2H Req · GPU 1 发出 RdShared，CQID 0x21。',gold],
+ [4,'RdShared','Switch → Host','交换机沿上行链路转发。GPU 0 和两座 HBM 都不参与。',gold],
+ [6,'HA','主机处理请求','主机一致性代理取得最新数据，并决定授予共享状态。',ice],
+ [8,'GO-S','Host → Switch','H2D Rsp · GO-S 返回共享授权。',mint],
+ [10,'GO-S','Switch → GPU 1','授权沿第二条下行链路返回，数据仍未到达。',mint],
+ [12,'DATA','Host → Switch','GPU 1 已收到 GO-S。主机发送 H2D Data。',ice],
+ [14,'DATA','Switch → GPU 1','数据沿同一分支返回，按 CQID 0x21 关联。',ice],
+ [16,'FILL','共享行已就绪','GO-S 与整行数据均已到达，GPU 1 获得共享副本。',mint],
+ [18,'USE','读取地图','阿卷依照共享地图点亮街道。',mint],
+ [20,'DONE','地图同步成功','本例为共享读成功路径，没有 MSI-X。',gold]
+ ];
+ const list=coh?story.map(([n,c,d])=>[n,c,'地图争夺战',d,n>=12&&n<20?'#ff939c':n>=20?mint:gold]):mode?readEvents:events;
+ const k=list.reduce((v,e,i)=>t>=e[0]?i:v,0);
+ const hit=!cache&&t>=9&&t<10,waiting=!mode&&t>=2&&t<20;
+ const [start,code,title,desc,color]=hit?[9,'HBM','读请求抵达 HBM','接口亮起，塔身高亮本次读取的位置。数据备好后才沿本地接口送回 GPU。',ice]:list[k];
+ const caption=document.querySelector('#caption');
+ let note=title+' · '+desc;
+ if(!coh&&cache&&k===3)note=warm?'LLC 命中 · 跳跳拉开抽屉，找到有效、干净的地图 A。主机直接提供副本，无需读取 DRAM。':t<6.6?'LLC 未命中 · 地图 A 的抽屉是空的，跳跳转向主存仓库。':t<7.8?'主存取图 · 金色货箱代表 64 B 缓存行。仓库保留原件，副本送往 LLC。':'LLC 填充 · 地图 A 已就位，主机准备发出共享授权。';
+ if(!coh&&cache&&k===8)note='共享成功 · GPU 1 收齐 GO-S 和数据，获得地图 A 的共享副本。主机抽屉里仍有同一行。';
+ if(mem&&k===10)note='主机收齐 MemData 与 Cmp-S · 蓝色地图 B 填入 CPU 缓存，数据来自 GPU 0 的 HBM 0。';
+ if(caption.textContent!==note)caption.textContent=note;
+ function label(x,y,msg,c,size=14){
+  ctx.save();ctx.font='bold '+size+'px "PingFang SC",sans-serif';ctx.textAlign='center';
+  const width=ctx.measureText(msg).width+20;
+  ctx.fillStyle='#07162bf5';ctx.fillRect(x-width/2,y-15,width,24);
+  ctx.fillStyle=c;ctx.fillText(msg,x,y+2);ctx.restore()
+ }
+ // The elevated tram belongs to the skyline, separate from the electrical paths.
+ const progress=ease((t-(coh?20:cache?16:mem?20:12))/(mode?2:4));
+ for(const [j,x] of [0,51,171,310,556,714].entries()){
+  if(j>=6*progress)break;
+  const y=[113,137,166,142,155,128][j];
+  glow(x+18,y+13,29,'#ffd07777');
+  for(let k=0;k<3;k++){ctx.fillStyle=k%2?gold:'#fff3a7';ctx.fillRect(x+6+k*10,y+10,4,8)}
+ }
+ path('M0 67 H760',null,'#242344',5);
+ ctx.save();ctx.translate((t*48)%1152-186,49);
+ for(let i=0;i<3;i++){
+  ctx.fillStyle='#f59959';ctx.fillRect(i*58,0,55,15);
+  for(let j=0;j<5;j++){ctx.fillStyle=progress>.5?gold:'#24325a';ctx.fillRect(i*58+4+j*10,3,7,7)}
+ }
+ ctx.restore();
+ if(t>=20)party(t-20);
+ // Common GPU package and local memory bus.
+ path('M375 219 L560 115 H717 L735 191 L538 252 H399Z','#122e48','#5186a5',2);
+ path('M380 350 L577 276 H725 L735 353 L538 390 H405Z','#122e48','#5186a5',2);
+ for(const r of [up,down,branch])bridge(r);
+ for(let j=-3;j<=3;j++)path('M474 '+(320+j*3)+' h62 l52 -16 h65',null,'#437994',1.5);
+ const selected=cache?branch:down;
+ for(const r of [up,selected])path('M'+r.map(a=>a.join(' ')).join(' L'),null,color+'85',3);
+ ctx.save();ctx.globalAlpha=cache?1:.57;
+ chip(...second,2,'GPU 1',mint,t%1);chip(...ram,3,'HBM 1',gold,0);ctx.restore();
+ label(286,224,'DSP 1',cache?mint:'#93a0c0',12);
+ label(387,99,'DSP 0',cache?'#93a0c0':mint,12);
+ if(!coh)label(137,404,cache?'GPU 1   /   CQID 21h':mem?'GPU 0   /   TAG 32h':'GPU 0   /   MMIO',ice,12);
+ if(!coh&&!(cache&&t>=16)) label(558,400,cache?(t<2?'GPU 1   /   READY':t<12?'GPU 1   /   WAIT GO-S':'GPU 1   /   GO-S   ·   WAIT DATA'):'GPU 1   /   IDLE',cache?mint:ice,13);
+ for(let j=-3;j<=3;j++)path('M474 '+(172+j*3)+' h62 l52 -42 h65',null,j%2?ice:'#235d97',1.6);
+ const towers=[[...cpu,2,'CPU',ice],[...sw,3,'CXL SW','#bda7ff'],[...gpu,2,'GPU 0',mint],[...hbm,5,'HBM 0',gold]];
+ towers.forEach(([x,y,n,name,c],i)=>{
+  const active=coh?false:mode?(i===1&&(cache?[2,5,7]:[2,7,9]).includes(k)||i===0&&(cache?k===3: k===10)||!cache&&i===2&&[3,4,6,8].includes(k)||!cache&&i===3&&(hit||k===5)):[[1,9],[2,8],[3,4,6,7],[5]][i].includes(k);
+  if(active)glow(x,y,86,c+'b0');
+  ctx.save();if(cache&&i>1)ctx.globalAlpha=.58;chip(x,y,n,name,c,active?t*2%1:0);ctx.restore();
+ });
+ label(570,225,'HBM PHY',ice,13);
+  // A clean host line, illustrated as eight 8-byte compartments.
+ function parcel(x,y,scale=1,tint=gold){
+  ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);
+  path('M-40 -7 L-33 -13 H40 L34 -7 Z','#fff0ba');
+  path('M34 -7 L40 -13 V5 L34 11 Z','#8a5828');
+  path('M-40 -7 H34 V11 H-40Z','#251d33',tint,2);
+  for(let j=0;j<8;j++){
+   ctx.fillStyle=j%2?tint:'#fff1b2';ctx.fillRect(-37+9*j,-4,7,12)
+  }
+  ctx.restore()
+ }
+ function hostShelf(){
+  const seek=!coh&&cache&&t>=6&&t<8,miss=!coh&&cache&&!warm;
+  const stocked=coh?st.host!=='I':cache&&(warm||t>=7.8),filled=mem&&t>=20;
+  const open=seek?ease((t-6)/.42)*ease((8-t)/.25):0;
+  const fetch=miss&&t>=6.6&&t<7.8;
+  const lineColor=coh&&st.hv===2?'#ff767d':mem?ice:gold;
+  path('M80 220 V251 L60 271 V301 M128 221 V241 H208 V305',null,'#497997',6);
+  path('M80 220 V251 L60 271 V301 M128 221 V241 H208 V305',null,'#0e2035',2);
+  if(seek)signal([[80,220],[80,251],[60,271],[60,301]],Math.min(1,(t-6)*2),gold,0);
+  if(fetch)glow(207,324,71,'#fda930aa');
+  if(seek||filled)glow(65,322,68,'#4debd680');
+  ctx.save();ctx.translate(12,278);
+  path('M0 0 L9 -10 H107 L99 0Z','#6faebd');
+  path('M99 0 L107 -10 V78 L99 88Z','#234965');
+  path('M0 0 H99 V88 H0Z','#123246','#68d4e6',1.5);
+  for(let i=0;i<3;i++){
+   const y=6+i*27,o=i===1?open*10:0;
+   ctx.save();ctx.translate(o,y+o*.48);
+   path('M5 0 H94 V21 H5Z','#071b30','#40738a');
+   if(i===1&&(stocked||filled))parcel(52,9,.93,lineColor);
+   else if(i!==1){
+    path('M7 2 H92 V19 H7Z','#326381');path('M39 8 v5 h21 v-5',null,'#bcecff',2);
+    dot(15,10,2.3,mint)
+   }else if(seek){ctx.fillStyle=gold;ctx.font='bold 12px monospace';ctx.textAlign='center';ctx.fillText('MISS',50,15)}
+   ctx.restore()
+  }
+  ctx.restore();
+  label(63,262,'CPU · LLC',ice,13);
+  ctx.save();ctx.translate(158,277);
+  path('M0 12 L49 -8 L100 12 V87 H0Z','#302948','#ba96ff',2);
+  path('M-4 12 L49 -10 L104 12 V18 L49 -2 L-4 18Z','#bd9dff');
+  for(let j=0;j<3;j++){
+   ctx.fillStyle='#110f2a';ctx.fillRect(6,20+22*j,88,20);
+   if(j===1&&cache)parcel(51,51,.93,coh&&st.ram===2?'#ff767d':gold);
+   else for(let i=0;i<4;i++){
+    ctx.fillStyle=['#9767ae','#6f6bac','#6783b3','#855a96'][i];ctx.fillRect(10+i*21,23+22*j,17,14);
+    ctx.fillStyle='#dbcbff';ctx.fillRect(16+i*21,23+22*j,5,5)
+   }
+  }
+  ctx.restore();
+  label(210,259,'DRAM','#d4bcff',14);
+  if(fetch){
+   const v=ease((t-6.6)/1.2);
+   parcel(209-144*v,328-38*Math.sin(v*Math.PI),.88)
+  }
+  if(coh)return;
+  if(cache&&t>=11.3&&t<12){
+   const v=ease((t-11.3)/.7);parcel(64+43*v,320-143*v,.74)
+  }
+  if(mem&&t>=16&&t<20){label(136,382,'DATA BUFFER  /  WAIT CMP-S',ice,12)}
+  else label(135,382,cache?(seek?(warm?'HIT   /   64 B':t<6.6?'MISS   /   LOOKUP':t<7.8?'DRAM  >  LLC':'FILL   /   64 B'):stocked?'LINE A   /   64 B':'LINE A   /   DRAM'):filled?'LINE B   /   SHARED':mem?'HDM READ   /   GPU 0':'CPU MEMORY   /   IDLE',lineColor,13);
+  if(cache&&t>=16){label(574,400,'GPU 1    /    LINE A    /    S',mint,13)}
+ }
+ hostShelf();
+ function cabinet(state,v){
+  const c={S:mint,E:gold,M:'#ff727e',I:'#a4a5c2'}[state];
+  path('M420 351 L386 366',null,'#bb8cef',5);
+  ctx.save();ctx.translate(284,345);
+  path('M38 2 V-5 Q38 -10 44 -10 H75 Q81 -10 81 -5 V2',null,'#dcbfff',5);
+  path('M0 0 H117 V62 H0Z','#482979','#ce9cff',2);
+  path('M0 1 H117 V21 H0Z','#7847ae');
+  ctx.fillStyle='white';ctx.font='bold 13px monospace';ctx.textAlign='center';ctx.fillText('GPU 1 CACHE',58,16);
+  ctx.fillStyle='#17152f';ctx.fillRect(5,26,107,31);
+  if(v)parcel(45,40,.83,v===2?'#ff767d':gold);
+  else{ctx.setLineDash([4,4]);ctx.strokeStyle=c;ctx.strokeRect(12,32,65,19);ctx.setLineDash([])}
+  dot(96,41,12,c);ctx.fillStyle='#16152b';ctx.font='bold 16px monospace';ctx.fillText(state,96,47);
+  ctx.restore()
+ }
+ if(cache)cabinet(coh?st.device:t>=16?'S':'I',coh?st.dv:t>=16?1:0);
+ if(coh){
+  const {i,device,dv,host,hv,ram:rv}=st;
+  const red='#ff767d',tone=dv===2?red:gold;
+  label(380,28,'CXL.cache    /    '+story[i][1],color,16);
+  label(64,382,'LLC  '+host+(hv?'  v'+hv:''),hv===2?red:ice,13);
+  label(206,382,'DRAM  v'+rv,rv===2?red:gold,13);
+  label(136,404,t<6?'CQID 21h':t<14?'CQID 22h':t<20?'UQID 35h':'LINE A   /   64 B',mint,12);
+  label(577,400,device==='I'?'EMPTY':device==='E'?'KEY   /   EXCLUSIVE':device==='M'?'STAMPED   /   v2':t>=18&&t<20?'DATA IN FLIGHT':'SHARED   /   v'+dv,tone,14);
+  const downRoute=[...up,...branch.slice(1)],back=rev(downRoute);
+  function key(x,y){
+   dot(x-8,y,9,gold);dot(x-8,y,4,'#251c36');
+   path('M'+x+' '+y+' h19 v6 m-8 -6 v5',null,gold,5)
+  }
+  const d=[1,5,11,12].includes(i),h=[2,3,7,10].includes(i);
+  if(d||h){
+   const route=d?back:downRoute,q=(t-start)/(story[i+1][0]-start);
+   const [x,y]=point(route,q);signal(route,q,color,0);
+   if(i===3||i===12)parcel(x,y,.6,i===3?gold:red);
+   else if(i===7)key(x,y);
+   else if(i===10){
+    dot(x,y,10,'#e0fcff');dot(x,y,6,'#26436c');path('M'+(x+6)+' '+(y+6)+' l10 10',null,ice,5)
+   }else{
+    dot(x,y,12,color);path('M'+(x-8)+' '+(y-4)+' h16 v10 h-16Z M'+(x-8)+' '+(y-4)+' l8 6 8 -6',null,'#282038',1.7)
+   }
+  }
+  const joy=t>=20?15*Math.abs(Math.sin(t*5)):0;
+  animal(91+13*ease((t-13)/1),155,true,1,joy+2*Math.sin(t*5),t>=13&&t<14);
+  animal(474-30*ease(t)-10*ease((t-10)/2),303,false,-1,joy+2*Math.sin(t*4),t<1);
+  if(t>=8&&t<9){burst(64,319,t-8,pink);label(65,325,'INV',pink,14)}
+  if(device==='E')key(379,286);
+  if(t>=11.45&&t<13.4){
+   const y=260+57*ease((t-11.45)/.55)-57*ease((t-12)/.5);
+   ctx.save();ctx.translate(384,y);dot(0,-7,10,red);path('M0 -5 V12 M-14 12 H14',null,red,8);ctx.restore();
+   if(t>=12)burst(385,330,(t-12)/.8,red)
+  }
+  if(t>=12&&t<22)label(208,301,'STALE',red,12);
+  if(t>=20&&t<22)parcel(64+145*ease((t-20)/2),320-40*Math.sin((t-20)*Math.PI/2),.69,red);
+  ctx.fillStyle=color;ctx.fillRect(40,415,680*t/24,3);
+  return
+ }
+
+ const hop=cache?[null,rev(branch),rev(up),null,up,branch,up,branch][k]:mem?[null,up,down,null,local,rev(local),rev(down),rev(up),rev(down),rev(up)][k]:[null,up,down,null,local,[...local].reverse(),null,[...down].reverse(),[...up].reverse()][k];
+ if(hit){
+  const p=t-9;
+  label(659,86,p<.45?'READ IN':'READING',ice,14);
+  glow(653,130,57,'#73eaff99');
+  for(let i=0;i<2;i++){
+   const v=(p*1.6+i*.5)%1;
+   ctx.save();ctx.globalAlpha=1-v;ctx.strokeStyle='#c1fbff';ctx.lineWidth=3;
+   ctx.beginPath();ctx.ellipse(653,130,12+66*v,6+24*v,0,0,Math.PI*2);ctx.stroke();ctx.restore()
+  }
+  const y=130+62*ease(p/.43);
+  path('M646 130 V'+y,null,ice,4);dot(646,y,6,'white');
+  if(p>.3){
+   ctx.save();ctx.globalAlpha=ease((p-.3)/.16);
+   path('M580 168 L673 191 L726 168 V182 L673 205 L580 182 Z','#167da3','#81ffff',2);
+   for(let j=0;j<9;j++){
+    ctx.fillStyle=j<1+16*(p-.3)?'#dcffff':'#1f4664';ctx.fillRect(586+j*9.5,173+j*2.35,6,7)
+   }
+   path('M680 195 L720 177',null,mint,4);ctx.restore()
+  }
+ }
+ if(!cache&&k===5){
+  const r=hop;
+  for(let i=0;i<5;i++){
+   const q=(t-10-i*.115)/1.54;
+   if(q<0||q>1)continue;
+   const [x,y]=point(r,q);glow(x,y,17,'#31f3ff');
+   ctx.fillStyle='#082d50';ctx.fillRect(x-7,y-6,14,12);ctx.fillStyle=i%2?mint:ice;ctx.fillRect(x-5,y-4,10,8)
+  }
+  label(653,86,'DATA OUT',mint);
+  if(t>11.54)glow(474,172,52,'#50ffdab0')
+ }
+ if(hop&&!hit&&(cache||k!==5)){
+  const q=(t-start)/(!cache&&k===4?1:2),[x,y]=point(hop,q);
+  signal(hop,q,color,0);
+  if(mode&&(k===6||k===7))parcel(x,y,.53,cache?gold:ice);
+  else{dot(x,y,10,color);dot(x-3,y-1,1.6,'#102542');dot(x+3,y-1,1.6,'#102542');
+  path('M'+(x-3)+' '+(y+3)+' q3 3 6 0',null,'#102542',1.5);}
+ }
+ function animal(x,y,bunny,dir,jump,walk){
+  ctx.save();ctx.translate(x,y);ctx.scale(.79*dir,.79);
+  rider(0,0,bunny,walk?t:0,jump,t>=20,true,bunny&&waiting?t:0);ctx.restore()
+ }
+ if(mode){
+  const action=ease((t-.55)/1.45),win=t>=20?15*Math.abs(Math.sin(5*t)):0;
+  const search=cache&&t>=6&&t<8;
+  animal(90+(mem?14*action:0)+(search?15*Math.sin((t-6)*Math.PI):0),155,true,search&&t<6.6?-1:1,win+2*Math.sin(t*4),search);
+  if(cache){
+   animal(472-11*action,302,false,-1,win+2*Math.sin(t*5),false);
+   const x=408+38*action,y=276-14*Math.sin(Math.PI*action);
+   oval(427,307,21,6,'#121936');path('M427 306 L'+x+' '+y,null,'#cfdbff',6);
+   dot(x,y,10,t<2?gold:mint);dot(x-3,y-3,3,'white');
+   if(t>=2&&t<3)burst(x,y,t-2,mint);
+   if(t>=12)glow(474,321,42,t>=16?'#58ffe1bb':'#bbaaff77')
+  }else{
+   animal(502,151,false,-1,win+2*Math.sin(t*4),false);
+   path('M148 155 V117',null,'#2b355a',10);
+   path('M132 119 h31 v21 h-31Z','#152245',t>=2?mint:ice,2);
+   if(t<3){
+    ctx.save();ctx.translate(121+22*action,101+31*action);ctx.rotate(-.23);
+    ctx.fillStyle=gold;ctx.fillRect(-13,-9,26,18);ctx.fillStyle='#773a27';ctx.fillRect(-13,-6,26,4);ctx.restore()
+   }
+   if(t>=2&&t<3)burst(149,132,t-2,mint);
+  }
+  label(380,28,hit?'HBM 0   /   READ CAPTURE':'CXL.'+protocols[mode]+'   /   '+code,color,16);
+ }else{
+ const press=t>=2&&t<2.45;
+ oval(125,162,18,7,'#844a27');oval(125,press?161:156,17,6,gold);
+ if(press)burst(125,157,(t-2)/.45,gold);
+ const jump=(t>=1&&t<2)?52*Math.sin(Math.PI*(t-1)):0;
+ const cheer=t>=20?17*Math.abs(Math.sin(t*5)):0;
+ if(waiting){
+  label(105,31,'WAIT IRQ'+'.'.repeat(1+Math.floor(t*2)%3),ice,14);
+  if(t>=16){
+   for(let i=0;i<2;i++){
+    const v=(t*1.5+.5*i)%1;
+    ctx.save();ctx.globalAlpha=1-v;ctx.beginPath();ctx.arc(126,98,10+25*v,-.8,.8);ctx.strokeStyle=pink;ctx.lineWidth=3;ctx.stroke();ctx.restore()
+   }
+  }
+ }else if(t>=20){
+  label(105,31,'IRQ RECEIVED',mint,14);burst(107,177,(t-20)/.8,pink)
+ }
+ const pace=t>=4&&t<16?-31*Math.sin(Math.PI*(t-4)/4)**2:0;
+ const bob=waiting?2*Math.sin(5*t)+2:0;
+ animal(pace+56+69*ease(t/2)-32*ease((t-2.3)/1.2),press?160:155,true,1,jump+cheer+bob,t>=4&&t<16||t<2||t>2.3&&t<3.5);
+ const f=ease((t-3.8)/2.2)-ease((t-7.1)/1.6)+ease((t-10)/2);
+ animal(565-95*f,110+40*f,false,t>7&&t<10?1:-1,(k===3?20*Math.max(0,Math.sin((t-6)*4)):0)+cheer,f>0&&f<1);
+ if(k===3)burst(464,168,(t-6)/1.2,mint);
+ if(k===6){
+  ctx.fillStyle='#09182b';ctx.fillRect(419,192,108,16);
+  ctx.fillStyle=mint;ctx.fillRect(423,196,100*progress,8)
+ }
+ if(!hit)label(380,28,code+'    /    '+['JUMP TO START','CPU > SWITCH','SWITCH > GPU','DOORBELL LATCHED','GPU > HBM','HBM > GPU','LIGHT SHOW  '+Math.floor(100*progress)+'%','GPU > SWITCH','SWITCH > CPU','LIGHTS ON!'][k],color,16);
+ if(hit)label(380,28,'HBM    /    READ CAPTURE',ice,16);
+ }
+ const names=['CPU · RP','CXL Switch','GPU 0','HBM 0'];
+ towers.forEach(([x],i)=>i===1&&label(x,203,names[i],towers[i][4],13));
+ ctx.fillStyle=color;ctx.fillRect(40,415,680*t/24,3)
+}
+function draw(){
+ const w=canvas.width,h=canvas.height,scale=Math.min(w/760,h/532);
+ if(!scale)return;
+ ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,w,h);
+ ctx.setTransform(scale,0,0,scale,(w-760*scale)/2,(h-532*scale)/2);
+ ctx.save();ctx.translate(0,112);adventure(clock/1000);
+ if(view==='game'&&phase==='win'&&level===5){burst(230,85,.61,'#69ffd9');burst(564,69,.74,'#ffcd75')}
+ ctx.restore()
+}
+const quests=[
+ ['踩门铃',0,'read','帮跳跳叫醒 GPU 0，等到真正的完工通知。',
+ ['夜市就差这一排灯了。看我踩下金色门铃！','收到工单！我去 HBM 取灯光图案。','街灯一排排亮了，别忘了给跳跳报信。','收到中断啦！第一班夜车可以出发了。'],
+ [[1600,'跳跳即将落地，怎样通知 GPU 有新任务？',['直接写入 HBM','写 GPU 的门铃寄存器','让 CPU 发送 MSI-X'],1,'找一条从主机到设备的控制路径。','门铃通过 CXL.io 的 MMIO 写通知 GPU。'],
+ [6900,'阿卷刚接到任务，现在该做什么？',['继续执行，等待 MSI-X','把门铃写当成任务完成','等门铃写返回 Cpl'],0,'接单和完工是两个时刻。','门铃是 Posted Write。本例 GPU 执行完才另发中断写。']]],
+ ['共享地图',1,'read','沿第二条支路，把主机地图交给 GPU 1。',
+ ['下一个摊位在哪儿？帮我借一张地图。','抽屉里没找到，我去主存仓库拿一份。','通行证收到了，地图还在路上！','两份地图一模一样，我们分头出发吧。'],
+ [[1800,'GPU 1 只想读一份可缓存的共享地图。拉哪根杆？',['MemWr','RdCurr','RdShared'],2,'地图需要留在设备工具柜里。','RdShared 请求共享副本，RdCurr 不允许留存有效行。'],
+ [12600,'GO-S 已抵达，地图还在路上。能打开地图吗？',['立刻打开','等整行数据到齐','再写一次门铃'],1,'授权本身不携带地图内容。','授权和数据都齐了，设备才有可使用的共享副本。']]],
+ ['独占钥匙',3,'read','先拿到写权限，再把新版地图送回主机。',
+ ['地图上还少一座桥。阿卷，先把它借来吧。','拿到独占钥匙之前，我不会动笔。','路线改好了！现在我这份才是最新版。','收到新版地图，旧路牌终于可以换了。'],
+ [[5500,'阿卷已经持有完整的共享行，怎样申请独占而不重取数据？',['RdOwnNoData','RdShared','SnpData'],0,'要的是钥匙，地图已经在手。','本例主机撤销其他副本，再返回 GO-E。'],
+ [14600,'主机发来 SnpData。设备持有修改后的 v2，该怎么处理？',['只回响应，丢弃新版','让主机读取旧版 DRAM','降为 S 并返回最新数据'],2,'DRAM 里的 v1 已经过期。','本例用 RspSFwdM 报告降级，另用 D2H Data 交回 v2。']]],
+ ['寻找新版',2,'dirty','穿过地址分拣站，找出藏在设备缓存里的新版。',
+ ['这次去另一座塔，收件地址偏移是 0x100。','仓库和工具柜的版本不一样，究竟哪份更新？','找到 v2 了！数据包和通行证分头出发。','主机收齐两件货，夜市地图又更新了。'],
+ [[2800,'双路 256 B 交织，偏移 0x100 的包裹该送往哪里？',['GPU 0 · DPA 0','GPU 1 · DPA 0','GPU 1 · DPA 0x100'],1,'第二个条带是第二台设备的第一个条带。','交换机选择 DSP 1，端点去交织后的 DPA 为 0。'],
+ [8300,'设备缓存是 v2，HBM 仍是 v1。装哪份地图？',['设备缓存的 v2','HBM 的 v1','主机 DRAM 的旧副本'],0,'先看哪份数据标有 STALE。','设备一致性逻辑找到了新版。这里先更新本地存储再应答。']]],
+ ['双城分拣',2,'multi','同时追踪四张运单，别让先到的包裹冒领别人的回执。',
+ ['四件快递，两条支路，准备分拣！','给每件包裹挂上自己的号码。','有的先到货，有的先交回执。','虽然顺序变了，四张运单都对上了！'],
+ [[5900,'四笔读取并发，如何给回程包裹配对？',['按发出顺序','全归到 GPU 0','核对目标与 Tag'],2,'每笔请求都有运单号。','本例用目标设备和 Tag 区分仍在途的读请求。'],
+ [18200,'此时收齐了哪两笔？观察左下角 HOST LLC。',['32h 和 34h','33h 和 35h','全部四笔'],1,'看已经放进抽屉的两张标签。','33h、35h 先完成，剩下两笔仍各自等待。']]],
+ ['拦截危件',2,'poison','识别破损货箱。保护主机缓存，拦下错误数据。',
+ ['最后一趟车，先把检测灯打开。','货架已经定位，准备检查回程货箱。','看到红色警报了吗？快拦下它！','包裹已隔离。没有让破损地图混进仓库，我们做到了。'],
+ [[14300,'回程货箱带有 Poison。怎么处理？',['直接放入 LLC','忽略标记','隔离并记录异常'],2,'本关要保护主机免受错误数据影响。','Poison 表示数据存在问题，本例禁止正常填充。'],
+ [20500,'两类返回都到了，为什么仍显示 BLOCKED？',['收齐不代表数据可用','还少一笔门铃写','需要 GPU 发送 MSI-X'],0,'分别检查完成状态和数据有效性。','收齐和可用性分开判断。成功拦截才是这关的目标。']]],
+ ['双城共享仓',4,'read','让两台主机共用一座仓库，把 E01 和 E05 送到各自的主人手上。',
+ ['我来踩踏板，你拉摇杆。三、二、一，发出取件单！','两封信的地址一样！看分拣站把它们送进不同的升降机。','机械爪取出的是数据副本，E05 和楼上的 E01 依然各归各主。','各自收货！共用一座仓库，每个货位都有自己的主人。'],
+ [[3600,'CPU 1 要取自己的包裹，哪个 Entry 归它？',['E01','E05','E03'],1,'看货位上的 CPU 编号。','E04 到 E07 属于 LD 1，绑定给 CPU 1。'],
+ [11900,'两台主机都读 0x110000000，为什么取到了不同的包裹？',['两边总是读取同一行','交换机随机分配','各自的地址空间映射到不同 LD'],2,'沿两种颜色看主机与 LD 的对应关系。','两台主机各自的 HPA 映射到各自的逻辑设备，共用物理设备并不等于共用同一行。']]]
+];
+const root=document.querySelector('main'),key='cxl.city.v3.stars';
+let view='game',level=0,checkpoint=0,phase='run',misses=0,autonext=true,shuffleEpisodes=false,storageOK=true,stars=quests.map(()=>0),episode=0;
+try{const saved=JSON.parse(localStorage.getItem(key));if(Array.isArray(saved)&&[6,7].includes(saved.length)&&saved.every(n=>Number.isInteger(n)&&n>=0&&n<=3))stars=saved.concat(Array(quests.length-saved.length).fill(0))}catch{storageOK=false}
+const pad=n=>String(n).padStart(2,'0');
+const roads=quests.map((q,i)=>{
+ const b=document.createElement('button');
+ b.onclick=()=>{if(view==='anime'||!i||stars[i-1])begin(i)};
+ $('route').appendChild(b);return b
+});
+function roadmap(){
+ const film=view==='anime';
+ roads.forEach((b,i)=>{
+  const lock=!film&&i>0&&!stars[i-1];
+  b.disabled=lock;b.setAttribute('aria-pressed',i===level);b.setAttribute('data-clear',stars[i]&&!film?'yes':'no');
+  b.innerHTML='<i>'+pad(i+1)+'</i><b>'+quests[i][0]+'</b><em>'+(film?'EP '+pad(i+1):lock?'未解锁':stars[i]?'★'.repeat(stars[i])+'☆'.repeat(3-stars[i]):'可挑战')+'</em>'
+ });
+ $('score').textContent=film?'第 '+(level+1)+' 集 / 共 7 集':view==='free'?'协议实验室':'★ '+stars.reduce((a,b)=>a+b,0)+' / 21　·　'+stars.filter(Boolean).length+' / 7 关';
+ $('note').textContent=film?'每集原长 24 秒 · 点击选集或用左右键换集，拖动进度可定格。':view==='free'?'可自由选场景、逐事件回放并运行模型自检。':'每关两次判断，可点选或按 A / B / C。无失误 3 星，失误一次 2 星，更多失误 1 星。可重玩刷新最高星数。'+(storageOK?' 本机保存最佳成绩。':' 当前只在本次打开期间保存。');
+}
+function begin(n){
+ level=n;const q=quests[n];probeEntry=null;mode=q[1];demo=q[2];offset=n===3?256:0;
+ first=false;warm=false;clock=0;bag=[];randomize=false;checkpoint=0;misses=0;phase='run';paused=reduce.matches;
+ $('actTitle').textContent='· '+q[0];syncMode();roadmap();panel();refresh()
+}
+function panel(){
+ if(view!=='game')return;
+ const q=quests[level],ask=phase==='ask',win=phase==='win',end=level===quests.length-1;
+ $('eyebrow').textContent='LEVEL '+pad(level+1)+'   /   '+['CXL.io','CXL.cache','CXL.mem','CXL.cache','CXL.mem'][mode];
+ $('heading').textContent=win?(end?'夜市守护者':'关卡完成'):ask?'你的选择':phase==='finish'?'观察结果':'本关任务';
+ $('dots').style.setProperty('--progress',win?'100%':checkpoint===2?'86%':checkpoint?'50%':'8%');
+ $('answers').replaceChildren();$('tip').hidden=!ask;$('primary').hidden=ask;
+ $('prompt').textContent=q[3];$('feedback').textContent='';
+ if(ask){
+  const p=q[5][checkpoint];$('prompt').textContent=p[1];$('heading').textContent='行动 '+(checkpoint+1)+' / 2';
+  p[2].forEach((txt,i)=>{
+   const b=document.createElement('button');b.textContent=['A　','B　','C　'][i]+txt;
+   b.onclick=()=>answer(i,b);$('answers').appendChild(b)
+  });
+  $('tip').onclick=()=>{$('feedback').textContent=p[4]};
+ }else if(win){
+  const rating=Math.max(1,3-misses);
+  $('prompt').textContent='★'.repeat(rating)+'☆'.repeat(3-rating)+'　'+(end?'七关全部完成！':'已解锁「'+quests[level+1][0]+'」');
+  $('feedback').textContent=level===5?'拦截成功。画面中的 POISON 是被你识别出的故障。':q[4][3];
+  $('primary').textContent=end?'再闯第一关 ↻':'进入下一关 →';
+ }else{
+  $('primary').textContent=phase==='finish'?'查看结算 →':'前往判断点 →';
+  $('feedback').textContent='观察动画，关键时刻会自动暂停。已完成 '+checkpoint+' / 2 次判断。'
+ }
+}
+function answer(i,b){
+ if(view!=='game'||phase!=='ask'||b.disabled)return;
+ const p=quests[level][5][checkpoint];
+ if(i!==p[3]){b.disabled=true;misses++;$('feedback').textContent='再试一次。'+p[4];return}
+ checkpoint++;phase=checkpoint===2?'finish':'run';paused=reduce.matches;
+ panel();$('feedback').textContent='✓  '+p[5];refresh()
+}
+function gate(){
+ if(phase==='finish'){
+  phase='win';clock=22700;stars[level]=Math.max(stars[level],3-misses,1);
+  try{localStorage.setItem(key,JSON.stringify(stars))}catch{storageOK=false}
+  roadmap()
+ }else if(phase==='run'){clock=quests[level][5][checkpoint][0];phase='ask'}
+ paused=true;panel()
+}
+$('primary').onclick=()=>{if(phase==='win')begin((level+1)%quests.length);else if(phase!=='ask'){gate();refresh()}};
+function changeView(v){
+ if(view==='anime')episode=level;
+ view=v;root.setAttribute('data-view',v);
+ for(const id of ['game','anime','free'])$(id).setAttribute('aria-pressed',id===v);
+ $('explore').hidden=v!=='free';$('quest').hidden=v!=='game';$('cinema').hidden=v!=='anime';$('route').hidden=v==='free';
+ $('subtitles').hidden=v==='free';$('scrub').disabled=v==='game';$('replay').hidden=v==='free';
+ if(v==='free'){mode=0;offset=0;first=false;demo='dirty';warm=false;randomize=false;bag=[];phase='free';$('actTitle').textContent='· 自由探索';roadmap();restart()}
+ else {
+  begin(v==='anime'?episode:currentGame);
+  if(v==='game'&&saveGame){
+   clock=saveGame.clock;checkpoint=saveGame.checkpoint;phase=saveGame.phase;misses=saveGame.misses;paused=saveGame.paused||reduce.matches;
+   panel();$('feedback').textContent=saveGame.feedback;Array.from($('answers').children).forEach((b,i)=>b.disabled=saveGame.disabled[i]);refresh()
+  }
+ }
+}
+let currentGame=0,saveGame=null;
+for(const v of ['game','anime','free'])$(v).onclick=()=>{if(view!==v){if(view==='game'){currentGame=level;saveGame={clock,checkpoint,phase,misses,paused,feedback:$('feedback').textContent,disabled:Array.from($('answers').children).map(x=>x.disabled)}}changeView(v)}};
+let filmSpeed=1;
+$('speed').onclick=()=>{filmSpeed=filmSpeed===1?1.5:filmSpeed===1.5?2:filmSpeed===2?0.75:1;$('speed').textContent=filmSpeed+'× 倍速'};
+function epMode(){
+ $('autoplay').setAttribute('aria-pressed',autonext&&!shuffleEpisodes);
+ $('mix').setAttribute('aria-pressed',shuffleEpisodes);
+ $('autoplay').textContent=autonext&&!shuffleEpisodes?'连续播放 ✓':'连续播放'
+}
+$('autoplay').onclick=()=>{autonext=!autonext||shuffleEpisodes;shuffleEpisodes=false;epMode()};
+$('mix').onclick=()=>{shuffleEpisodes=!shuffleEpisodes;autonext=true;epMode()};
+$('prevEp').onclick=()=>begin((level+quests.length-1)%quests.length);
+$('nextEp').onclick=()=>begin((level+1)%quests.length);
+$('scrub').oninput=e=>{if(view!=='game'){clock=Number(e.target.value);paused=true;refresh()}};
+$('replay').onclick=()=>begin(level);
+function overlay(){
+ const locked=view==='game'&&(phase==='ask'||phase==='win');
+ pause.disabled=locked;pause.textContent=locked?(phase==='ask'?'等待选择':'已过关'):paused?'▶ 播放':'Ⅱ 暂停';
+ $('scrub').value=clock;$('elapsed').textContent=pad(Math.floor(clock/1000))+' / 24';
+ if(view==='free')return;
+ const act=Math.floor(clock/6000);
+ const line=view==='anime'?quests[level][4][act]:phase==='ask'?'轮到你了！'+quests[level][3]:mode===2?$('explain').textContent:$('caption').textContent;
+ if($('line').textContent!==line){$('line').textContent=line;$('speaker').textContent=view==='anime'?(['跳跳','阿卷','阿卷','跳跳'][act]):'现场'}
+}
+function advance(delta){
+
+ clock+=delta*(view==='anime'?filmSpeed:1);
+ if(view==='game'){
+  if(phase==='run'&&clock>=quests[level][5][checkpoint][0]||phase==='finish'&&clock>=22700)gate();
+  return
+ }
+ if(view==='anime'&&clock>=24000){
+  if(!autonext){clock=23999;paused=true;return}
+  begin((level+(shuffleEpisodes?1+Math.floor(Math.random()*(quests.length-1)):1))%quests.length);return
+ }
+ if(clock>=24000){clock%=24000;if(randomize){pick();if(mode===2){const ids=['read','clean','dirty','write','patch','multi','bi','race'];demo=ids[Math.floor(Math.random()*ids.length)]}syncMode()}}
+}
+function loop(now){
+ frame=0;
+ if(now-last>=33){advance(Math.min(now-last,50));last=now;draw();overlay()}
+ if(!frame&&!paused&&!document.hidden)frame=requestAnimationFrame(loop)
+}
+function refresh(){
+ cancelAnimationFrame(frame);frame=0;draw();overlay();
+ if(!paused&&!document.hidden)frame=requestAnimationFrame(loop)
+}
+document.querySelector('#launch').onclick=()=>{clock=0;paused=false;refresh()};
+document.querySelector('#next').onclick=()=>{clock=(steps[mode].find(n=>n>clock%24000/1000)||0)*1000+180;paused=true;refresh()};
+pause.onclick=()=>{paused=!paused;refresh()};reduce.onchange=()=>{paused=reduce.matches||view==='game'&&(phase==='ask'||phase==='win');refresh()};document.addEventListener('visibilitychange',refresh);
+new ResizeObserver(()=>{
+ const w=Math.round(canvas.clientWidth*2),h=Math.round(w*532/760);
+ if(w>0&&(w!==canvas.width||h!==canvas.height)){canvas.width=w;canvas.height=h;refresh()}
+}).observe(canvas);
+document.addEventListener('keydown',e=>{
+ if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
+ if(view==='game'&&phase==='ask'&&/^[abc123]$/i.test(e.key)){
+  const n='abc123'.indexOf(e.key.toLowerCase())%3;
+  $('answers').children[n].click()
+ }
+ if(view==='anime'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();$(e.key==='ArrowLeft'?'prevEp':'nextEp').click()}
+});
+epMode();changeView('game');
+</script></html>
