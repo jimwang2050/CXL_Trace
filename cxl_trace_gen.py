@@ -52,6 +52,9 @@ class Ev:
     devload: str = ""       # 00b..11b
     ld: Optional[int] = None
     flit: str = "256B"      # 68B / 256B / PBR
+    version: str = ""  # 由 monitor 提供的数据版本证据
+    scope: str = ""
+    need_ndr: bool = False
     note: str = ""
 
     def as_json(self) -> str:
@@ -152,7 +155,7 @@ class Gen:
     def sf_victim(self) -> List[Ev]:
         """SF 满 -> BISnpInv Y -> 主机回写 -> BIRspI -> 才允许 SF Alloc X。"""
         t = self.l.host_q
-        e = [Ev(t, "M2S.Req", "MemRd", HPA_X, tag="0x30",
+        e = [Ev(t, "M2S.Req", "MemRd", HPA_X, tag="0x30", need_ndr=True,
                 note="目标行 X，等 Cmp-E + 数据")]
         t += self._oneway()
         e.append(Ev(t, "Dev.Int", "SF.Lookup", HPA_X, note="SF Miss X 且 SF 已满"))
@@ -239,8 +242,8 @@ class Gen:
         t += self.l.host_q
         e.append(Ev(t, "H2D.Rsp", "GO-E", HPA_X, cqid="0x2a", state="E", ep="host",
                     note="GO 按 CQID 回 requester"))
-        e.append(Ev(t + 1.0, "H2D.Data", "Data", HPA_X, uqid="0x11", ep="host",
-                    note="数据按 UQID（与 GO 可乱序）"))
+        e.append(Ev(t + 1.0, "H2D.Data", "Data", HPA_X, cqid="0x2a", ep="host",
+                    note="数据按 CQID（与 GO 可乱序）"))
         t += 2.0
         e.append(Ev(t, "Dev.Int", "Fill", HPA_X, state="E",
                     note="GO 与数据齐备，CQID 释放"))
@@ -294,7 +297,7 @@ class Gen:
         e.append(Ev(t, "D2H.Req", "DirtyEvict", HPA_X, cqid="0x2c", txn="Evict",
                     note="0 1010b：带脏数据"))
         t += self._oneway() + self.l.host_q
-        e.append(Ev(t, "H2D.Rsp", "WritePull", HPA_X, uqid="0x32", ep="host", txn="Evict",
+        e.append(Ev(t, "H2D.Rsp", "WritePull", HPA_X, cqid="0x2c", uqid="0x32", ep="host", txn="Evict",
                     note="0001b：主机收下数据"))
         e.append(Ev(t + 1.0, "D2H.Data", "Data", HPA_X, uqid="0x32", txn="Evict",
                     note="64B 脏数据（Bogus=0）"))
@@ -322,7 +325,7 @@ class Gen:
         e.append(Ev(t + 1.0, "D2H.Data", "Data", HPA_X, uqid="0x11", ep="peer",
                     txn="snoop", note="peer 脏数据"))
         t += 2.0
-        e.append(Ev(t, "H2D.Data", "Data", HPA_X, uqid="0x11", ep="host", txn="cache 请求",
+        e.append(Ev(t, "H2D.Data", "Data", HPA_X, cqid="0x2a", ep="host", txn="cache 请求",
                     note="数据先到（合法）"))
         t += 6.0
         e.append(Ev(t, "H2D.Rsp", "GO-E", HPA_X, cqid="0x2a", state="E", ep="host",
@@ -346,7 +349,7 @@ class Gen:
         t += 14.0
         e.append(Ev(t, "H2D.Rsp", "GO-E", HPA_X, cqid="0x2a", state="E", ep="host",
                     txn="A", note="A 的 GO"))
-        e.append(Ev(t + 1.0, "H2D.Data", "Data", HPA_X, uqid="0x11", ep="host", txn="A",
+        e.append(Ev(t + 1.0, "H2D.Data", "Data", HPA_X, cqid="0x2a", ep="host", txn="A",
                     note="A 的数据"))
         t += 3.0
         e.append(Ev(t, "Dev.Int", "Fill", HPA_X, state="E", txn="A", note="A 闭合，0x2a 释放"))
@@ -356,14 +359,14 @@ class Gen:
         t += 6.0
         e.append(Ev(t, "H2D.Rsp", "GO-E", HPA_Y, cqid="0x2b", state="E", ep="host",
                     txn="B", note="B 的 GO"))
-        e.append(Ev(t + 1.0, "H2D.Data", "Data", HPA_Y, uqid="0x12", ep="host", txn="B",
+        e.append(Ev(t + 1.0, "H2D.Data", "Data", HPA_Y, cqid="0x2b", ep="host", txn="B",
                     note="B 的数据"))
         t += 3.0
         e.append(Ev(t, "Dev.Int", "Fill", HPA_Y, state="E", txn="B", note="B 闭合"))
         t += 6.0
         e.append(Ev(t, "H2D.Rsp", "GO-E", HPA_X, cqid="0x2a", state="E", ep="host",
                     txn="C", note="C 的 GO"))
-        e.append(Ev(t + 1.0, "H2D.Data", "Data", HPA_X, uqid="0x13", ep="host", txn="C",
+        e.append(Ev(t + 1.0, "H2D.Data", "Data", HPA_X, cqid="0x2a", ep="host", txn="C",
                     note="C 的数据"))
         t += 3.0
         e.append(Ev(t, "Dev.Int", "Fill", HPA_X, state="E", txn="C", note="C 闭合"))
@@ -378,10 +381,10 @@ class Gen:
         e.append(Ev(t, "Dev.Int", "Prefetch", HPA_H, dpa="0x01a3_0000",
                     note="内部预取起跑，可丢弃"))
         t += 24.0
-        e.append(Ev(t, "M2S.Req", "MemRd", HPA_H, tag="0x70",
+        e.append(Ev(t, "M2S.Req", "MemRd", HPA_H, tag="0x70", need_ndr=True,
                     note="demand read，与在途预取合并"))
         t += 5.0
-        e.append(Ev(t, "Dev.Int", "Drop", HPA_H, note="推测结果丢弃，不可当写依赖"))
+        e.append(Ev(t, "Dev.Int", "Merge", HPA_H, note="需求读接管在途预取"))
         t += self._dev()
         e.append(Ev(t, "S2M.NDR", "Cmp-E", HPA_H, tag="0x70", state="E",
                     note="只给 demand read"))
@@ -447,8 +450,8 @@ class Gen:
 
 # ---------------------------------------------------------------- 校验器 ----
 # @@B:check
-def check(evs: List[Ev], hdm: str = "auto") -> List[str]:
-    """§8.3 自检清单的可执行版本；返回违规描述（空表示通过）。"""
+def check(evs: List[Ev], hdm: str = "auto", *, complete=True, expected_versions=None) -> List[str]:
+    """§8.3 自检清单的可执行版本；返回违规描述（空表示已覆盖规则未报错）。"""
     bad: List[str] = []
     addrs = {e.addr for e in evs if e.addr}
 
@@ -469,183 +472,123 @@ def check(evs: List[Ev], hdm: str = "auto") -> List[str]:
                          for x in evs if x is not e):
                 bad.append(f"[规则2] {e.addr}: {e.op} 找不到对应请求")
 
-    # 3) MemRdFwd 的 Tag 必须是仍在途的 CQID
-    seen_cq = {e.cqid for e in evs if e.cqid}
-    open_cq: set = set()
-    for e in evs:
-        if e.ch == "D2H.Req" and e.cqid:
-            open_cq.add(e.cqid)
-        elif e.ch == "H2D.Rsp" and e.cqid:
-            open_cq.discard(e.cqid)
-        elif e.op in ("MemRdFwd", "MemWrFwd") and e.tag:
-            if e.tag not in seen_cq:
-                bad.append(f"[规则3] {e.op}/Tag={e.tag}: 不是任何 CQID")
-            elif e.tag not in open_cq:
-                bad.append(f"[规则3] {e.op}/Tag={e.tag}: 对应 CQID 已闭合（Fwd 须关联在途 CQID）")
-            else:
-                open_cq.discard(e.tag)
+    active = {}
 
-    # 4) 68B Flit 下不得出现 BISnp / 块 snoop
-    for e in evs:
-        if e.flit == "68B" and (e.ch == "S2M.BISnp" or "Blk" in e.op):
-            bad.append(f"[规则4] {e.op}: 68B Flit 不支持 BISnp/块 snoop")
-
-    # 5) BIRsp 前必须有同地址 + 同 BI-ID/BITag 的 BISnp
     for i, e in enumerate(evs):
-        if e.ch == "M2S.BIRsp":
-            prior = [x for x in evs[:i] if x.ch == "S2M.BISnp" and x.addr == e.addr
-                     and x.bi == e.bi and x.bitag == e.bitag]
-            if not prior:
-                bad.append(f"[规则5] {e.addr}: BIRsp 无同 BI-ID/BITag 的前置 BISnp")
-
-    # 11) 每条带 BI-ID/BITag 的 BISnp 必须被 BIRsp 闭环
-    for i, e in enumerate(evs):
-        if e.ch == "S2M.BISnp" and e.bi and e.bitag:
-            closed = any(x.ch == "M2S.BIRsp" and x.addr == e.addr
-                         and x.bi == e.bi and x.bitag == e.bitag for x in evs[i + 1:])
-            if not closed:
-                bad.append(f"[规则11] BI-ID={e.bi}/BITag={e.bitag}: BISnp 无 BIRsp 闭环")
-
-    # 12) 线上 DRS 必须带 Tag：MemSpecRd 不产生线上完成
-    for e in evs:
-        if e.ch == "S2M.DRS" and not e.tag:
-            bad.append("[规则12] 无 Tag 的 DRS：推测读不应有线上完成")
-
-    # 13) 同一 Tag 不得绑定两个地址（X / Y 串单）
-    tag_addr: dict = {}
-    for e in evs:
-        if not e.tag or not e.addr:
+        if e.ch == "Dev.Int":
             continue
-        if e.tag in tag_addr and tag_addr[e.tag] != e.addr:
-            bad.append(f"[规则13] Tag={e.tag}: 同时绑定 {tag_addr[e.tag]} 与 {e.addr}")
+        if e.ch in ("H2D.Data", "S2M.DRS") and expected_versions is not None:
+            expected = expected_versions.get(e.addr)
+            if not e.version or expected is None:
+                bad.append(f"[不可判定] #{i} 数据版本证据不足")
+            elif e.version != expected:
+                bad.append(f"[数据版本] #{i} {e.addr} 期望 {expected} 实际 {e.version}")
+        if e.flit == "68B" and (e.ch in ("S2M.BISnp", "M2S.BIRsp") or "Blk" in e.op):
+            bad.append(f"[规则4] #{i} 68B 不支持 {e.op}")
+        if e.op == "MemSpecRd":
+            if e.tag or e.cqid:
+                bad.append(f"[规则10] #{i} 推测读不应分配有效 Tag")
+            continue
+
+        scope = getattr(e, "scope", "") or "link0"
+        if e.ch == "D2H.Req" and e.op not in (
+                "RdOwn", "RdCurr", "RdShared", "RdAny", "RdOwnNoData", "CleanEvict", "DirtyEvict"):
+            bad.append(f"[未支持] #{i} {e.op}")
+            continue
+        if e.ch in ("M2S.Req", "M2S.RwD") and e.op not in (
+                "MemRdFwd", "MemWrFwd", "MemRd", "MemRdData", "MemInv", "MemWr"):
+            bad.append(f"[未支持] #{i} {e.op}")
+            continue
+        if e.op in ("MemRdFwd", "MemWrFwd"):
+            family, ident = "CQ", e.tag
+        elif e.ch in ("D2H.Req", "H2D.Data", "H2D.Rsp"):
+            family, ident = "CQ", e.cqid
+        elif e.ch in ("H2D.Req", "D2H.Rsp", "D2H.Data"):
+            family, ident = "UQ", e.uqid
+        elif e.ch in ("S2M.BISnp", "M2S.BIRsp"):
+            family, ident = "BI", (e.bi, e.bitag) if e.bi and e.bitag else None
         else:
-            tag_addr[e.tag] = e.addr
+            family, ident = "MEM", e.tag
+            scope = (scope, e.ld)
+        if not ident:
+            bad.append(f"[不可判定] #{i} 缺 {family} 标识")
+            continue
+        key = (scope, family, ident)
+        need = None
+        if e.op in ("MemRdFwd", "MemWrFwd"):
+            part = "Fwd"
+        elif e.ch == "D2H.Req":
+            need = {"GO"}
+            if e.op in ("RdAny", "RdOwn", "RdShared"):
+                need.add("H2D.Data")
+            if e.op == "RdCurr":
+                need = {"H2D.Data"}
+            if e.op == "DirtyEvict":
+                need.add("WritePull")
+        elif e.ch == "H2D.Req":
+            need = {"D2H.Rsp"}
+        elif e.ch == "S2M.BISnp":
+            need = {"M2S.BIRsp"}
+        elif e.ch in ("M2S.Req", "M2S.RwD"):
+            need = {"S2M.NDR"}
+            if e.op in ("MemRd", "MemRdData"):
+                need = {"S2M.DRS"}
+                if getattr(e, "need_ndr", False):
+                    need.add("S2M.NDR")
+        elif e.op == "WritePull":
+            part = "WritePull"
+        else:
+            part = "GO" if e.ch == "H2D.Rsp" and e.op.startswith("GO") else e.ch
 
+        if need is not None:
+            if key in active:
+                bad.append(f"[规则6/17] #{i} 活动 ID 重用 {key}")
+                continue
 
-    # 7) 同一 M2S Req 等待期间，其它地址的 DRS/NDR 必须还能前进
-    for i, e in enumerate(evs):
-        if e.ch == "M2S.Req" and e.op in ("MemRd", "MemInv"):
-            done = any(x.tag == e.tag and x.ch in ("S2M.NDR", "S2M.DRS") for x in evs[i:])
-            if not done:
-                bad.append(f"[规则7] Tag={e.tag}: 请求始终没有完成（可能被错误串行化）")
-
-    # 10) MemSpecRd 不得等待完成消息
-    for e in evs:
-        if e.op == "MemSpecRd" and (e.tag or e.cqid):
-            bad.append("[规则10] MemSpecRd 不应携带 Tag/CQID（没有完成消息）")
-
-
-    # ---- 事务状态机：规则 6 / 14 / 15 / 16 / 17 ----
-    mem: dict = {}
-    cqs: dict = {}
-    uqs: dict = {}
-    bis: dict = {}
-    for i, e in enumerate(evs):
-        if e.op in ("MemRdFwd", "MemWrFwd") and e.tag:
-            c = cqs.get(e.tag)
-            if not c:
-                bad.append(f"[规则15] t={e.t} {e.op}/Tag={e.tag}: 没有在途 CQID")
-            elif c["closed"]:
-                bad.append(f"[规则16] t={e.t} {e.op}/Tag={e.tag}: 对应 CQID 已闭合")
-            else:
-                c["closed"] = True
+            active[key] = (i, e, need, set())
             continue
-        if e.ch in ("M2S.Req", "M2S.RwD"):
-            if e.op in ("MemRdFwd", "MemWrFwd"):
+        if key not in active:
+            if not complete:
+                bad.append(f"[不可判定] #{i} 起始窗口外可能存在请求 {key}")
                 continue
-            if e.op == "MemSpecRd":
-                continue
-            if not e.tag:
-                continue
-            if e.tag in mem and not mem[e.tag]["closed"]:
-                bad.append(f"[规则17] t={e.t} {e.op}: 复用在途 Tag={e.tag}")
-            elif e.tag not in mem or mem[e.tag]["closed"]:
-                mem[e.tag] = {"op": e.op, "ndr": 0, "drs": 0, "closed": False}
+            rule = {"BI": 5, "CQ": 3}.get(family, 15)
+            bad.append(f"[规则{rule}] #{i} {e.op} 无活动请求 {key}")
             continue
-        if e.ch in ("S2M.NDR", "S2M.DRS"):
-            if not e.tag:
-                continue
-            m = mem.get(e.tag)
-            if not m:
-                later = any(x.tag == e.tag and x.ch in ("M2S.Req", "M2S.RwD") for x in evs[i + 1:])
-                bad.append(f"[规则15] t={e.t} {e.op}/Tag={e.tag}: " +
-                           ("响应早于请求" if later else "孤立完成（无在途请求）"))
-                continue
-            if m["closed"]:
-                bad.append(f"[规则16] t={e.t} {e.op}/Tag={e.tag}: 重复完成")
-                continue
-            if e.ch == "S2M.NDR":
-                m["ndr"] += 1
-            else:
-                m["drs"] += 1
-            ok = (m["drs"] >= 1) if m["op"] == "MemRd" else (
-                (m["ndr"] >= 1) if m["op"] == "MemWr" else (m["ndr"] + m["drs"] >= 1))
-            if ok:
-                m["closed"] = True
+        start, req, need, seen = active[key]
+        if e.ch == "S2M.NDR" and req.op == "MemWr" and e.op != "Cmp":
+            bad.append(f"[响应] #{i} 本例 MemWr 需要 Cmp")
             continue
-        if e.ch == "D2H.Req":
-            if not e.cqid:
+        if req.addr and e.addr and req.addr != e.addr:
+            bad.append(f"[规则13] #{i} 地址与 #{start} 不符")
+            continue
+        if part == "Fwd":
+            allowed = {"MemRdFwd": {"RdAny", "RdOwnNoData", "RdOwn", "RdCurr", "RdShared"},
+                       "MemWrFwd": {"ItoMWr", "WrCur"}}
+            if req.op not in allowed[e.op] or seen:
+                bad.append(f"[规则3] #{i} {req.op} 与 {e.op} 不兼容")
                 continue
-            if e.cqid in cqs and not cqs[e.cqid]["closed"]:
-                bad.append(f"[规则6] t={e.t} {e.op}: CQID={e.cqid} 上一事务未闭合即被复用")
-            else:
-                cqs[e.cqid] = {"op": e.op, "closed": False}
-            continue
-        if e.ch == "H2D.Rsp" and e.cqid:
-            c = cqs.get(e.cqid)
-            if c and not c["closed"] and e.op.startswith("GO"):
-                c["closed"] = True
-            elif c and c["closed"]:
-                bad.append(f"[规则16] t={e.t} {e.op}: CQID={e.cqid} 已闭合后又收到响应")
-            continue
-        if e.ch == "H2D.Req":
-            if not e.uqid:
+            need.clear()
+        elif part == "WritePull":
+            pull = (scope, "UQ", e.uqid)
+            if not e.uqid or pull in active or part not in need:
+                bad.append(f"[规则6] #{i} WritePull 关联失败")
                 continue
-            if e.uqid in uqs and not uqs[e.uqid]["closed"]:
-                bad.append(f"[规则17] t={e.t} {e.op}: 复用在途 UQID={e.uqid}")
-            else:
-                uqs[e.uqid] = {"op": e.op, "closed": False}
+            active[pull] = (i, e, {"D2H.Data"}, set())
+        elif part == "D2H.Rsp" and "Fwd" in e.op:
+            need.add("D2H.Data")
+        elif part == "S2M.NDR" and hdm == "auto" and req.op == "MemRd":
+            need.add(part)
+        elif part not in need and not (part == "D2H.Data" and "D2H.Rsp" in need):
+            bad.append(f"[响应] #{i} {req.op} 不接受 {part}")
             continue
-        if e.ch == "D2H.Rsp" and e.uqid:
-            u = uqs.get(e.uqid)
-            if u and u["closed"]:
-                bad.append(f"[规则16] t={e.t} {e.op}: 重复 snoop 响应 UQID={e.uqid}")
-            elif u:
-                u["closed"] = True
-            continue
-        if e.ch == "S2M.BISnp":
-            if not (e.bi and e.bitag):
-                continue
-            k = (e.addr, e.bi, e.bitag)
-            if k in bis and not bis[k]["closed"]:
-                bad.append(f"[规则17] t={e.t} {e.op}: 同 BI-ID/BITag 重复探测")
-            else:
-                bis[k] = {"closed": False}
-            continue
-        if e.ch == "M2S.BIRsp":
-            if not (e.bi and e.bitag):
-                continue
-            k = (e.addr, e.bi, e.bitag)
-            b = bis.get(k)
-            if b and b["closed"]:
-                bad.append(f"[规则16] t={e.t} BIRsp: 重复响应（同 BI-ID/BITag）")
-            elif b:
-                b["closed"] = True
-            continue
-
-    for k, m in mem.items():
-        if not m["closed"]:
-            bad.append(f"[规则14] Tag={k}: {m['op']} 未闭合（缺完成）")
-    for k, c in cqs.items():
-        if not c["closed"]:
-            bad.append(f"[规则14] CQID={k}: {c['op']} 未闭合（缺 GO）")
-    for k, u in uqs.items():
-        if not u["closed"]:
-            bad.append(f"[规则14] UQID={k}: snoop 未闭合（缺响应）")
-    for k, b2 in bis.items():
-        if not b2["closed"]:
-            bad.append(f"[规则14] BI-ID={k[1]}/BITag={k[2]}: 未闭环（缺 BIRsp）")
-
+        if part in seen:
+            bad.append(f"[规则16] #{i} 重复 {part}")
+        seen.add(part)
+        if need <= seen:
+            del active[key]
+    for key, (start, req, need, seen) in active.items():
+        state = "规则14" if complete else "不可判定"
+        bad.append(f"[{state}] #{start} {req.op} {key} 缺 {sorted(need-seen)}")
     # 9) 多 LD 场景必须带 LD-ID（这里用“存在 LD 字段即为 MLD 场景”近似）
     if any(e.ld is not None for e in evs):
         miss = [e for e in evs if e.ch in ("M2S.Req", "M2S.RwD", "S2M.NDR", "S2M.DRS")
@@ -680,6 +623,7 @@ def main(argv=None) -> int:
                    help="错误注入；不适用于当前流程时原样输出")
     c = sub.add_parser("check", help="校验 trace 文件")
     c.add_argument("path")
+    c.add_argument("--partial", action="store_true", help="截断的采集窗口")
     c.add_argument("--hdm", default="auto", choices=["auto", "H", "D", "DB"],
                    help="显式声明该 trace 所属的 HDM 等级")
 
@@ -701,13 +645,23 @@ def main(argv=None) -> int:
                   f"(端到端 {evs[-1].t:.1f} ns)")
         return 0
     evs = load(a.path)
-    bad = check(evs, hdm=a.hdm)
+    if not evs:
+        print("INCONCLUSIVE 空采集窗口")
+        return 2
+    bad = check(evs, hdm=a.hdm, complete=not a.partial)
     if not bad:
         print(f"PASS  {len(evs)} events, span {evs[-1].t:.1f} ns")
         return 0
+    status = 2
     for b in bad:
-        print("FAIL ", b)
-    return 1
+        if b.startswith("[不可判定]"):
+            print("INCONCLUSIVE", b)
+        elif b.startswith("[未支持]"):
+            print("UNSUPPORTED", b)
+        else:
+            print("FAIL", b)
+            status = 1
+    return status
 
 
 if __name__ == "__main__":

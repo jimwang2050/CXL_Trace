@@ -1,6 +1,6 @@
 # CXL Trace
 
-CXL 3.2 的**模型解剖 + 事务流图谱 + 浏览器内可视化仿真器**。全部内容是两个自包含的 HTML 页面（无构建、无外部依赖、无网络请求），外加一个可选的命令行生成/校验器。
+CXL 3.2 的**模型解剖 + 事务流图谱 + 浏览器内可视化仿真器**。主体是两个自包含的 HTML 页面（无构建、无外部依赖、无网络请求），外加一个命令行生成/校验器、一组按规范抽取的核对表，以及一个回归测试。
 
 | 页面 | 内容 |
 |---|---|
@@ -98,6 +98,10 @@ python3 cxl_trace_gen.py list                        # 15 条内置流程
 python3 cxl_trace_gen.py gen hdm_h_read --out a.jsonl # 生成一条 trace
 python3 cxl_trace_gen.py check a.jsonl                # 独立校验（PASS / FAIL）
 
+# 窗口 / 作用域：截断采集或显式声明 HDM 等级
+python3 cxl_trace_gen.py check a.jsonl --partial
+python3 cxl_trace_gen.py check a.jsonl --hdm DB
+
 # 错误注入：校验器必须抓到
 python3 cxl_trace_gen.py gen hdm_d_read --inject tag --out bad.jsonl
 python3 cxl_trace_gen.py check bad.jsonl              # FAIL [规则3] ...
@@ -105,17 +109,35 @@ python3 cxl_trace_gen.py check bad.jsonl              # FAIL [规则3] ...
 
 `gen` 与 `check` 不共享判断逻辑：生成器只产生合法骨架，校验器独立复核规则 1–7、9–17，因此两端标准场景的结论可以互相印证。
 
+回归测试（需要 Node.js，用来跑浏览器模型）：
+
+```bash
+python3 -B test_atlas.py     # CLI + 内嵌 checker + 15 条浏览器流程 + 版本/注入/图谱标记
+```
+
 ---
 
 ## 目录结构
 
 ```
 .
-├── cxl32-trace-atlas.html   # 图谱（12 章 / 31 幅图）
-├── cxl32-sim.html           # CXL Trace · Sim（15 条流程 / 17 条规则）
-├── cxl_trace_gen.py         # 命令行生成 + 校验
+├── cxl32-trace-atlas.html      # 图谱（12 章 / 31 幅图，§9 字段表与 §10 槽图对照规范表号）
+├── cxl32-sim.html              # CXL Trace · Sim（15 条流程 / 17 条规则）
+├── cxl_trace_gen.py            # 命令行生成 + 校验
+├── test_atlas.py               # 回归测试（CLI / 内嵌 checker / 浏览器模型）
+├── opcodes.csv                 # 85 个操作码（含规范表号、页码）
+├── fields.csv                  # 111 行消息头字段（68B / 256B / PBR 位宽）
+├── encoding_space.csv          # 10 类通道的 168 个码点枚举
+├── slot_bits.csv               # 57 张槽图的字节 × 位坐标
+├── exceptions.csv              # 5 处原图标注与格宽冲突的记录
+├── CXL32_Encoding_Audit.md     # 编码 / 字段 / 槽位核对说明与已知限制
 └── README.md
 ```
+
+**内容来源**：正文与图形按 CXL 3.2 规范（Rev 3.2 / Ver 1.0，2024-10-02）逐节核对；
+§9 字段位宽、§10 槽图与 §12.1 操作码由该版 PDF 抽取后人工复核，冲突处记在 `exceptions.csv`，
+未核项在 `CXL32_Encoding_Audit.md` 里明确标注，不作为解码依据。
+
 
 ---
 
