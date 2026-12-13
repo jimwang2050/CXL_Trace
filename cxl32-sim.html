@@ -1899,7 +1899,7 @@ footer a{word-break:break-all}
 
   /* ---------- 事务解读弹窗 ---------- */
   function txShape(evs, cur) {
-    var n = evs.length, W = 640, PITCH = 50, BH = 32, TOP = 36;
+    var n = evs.length, W = 640, PITCH = 56, BH = 30, TOP = 34;
     var H = TOP + n * PITCH + 6, s = "";
     var hasPeer = evs.some(function (e) { return e.ep === "peer"; });
     var lanes = hasPeer
@@ -1929,20 +1929,19 @@ footer a{word-break:break-all}
       return { e: e, i: i, cx: lanes[li].x, w: lanes[li].w, y: TOP + i * PITCH };
     });
 
-    /* 连线先画：肘形走两行之间的中线，不贴框边，也不会压住后面的框 */
+    /* 连线先画：S 形曲线从上一框底边滑到下一框顶边，不留硬折角，也不贴框线 */
     boxes.forEach(function (b, i) {
       if (!i) return;
-      var p = boxes[i - 1], y0 = p.y + BH + 4, y1 = b.y - 5, ym = (y0 + y1) / 2, d;
+      var p = boxes[i - 1], y0 = p.y + BH + 2, y1 = b.y - 6, d;
       if (p.cx === b.cx) {
         d = "M" + p.cx + "," + y0 + " V" + y1;
       } else {
-        var sx = p.cx, ex = b.cx, sg = ex > sx ? 1 : -1, r = Math.min(4, Math.abs(ex - sx) / 2);
-        d = "M" + sx + "," + y0 + " V" + (ym - r) +
-            " Q" + sx + "," + ym + " " + (sx + sg * r) + "," + ym +
-            " H" + (ex - sg * r) +
-            " Q" + ex + "," + ym + " " + ex + "," + (ym + r) + " V" + y1;
+        var k = (y1 - y0) * 0.45;
+        d = "M" + p.cx + "," + y0 +
+            " C" + p.cx + "," + (y0 + k) + " " + b.cx + "," + (y1 - k) +
+            " " + b.cx + "," + y1;
       }
-      s += '<path d="' + d + '" fill="none" stroke="var(--dim)" stroke-width="1.1" opacity=".85" ' +
+      s += '<path d="' + d + '" fill="none" stroke="var(--dim)" stroke-width="1.05" opacity=".8" ' +
         'marker-end="url(#txa)"/>';
     });
 
@@ -1951,13 +1950,13 @@ footer a{word-break:break-all}
       s += '<rect x="' + x + '" y="' + y + '" width="' + b.w + '" height="' + BH + '" rx="6" fill="var(--bg2)" stroke="var(--'
         + k + ')" stroke-width="' + (b.i === cur ? 2.2 : 1) + '"/>';
       var chw = e.ch.length * 5 + 6;
-      s += '<text x="' + (x + 9) + '" y="' + (y + 13) + '" class="t-' + k
+      s += '<text x="' + (x + 9) + '" y="' + (y + 12) + '" class="t-' + k
         + '" style="font-size:10px;font-weight:640">'
         + cut((b.i + 1) + ' · ' + e.op, Math.max(8, Math.floor((b.w - 24 - chw) / 5.7))) + '</text>';
       var dt = b.i ? Math.round((e.t - evs[b.i - 1].t) * 10) / 10 : e.t;
-      s += '<text x="' + (x + 9) + '" y="' + (y + 25) + '" class="tt" style="font-size:8.4px">t=' + e.t
+      s += '<text x="' + (x + 9) + '" y="' + (y + 23) + '" class="tt" style="font-size:8.4px">t=' + e.t
         + ' ns · +' + dt + '</text>';
-      s += '<text x="' + (x + b.w - 9) + '" y="' + (y + 25) + '" class="tk" text-anchor="end" style="font-size:8.2px">'
+      s += '<text x="' + (x + b.w - 9) + '" y="' + (y + 23) + '" class="tk" text-anchor="end" style="font-size:8.2px">'
         + e.ch + '</text>';
     });
     return s + '</svg>';
