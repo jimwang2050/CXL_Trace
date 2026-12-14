@@ -56,6 +56,177 @@ main[data-view=free] #deck{display:block;max-width:800px;margin:auto}
 #skySwitch[aria-checked=true] i::before{transform:translateX(22px);background:#80eedc}
 #skySwitch[aria-checked=true] b:last-child{color:#80eedc}
 @media(prefers-reduced-motion:reduce){#skySwitch i::before{transition:none}}
+/* Free exploration: stage and settings share one viewport. */
+main:not([data-view=free]) :is(#chapters,#traceData,#launch,#next){display:none}
+main[data-view=free]{--bar:124px;max-width:1540px;padding:10px clamp(12px,2vw,32px) 24px}
+main[data-view=free] .topbar{padding-bottom:8px}
+main[data-view=free] :is(#note,#intro small,#score){display:none}
+main[data-view=free] #intro{margin:0}
+main[data-view=free] h1{font-size:22px}
+main[data-view=free] #deck{max-width:none;display:grid;grid-template-columns:1fr;gap:14px;align-items:start}
+main[data-view=free] #transport{padding:7px 10px;gap:6px}
+#transport #launch,#transport #next{padding:6px 9px;white-space:nowrap}
+#chapters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0;padding:8px;background:#101a31}
+#chapters button{padding:7px 2px;font-size:13px}
+#chapters button[aria-pressed=true],#play button[aria-pressed=true]:not(#shelves button){background:#103b41;border-color:#44bda9;color:var(--sea)}
+#explore{margin:0;min-width:0;width:100%;padding:16px;background:linear-gradient(150deg,#182441,#10192e 65%);border:1px solid #334568;border-radius:18px;line-height:1.45}
+#storyName{font-size:17px;display:block}
+#play{line-height:1.45;font-size:13px}
+#play button,#traceData button{font-size:13px;padding:8px 9px;margin:0}
+#play>button{margin:2px 4px 3px 0}
+#modes{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0;padding-bottom:12px;border-bottom:1px solid #32435e}
+#explore #modes button{text-align:left;line-height:1.35}
+#explore #modes :is(#shuffle,#random){text-align:center;color:#b9cce9}
+#explore #modes #random[aria-pressed=true]{color:var(--sea)}
+#modes #night{border-color:#856635;color:#ffda79;background:#30283a}
+#poolPanel,#lab{padding:0;margin:0 0 8px;background:transparent;border:0}
+#lab{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+#lab label{margin:0;display:grid;gap:4px;min-width:0;color:#aebfda}
+#lab label:first-child,#explain,#checkRow{grid-column:1/-1}
+#lab select{width:100%;min-width:0;padding:8px;background:#0b162b;border-color:#344a6c;color:#edf6ff}
+#lab #explain,#caption:not([hidden]){margin:8px 0 0;font-size:14px;line-height:1.6;color:#d3e2fc;background:#0c172c;border-left:3px solid var(--sea);padding:10px 12px;border-radius:4px;overflow-wrap:anywhere}
+#verdict{color:var(--sea)}
+#poolPanel h2{font-size:15px;margin:0 0 4px}
+#poolPanel p{font-size:13px;line-height:1.5;margin-bottom:8px}
+#hosts,#shelves{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+#play #hosts button,#play #shelves button{font-size:12px;padding:6px 1px;line-height:1.5}
+#shelves strong{font:600 14px monospace}
+#traceData>section{border:1px solid var(--edge);border-radius:14px;background:#101a31;padding:14px 18px;margin-top:14px}
+#traceData h2{font-size:15px;margin:0 0 6px;color:var(--sea)}
+#traceData table{border-collapse:collapse;width:100%;white-space:nowrap;text-align:left;font:13px monospace;color:#b9f8ea}
+#traceData th,#traceData td{padding:8px;border-bottom:1px solid var(--edge)}
+#traceData th{color:#b7c5dd}
+#traceData p{font-size:13px;margin-top:8px;overflow-wrap:anywhere}
+@media(min-width:960px){
+ main[data-view=free]{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:12px}
+ main[data-view=free] > :is(.topbar,#deck,#traceData){grid-column:1/-1}
+ main[data-view=free] .skies{justify-content:flex-end;margin:4px 0;min-width:0}
+ main[data-view=free] #deck{width:100%;grid-template-columns:minmax(0,1fr) clamp(398px,34vw,520px)}
+ main[data-view=free] #stage{width:100%;max-width:max(490px,calc((100vh - 230px) / .7));max-width:max(490px,calc((100dvh - 230px) / .7));justify-self:center}
+ main[data-view=free] #explore{max-height:calc(100vh - var(--bar));max-height:calc(100dvh - var(--bar));overflow:auto;scrollbar-width:thin;scrollbar-color:#435575 transparent}
+ main[data-view=free] #stage,main[data-view=free] #explore{position:sticky;top:10px}
+ main[data-view=free] #stage{align-self:start}
+ main[data-view=free] .topbar{flex-wrap:nowrap}
+ main[data-view=free] .switcher button{padding:8px 12px}
+ main[data-view=free] .topbar #links{gap:10px}
+}
+@media(min-width:960px) and (max-height:800px){
+ #explore{padding:11px 13px}#modes{margin:7px 0;padding-bottom:7px;gap:4px}
+ #explore #modes button{padding:6px 8px}
+ #lab{gap:6px}#shelves{margin:6px 0}
+ #poolPanel p{margin-bottom:5px}
+ #lab #explain,#caption:not([hidden]){font-size:13px;padding:7px 9px;margin-top:4px}
+}
+@media(max-width:959px){
+ main[data-view=free] #intro{margin:8px 0 0}
+ main[data-view=free] .skies{margin-bottom:6px}
+ main[data-view=free] #deck{max-width:760px}
+ #explore{padding:12px}
+}
+@media(max-width:560px){
+ main[data-view=free] #transport{flex-wrap:wrap}
+ main[data-view=free] #scrub{order:-1;flex:1 0 95%}
+ main[data-view=free] #elapsed{margin-right:auto}
+ #chapters button,#explore #modes button{font-size:12px;padding:6px 3px}
+ #play #hosts button,#play #shelves button{font-size:11px}
+ #hosts{grid-template-columns:1fr 1fr}
+}
+#traceData{min-width:0}
+@media(min-width:960px){
+ main[data-view=free]{max-width:min(1540px,calc(max(490px,(100dvh - 230px) / .7) + clamp(398px,34vw,520px) + 14px + min(4vw,64px)))}
+ main[data-view=free] #transport{height:46px}
+ main[data-view=free] #chapters button{line-height:18px}
+}
+@media(min-width:1111px) and (max-height:1000px){
+ main:is([data-view=game],[data-view=anime]){padding-top:10px}
+ .topbar{padding-bottom:8px}
+ main:not([data-view=free]) #intro{margin:6px 0 0}
+ main:not([data-view=free]) #intro small{display:none}
+ h1{font-size:22px}
+ .skies{margin-bottom:6px}
+ #route{gap:7px;margin-bottom:10px}
+ #route button{padding:6px 4px;font-size:13px}
+ #route i{width:25px;height:25px;font-size:12px}
+ #quest{padding:16px}
+ #quest h2{font-size:20px;margin:7px 0}
+ #answers{gap:6px;margin-top:8px}
+ #answers button{padding:8px 10px}
+ #subtitles,main[data-view=anime] #subtitles{min-height:0;padding:8px 14px;font-size:14px;line-height:1.5}
+ #cinema{margin:9px auto}
+ main[data-view=game] #deck{grid-template-columns:minmax(0,1.8fr) minmax(325px,1fr)}
+ main[data-view=game] #stage{width:100%;max-width:max(520px,calc((100dvh - 330px) / .7));justify-self:end}
+ main[data-view=anime] #deck{max-width:max(500px,calc((100dvh - 390px) / .7))}
+}
+#engineering{display:flex;width:100%;align-items:center;gap:8px!important;justify-content:space-between}
+#engineering i{height:20px;width:38px;border-radius:13px;background:#486084;padding:3px}
+#engineering i:before{content:"";display:block;width:14px;height:14px;border-radius:50%;background:white}
+#engineering[aria-checked=true]{color:var(--sea);border-color:#44bda9;background:#103b41}
+#engineering[aria-checked=true] i{background:#1aa085}
+#engineering[aria-checked=true] i:before{transform:translateX(18px)}
+#ioSettings{margin-bottom:8px}
+#hostOptions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+#hostOptions label{display:grid;gap:3px}
+#hostOptions select{min-width:0;font:inherit;padding:6px;background:#0b162b;color:white;border:1px solid #344a6c;border-radius:6px}
+#hostOptions :is(output,strong){grid-column:1/-1;font:13px/1.4 monospace;overflow-wrap:anywhere;color:#bdceed}
+#hostOptions strong{font:bold 15px system-ui;color:var(--gold)}
+#hostRows tr[aria-current=true]{background:#16374a;color:#ffda79}
+#hostRows button{padding:4px 10px;color:var(--sea)}
+#hostTrace .ledgerWrap{overflow:auto;max-height:350px}
+#hostTrace th{position:sticky;top:0;background:#101a31}
+
+#delivery{color:#e3ecff;line-height:1.55}
+#delivery h2{font-size:20px;margin:7px 0}
+#delivery p{line-height:1.55;font-size:14px;color:#c9d5ea}
+#delivery button{font-size:13px;padding:8px}
+#delivery #tokens{color:var(--gold);font-weight:700}
+#orders{display:grid;grid-template-columns:repeat(3,1fr);margin:10px 0}
+#orders button{padding:8px 2px}
+#orders button[aria-pressed=true]{color:var(--sea);border-color:var(--sea)}
+#seals{color:var(--sea);font-size:13px}
+#nightChoices{display:grid;gap:6px;margin:10px 0}
+#nightChoices button{text-align:left;background:#203253}
+#nightChoices button:disabled{color:#ff9e98;background:#351d32}
+#nightGo{background:#ffda79;color:#101731;font-weight:700}
+#nightLive{margin:10px 0;padding:10px;background:#0b152b;border-left:3px solid #75e5d3;font:13px/1.5 monospace;overflow-wrap:anywhere}
+#delivery small{display:block;letter-spacing:0;margin-top:10px;color:#a6bad6;line-height:1.5}
+#deliveryLog div{overflow:auto;max-height:340px}
+#deliveryLog tr:last-child{color:var(--gold)}
+main[data-night=yes] :is(#play,#storyName,#chapters,#caption,#next,#launch,#note){display:none!important}
+@media(max-width:720px){.switcher{width:100%}.switcher button{flex:1;padding:7px 2px}}
+@media(min-width:960px) and (max-width:1150px){main .topbar .switcher button{padding:7px 6px;font-size:12px}.topbar #links{font-size:11px}}
+
+#explore #modes button{margin:0;padding:7px 8px;font-size:13px}
+#explore #modes button[aria-pressed=true]{color:var(--sea);background:#103b41;border-color:#44bda9}
+main[data-night=yes] #explore #night{color:#231d14;background:#ffda79;border-color:#ffda79}
+main[data-night=yes] #modes{grid-template-columns:repeat(3,1fr);margin:0 0 8px;padding-bottom:8px;gap:4px}
+main[data-night=yes] #modes :is(#random,#shuffle){display:none}
+main[data-night=yes] #explore #modes button{font-size:12px;text-align:center;padding:6px 1px}
+#delivery #backScene{color:var(--sea);padding:4px 6px;font-size:12px;margin:2px 6px 4px 0}
+#delivery #nightTitle{font-size:14px}
+#delivery #tokens{font-size:13px}
+@media(max-height:820px){
+ #delivery #orders{margin:6px 0}
+ #delivery #nightLive,#delivery #nightChoices{margin:6px 0}
+ #delivery #nightLive{padding:6px}
+ #delivery button{padding:6px}
+ #delivery h2{font-size:17px}
+}
+main[data-night=yes] #modes :is(#ras,#plug,#dpc,#power,#obff,#ide,#doe,#tdisp){display:none}
+#explore #modes :is(#ras,#plug,#dpc,#power,#obff,#ide,#doe,#tdisp):not([aria-pressed=true]){border-color:#565189;color:#d1cbff}
+#opPanel label{display:flex;align-items:center;gap:10px}
+#opCase,#faultPort{flex:1;min-width:0;color:#ecf7ff;background:#0b1731;padding:8px;border:1px solid #4d6285;border-radius:8px;font:inherit}
+#opScope{margin:8px 0 3px}
+#opNow{font:bold 14px monospace}
+#opActions{display:flex;gap:6px;margin:10px 0 4px}
+#play #opTest{color:#ffda79;border-color:#946636}
+#opQuiz{background:#10182b;border:1px solid #34496a;border-radius:10px;margin:8px 0;padding:10px;display:grid;gap:6px;color:#c9dfff}
+#opQuiz button{text-align:left}
+#opHint{color:var(--sea)}
+#opRows tr[aria-current=true]{color:var(--gold);background:#19354d}
+@media(min-width:960px) and (max-height:830px){#explore #modes button{padding:5px 7px}#explore #modes{gap:4px;margin:6px 0;padding-bottom:7px}}
+#explore #modes :is(#obff,#ide,#doe,#tdisp):not([aria-pressed=true]){color:#8aeaff;border-color:#356b8f}
+@media(min-width:960px){#explore #modes{grid-template-columns:repeat(2,minmax(0,1fr))}main[data-night=yes] #explore #modes{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:960px) and (max-height:820px){#explore #modes button{padding:4px 6px}}
 </style>
 <main><div class="topbar"><b><i></i>CXL Trace Studio</b><span id="links">离线版</span><div class="switcher" aria-label="体验模式">
 <button id="game">✦　游戏模式</button><button id="anime">▶　动漫模式</button><button id="free">自由探索</button>
@@ -65,23 +236,47 @@ main[data-view=free] #deck{display:block;max-width:800px;margin:auto}
 <nav id="route" aria-label="夜市路线"></nav>
 <div id="deck"><section id="stage">
 <canvas width="760" height="532" aria-label="芯城夜市双 GPU 与双主机内存池动画"></canvas>
-<div id="transport"><button id="pause">暂停动效</button><input id="scrub" type="range" min="0" max="23999" step="1" value="0" aria-label="剧情进度"><span id="elapsed">00 / 24</span><button id="replay">↺ 重播</button></div>
+<div id="transport"><button id="pause">暂停动效</button><input id="scrub" type="range" min="0" max="23999" step="1" value="0" aria-label="剧情进度"><span id="elapsed">00 / 24</span><button id="replay">↺ 重播</button><button id="launch">↻ 重播</button><button id="next">下一事件 →</button></div><nav id="chapters" aria-label="选幕并暂停" title="选择章节后暂停，点击播放动效继续"></nav>
 <div id="subtitles"><b id="speaker"></b><span id="line"></span></div>
 </section>
 <aside id="quest">
 <div id="eyebrow"></div><h2 id="heading"></h2><div id="dots"></div>
 <p id="prompt"></p><div id="answers" role="group" aria-label="选择行动"></div><p role="status" id="feedback"></p>
 <div class="actions"><button id="primary"></button><button id="tip">提示</button></div>
-</aside></div>
+</aside><section id="explore"><strong id="storyName"></strong><nav id="modes"><button id="io">CXL.io · 踩门铃</button><button id="cache">CXL.cache · 拉摇杆</button><button id="mem">CXL.mem · 物流中心</button><button id="coherence">CXL.cache · 地图争夺战</button><button id="pool">CXL.mem · 双城共享仓</button><button id="night" aria-pressed="false">✦ 夜市急送</button><button id="ras">RAS · 灯牌急救</button><button id="plug">热插拔 · 新仓开张</button><button id="dpc">DPC · 断桥救援</button><button id="power">低功耗 · 月下休眠</button><button id="obff">OBFF · 夜市拼单</button><button id="ide">IDE · 密封专列</button><button id="doe">DOE · 月台信箱</button><button id="tdisp">TDISP · 可信通关</button><button id="random">随机轮播</button><button id="shuffle">随机换场 ↗</button></nav><section id="delivery" hidden>
+<button id="backScene">← 返回原场景</button> 
+<strong id="nightTitle"></strong>　<span id="tokens"></span><nav id="orders" aria-label="急送订单"></nav>
+<div id="seals"></div><div id="nightLive"></div><h2 id="nightQuestion"></h2>
+<p id="nightMsg" role="status"></p><div id="nightChoices"></div>
+<button id="nightGo">直达判断点</button> <button id="nightHint">线索 −25</button> <button id="nightReplay">重试本单</button>
+<small>每次判断 100 分，误选或查看线索各扣 25 分，单题最低 25 分。满分三星，300 分起两星。可用 A / B / C 作答。</small></section>
+<div id="play"><section id="opPanel" hidden>
+<label id="portSelect" hidden style="margin-bottom:6px">故障端口 <select id="faultPort"><option value="0">DSP 0 → GPU 0</option><option value="1">DSP 1 → GPU 1</option><option value="2">Root Port → 双 GPU</option></select></label><label>场景分支 <select id="opCase"></select></label>
+<div id="opScope"></div><strong id="opNow"></strong>
+<div id="opActions"><button id="opStart">定位事件</button><button id="opVerify" hidden>首笔验证</button><button id="opTest">试试判断</button></div>
+<div id="opQuiz" hidden><b id="opQuestion"></b><button id="opOpt0"></button><button id="opOpt1"></button><div id="opHint" role="status"></div></div></section><section id="ioSettings" hidden><button id="engineering" role="switch" aria-checked="false">Host 工程模式 <i aria-hidden="true"></i></button>
+<div id="hostOptions" hidden><label>目标设备<select id="endpoint"><option value="0">GPU 0</option><option value="1">GPU 1</option></select></label>
+<label>SMMU 地址模式<select id="translation"><option value="map">IOVA → PA</option><option value="pass">Bypass</option></select></label>
+<output id="hostIds"></output><strong id="hostStatus"></strong><output id="hostField"></output></div></section>
+<section id="poolPanel" hidden><h2>双城共享仓 · 2 GiB</h2>
+<p>选择 CPU，再点一个 Entry 试读。每格 256 MiB，仅归属一台主机。</p>
+<div id="hosts"><button id="cpu0">CPU 0 发起</button><button id="cpu1">CPU 1 发起</button><button id="duet">双路同时读</button> <button id="dispatch">↻ 重播发令</button></div>
+<div id="shelves"></div></section>
+<section id="lab"><label>任务 <select id="cases"></select></label><label>HPA 偏移 <select id="addr"><option value="0">+0x000</option><option value="256">+0x100</option><option value="512">+0x200</option><option value="768">+0x300</option></select></label><label>回程 <select id="order"><option value="0">数据先到</option><option value="1">响应先到</option></select></label><div id="checkRow"><button id="runChecks">运行模型自检</button> <span id="verdict" role="status"></span></div><p id="explain"></p></section> <button id="probe">定位探测</button> <button id="returnLine">定位数据回传</button> <button id="cold">查缓存 · 未命中</button> <button id="warm">查缓存 · 命中</button>  </div><p id="caption"></p></section></div>
+<div id="traceData"><section id="opTrace" hidden>
+<h2><span id="opTitle"></span>　<button id="opCSV">导出 CSV</button></h2>
+<p>点击时间定位。本组默认停在结局，重播可重新开始。每行是剧情观察点，秒数与英文状态名仅用于演示。<span id="opLinkHint">链路列指所选端口的下游物理链路，L0 不代表设备已经可访问。</span><span id="dpcNote" hidden>本例仅在选中端口触发 DPC。Root Port 隔离影响整个交换机子树，不代表每条下游物理链路同时掉线。MRd / CplD 为示例驱动采用的状态验证，非强制协议步骤。</span></p>
+<div style="overflow:auto"><table><thead><tr><th>时间</th><th>事件</th><th>链路</th><th>观察值</th><th id="extraHead" hidden></th><th id="gpu0Head" hidden>GPU 0</th><th id="gpu1Head" hidden>GPU 1</th><th>说明</th></tr></thead><tbody id="opRows"></tbody></table></div></section><section id="deliveryLog" hidden><h2>急送记录 · 本单回放日志</h2>
+<p>时间为每次提交后的剧情秒数。故障演示假设平台能在后续成功通知前停队列。记录包含模拟驱动动作和玩家选择，非硬件抓包。</p>
+<div><table><thead><tr><th>提交</th><th>秒</th><th>事件</th><th>证据与处理</th></tr></thead><tbody id="dispatchLog"></tbody></table></div></section><section id="hostTrace" hidden><h2>Host I/O · 事务跟踪　<button id="hostCSV">导出 14 个事件 · CSV</button></h2>
+<p>点击时间定格。表格同时列出链路事务与主机内部动作，时间为剧情秒数。CplD 行从 DRAM 取数开始，CplD 由根复合体生成。图中仅展开所选 GPU 的本地 HBM。</p>
+<div class="ledgerWrap"><table><thead><tr><th>定位</th><th>动作</th><th>逻辑路径</th><th>地址或标识</th><th>关联字段</th></tr></thead><tbody id="hostRows"></tbody></table></div>
+<p>示例平台预先配置 SQ、CQ、DMA 映射和 MSI-X。BAR0 采用恒等窗口，DMA 使用独立的设备地址空间或直通地址。中断写使用已配置的独立路由，省略 MSI 地址重映射和 Redistributor 内部细节。示例保证结果与 CQE 先于中断可见。地址、SID、DeviceID 和中断号只用于演示。</p></section><section id="poolTrace" hidden><h2>共享仓 · 地址映射与状态</h2><div style="overflow:auto"><table><thead><tr><th>发起方</th><th>本地 HPA</th><th>目标</th><th>LD 内 DPA</th><th>Entry · 归属</th><th>状态</th></tr></thead><tbody id="poolRows"></tbody></table></div>
+<p>两组颜色表示逻辑路径。交换机到内存设备共用一条物理链路。未映射时仅给出本地提示。</p></section><section id="memTrace" hidden><h2>CXL.mem · 事务跟踪</h2><div style="overflow:auto"><table><thead><tr><th>请求</th><th>标识</th><th>HPA</th><th>路径</th><th>DPA</th><th>DRS</th><th>NDR</th><th>状态</th></tr></thead><tbody id="ledger"></tbody></table></div><p id="extra">HDM · 基址 0x100000000 · 双路 256 B 交织 · 设备 DPA 从 0 开始</p></section></div>
 <div id="cinema"><button id="speed">1× 倍速</button><button id="prevEp">← 上一集</button><button id="autoplay">连续播放</button><button id="mix">随机播放</button><button id="nextEp">下一集 →</button></div>
 <div id="note"></div>
-<section id="explore"><strong id="storyName"></strong>
-<div id="play"><nav id="modes"><button id="io">CXL.io · 踩门铃</button><button id="cache">CXL.cache · 拉摇杆</button><button id="mem">CXL.mem · 物流中心</button><button id="coherence">CXL.cache · 地图争夺战</button><button id="pool">CXL.mem · 双城共享仓</button><button id="random">随机轮播</button><button id="shuffle">随机换场 ↗</button></nav><section id="poolPanel" hidden><h2>双城共享仓 · 2 GiB</h2>
-<p>先选发起方，再点一个 Entry 试读。每格代表 256 MiB 容量区间。两个主机共用一台设备，每格只分给一台主机。</p>
-<button id="cpu0">CPU 0 发起</button><button id="cpu1">CPU 1 发起</button><button id="duet">双路同时读</button> <button id="dispatch">↻ 重播发令</button>
-<div id="shelves"></div><div style="overflow:auto"><table><thead><tr><th>发起方</th><th>本地 HPA</th><th>目标</th><th>LD 内 DPA</th><th>Entry · 归属</th><th>状态</th></tr></thead><tbody id="poolRows"></tbody></table></div>
-<p>两组颜色表示逻辑路径。交换机到内存设备共用一条物理链路。未映射时仅给出本地提示。</p></section>
-<section id="lab"><p id="explain" style="color:#edf7fa;font-size:15px;margin-bottom:8px"></p><label>任务 <select id="cases"></select></label><label>HPA 偏移 <select id="addr"><option value="0">+0x000</option><option value="256">+0x100</option><option value="512">+0x200</option><option value="768">+0x300</option></select></label><label>回程 <select id="order"><option value="0">数据先到</option><option value="1">响应先到</option></select></label><div><input type="range" min="0" max="23999" step="1" id="seek" aria-label="回放位置"> <output id="stamp"></output></div><div style="overflow:auto"><table><thead><tr><th>请求</th><th>标识</th><th>HPA</th><th>路径</th><th>DPA</th><th>DRS</th><th>NDR</th><th>状态</th></tr></thead><tbody id="ledger"></tbody></table></div><button id="runChecks">运行模型自检</button> <span id="verdict"></span><p id="extra">HDM · 基址 0x100000000 · 双路 256 B 交织 · 设备 DPA 从 0 开始</p></section><button id="launch">↻ 重播动作</button> <button id="probe">定位探测</button> <button id="returnLine">定位数据回传</button> <button id="cold">查缓存 · 未命中</button> <button id="warm">查缓存 · 命中</button> <button id="next">下一事件 →</button> </div><nav id="chapters" aria-label="选幕并暂停" title="选择章节后暂停，点击播放动效继续"></nav><p id="caption"></p></section></main>
+
+</main>
 <script>
 const canvas=document.querySelector('canvas'),pause=document.querySelector('#pause');let ctx=canvas.getContext('2d');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -252,7 +447,6 @@ function selectMem(){mode=2;bag=[];randomize=false;restart()}
 $('cases').onchange=e=>{demo=e.target.value;selectMem()};
 $('addr').onchange=e=>{offset=Number(e.target.value);selectMem()};
 $('order').onchange=e=>{first=e.target.value==='1';selectMem()};
-$('seek').oninput=e=>{clock=Number(e.target.value);paused=true;refresh()};
 $('cases').innerHTML=Object.entries(profiles).map(([id,name])=>'<option value="'+id+'">'+name+'</option>').join('');
 const poolColors=['#5af7d6','#ffbb65'];
 const slots=Array.from({length:8},(_,i)=>({id:i,owner:i>>2,ld:i>>2,local:i%4}));
@@ -450,19 +644,1058 @@ function pick(){
  if(!bag.length)bag=[0,1,2,3,4].filter(i=>i!==mode);
  probeEntry=null;mode=bag.splice(Math.floor(Math.random()*bag.length),1)[0];
 }
+// CXL.io host path. Event times are presentation time, not bus latency.
+let enhanced=false,endpoint=0,bypass=false;
+// Independent mission state. Failed jobs are retired, never resumed as posted writes.
+const orders=[
+ {name:'灯笼巷',gpu:0,hot:false,fault:'',desc:'跳跳要点亮第一排灯。帮阿卷找到取单路线，核对返回的货箱。'},
+ {name:'琉璃桥',gpu:1,hot:true,fault:'RO',desc:'桥上的灯还没亮。追踪送往 GPU 1 的订单，查出成品为何进不了仓库。'},
+ {name:'钟楼广场',gpu:0,hot:false,fault:'INVALID',desc:'最后一箱烟花没有入库。读懂页表线索，别把另一台 GPU 的货箱交给跳跳。'}
+];
+let run,previousIO,medals=[0,0,0];
+try{const m=JSON.parse(localStorage.getItem('cxl.night.41'));if(Array.isArray(m)&&m.length===3&&m.every(x=>Number.isInteger(x)&&x>=0&&x<=3))medals=m}catch{}
+let courier=false,nightBookmark=null;
+const inNight=()=>view==='free'&&courier;
+function sceneMenu(active){
+ courier=active;
+ root.setAttribute('data-night',active?'yes':'no');
+ $('delivery').hidden=$('deliveryLog').hidden=!active;
+ $('night').setAttribute('aria-pressed',String(active));
+ $('night').textContent=active?'✦ 夜市急送':nightBookmark?'✦ 继续急送':'✦ 夜市急送';
+ $('scrub').disabled=active;
+ $('explore').scrollTop=0;
+ $('actTitle').textContent=active?'· 自由探索 / 夜市急送':'· 自由探索';
+ const short=['踩门铃','拉摇杆','物流中心','地图争夺战','双城共享仓'];
+ protocols.forEach((id,i)=>{
+  const b=$(id);
+  if(!b.fullName)b.fullName=b.textContent;
+  b.textContent=active?short[i]:b.fullName;
+  b.setAttribute('aria-pressed',String(!active&&mode===i))
+ })
+}
+function leaveDelivery(resume){
+ if(!inNight())return;
+ nightBookmark={clock,paused};
+ ({mode,endpoint,bypass,clock,paused,randomize,phase}=previousIO);
+ hostIndex=-1;sceneMenu(false);
+ if(resume){syncMode();refresh()}
+}
+$('backScene').onclick=()=>leaveDelivery(true);
+$('night').onclick=()=>{
+ if(view!=='free'||inNight())return;
+ previousIO={mode,endpoint,bypass,clock,paused,randomize,phase};
+ sceneMenu(true);
+ $('opTrace').hidden=$('poolTrace').hidden=$('memTrace').hidden=$('hostTrace').hidden=true;
+ phase='night';mode=0;randomize=false;bypass=false;
+ if(!nightBookmark){nightStart(0);return}
+ endpoint=run.gpu;hp=hostPlan(endpoint,false);hostIndex=-1;
+ clock=nightBookmark.clock;paused=nightBookmark.paused||reduce.matches||run.ask||run.won;
+ refresh()
+};
+function logNight(op,msg){
+ run.log.push([run.retry?2:1,(clock/1000).toFixed(2),op,msg]);
+ const row=document.createElement('tr');
+ for(const s of run.log.at(-1)){const c=document.createElement('td');c.textContent=s;row.appendChild(c)}
+ $('dispatchLog').appendChild(row)
+}
+function nightScore(){
+ $('tokens').textContent='★ '+medals.reduce((a,b)=>a+b,0)+' / 9　·　'+run.points+' 分';
+ Array.from($('orders').children).forEach((b,i)=>{b.textContent=(i+1)+' '+orders[i].name+' '+(medals[i]?'★'+medals[i]:'');b.setAttribute('aria-pressed',String(run.id===i))});
+ $('seals').textContent=['取单','验货','入库','签收'].map((s,i)=>(i<run.done?'✓ ':'○ ')+s).join('　')
+}
+function nightStart(id){
+ const o=orders[id];run={...o,id,done:0,miss:0,points:0,retry:false,ask:false,won:false,log:[],last:-1,help:false,tried:0};
+ endpoint=o.gpu;bypass=false;mode=0;randomize=false;clock=0;paused=reduce.matches;hp=hostPlan(endpoint,false);hostIndex=-1;
+ $('dispatchLog').replaceChildren();$('nightChoices').replaceChildren();
+ $('nightTitle').textContent=o.name+' · 第 '+(id+1)+' 单';
+ $('nightMsg').textContent=o.desc;$('nightQuestion').textContent='从门铃追到签收，集齐四枚印章。';
+ $('nightHint').hidden=true;$('nightGo').textContent='直达判断点 →';
+ $('nightReplay').textContent='重试本单';
+ nightScore();nightUpdate();refresh()
+}
+function nightQuestions(){
+ const tag=hp.rid+' / 2A',other=(endpoint?'02':'03')+':00.0 / 2A';
+ const fault=run.fault;
+ return [
+  ['取单 · 哪条路能找到任务？',run.hot?'IOTLB 命中，缓存项有效且允许读。':'IOTLB 未命中，SQ 页表项有效且允许读。',
+   ['用缓存翻译并核对读权限','查询页表，再核对读权限','直接按缺页故障终止'],run.hot?0:1,'未命中只说明缓存里找不到映射。有效的缓存命中可省去查表。'],
+  ['验货 · 哪个 CplD 属于这台 GPU？','MRd 记录　RID '+hp.rid+' / Tag 2A / 64 B',
+   [other,tag,hp.rid+' / 2B'],1,'本例只有一笔 64 B 读取。Requester ID 和 Tag 必须同时匹配。'],
+  fault?['入库 · 写请求被拦截，如何修复？','写入 '+hp.bus(1)+'　·　'+(fault==='RO'?'PTE 有效，R=1，W=0':'PTE 无效，未映射')+'。本例已停队列并终止旧任务。',
+   ['修正已映射结果页的写权限','为缺失的结果页建立授权映射','跳过写回，直接发送 MSI-X'],fault==='RO'?0:1,'有效但只读要修正权限，缺少有效条目要先建立映射。两种修复均需同步后提交新任务。']:
+   ['入库 · 现在可以报喜了吗？','结果已经写入 DRAM，完成队列仍为空。',['等待 MWr 的 Cpl','立即点亮庆祝礼花','先写 CQE，按顺序通知 CPU'],2,'本例以完成队列为准。Posted Write 不会返回正常的 Cpl。'],
+  ['签收 · CPU 收到 IRQ，如何验收？','LPI '+(8192+endpoint)+' 已送达，目标是 GPU '+endpoint+' 的本次订单。',['看到 IRQ 就回收所有缓冲区','核对本单 CQE，再按同步规则读结果','重新写入门铃启动同一任务'],1,'中断提醒 CPU 检查完成队列。确认任务标识、状态与数据可见性后才能签收。']
+ ]
+}
+function nightAsk(){
+ run.ask=true;paused=true;run.tried=0;run.help=false;
+ const [title,clue,options,correct]=nightQuestions()[run.done];
+ $('nightQuestion').textContent=title;$('nightMsg').textContent=clue;$('nightChoices').replaceChildren();
+ $('explore').scrollTop=0;
+ $('nightHint').hidden=false;$('nightGo').hidden=true;$('nightHint').disabled=false;
+ const ids=[0,1,2];
+ for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}
+ run.keys=ids;run.answer=correct;
+ ids.forEach((v,i)=>{
+  const b=document.createElement('button');b.textContent='ABC'[i]+'　'+options[v];b.onclick=()=>nightChoose(i,b);
+  $('nightChoices').appendChild(b)
+ })
+}
+function nightChoose(i,b){
+ if(!run.ask||b.disabled)return;
+ const q=nightQuestions()[run.done],v=run.keys[i];
+ if(v!==run.answer){
+  run.miss++;run.tried++;b.disabled=true;logNight('选择未通过',q[2][v]);
+  $('nightMsg').textContent=q[1]+' '+['检查缓存命中状态，不要把未命中当成缺页。','比对冒号前的总线号和最后的 Tag。','核对映射是否存在、能否写入，以及 CQE 是否可见。','先找出能证明本单成功的记录。'][run.done];return
+ }
+ const award=Math.max(25,100-25*run.tried-(run.help?25:0));
+ run.points+=award;run.ask=false;run.done++;logNight('盖章 +'+award,q[2][v]);nightScore();
+ $('nightChoices').replaceChildren();$('nightHint').hidden=true;$('nightGo').hidden=false;
+ $('nightQuestion').textContent='盖章成功　+'+award;$('nightMsg').textContent=q[4];
+ if(run.done===4)logNight('CQ LOAD','确认本单完成状态，读取结果');
+ if(run.done===1){
+  if(!run.hot)logNight('PTW','查表 · SQ 页面允许读');
+  logNight('DMA READ',hp.bus(0)+' → '+hp.phys(0))
+ }
+ if(run.done===3&&run.fault){
+  logNight('RECOVERY','队列已停，修复授权映射，完成必要的失效与同步。');
+  run.retry=true;clock=0;hostIndex=-1;run.last=-1;
+  $('nightQuestion').textContent='仓门修复 · 第 2 次发车';
+  $('nightMsg').textContent='保留第一次失败记录。模拟驱动已完成映射同步，重新提交新任务。'
+ }
+ paused=reduce.matches;nightUpdate();refresh()
+}
+function nightLimit(){return [6320,9700,run.fault?16900:16990,23000,23999][run.done]}
+function nightUpdate(){
+ if(run.ask||run.won)return;
+ clock=Math.min(clock,nightLimit());
+ const t=clock/1000;
+ const current=hp.rows.reduce((k,r,i)=>r.at<=t?i:k,0);
+ for(let k=run.last+1;k<=current;k++){
+  const row=hp.rows[k];
+  if(k===13&&run.done===3){logNight('IRQ','LPI 已送达，等待检查 CQE');break}
+  if(k===3){
+   logNight('IOTLB',run.hot?'Hit · Read allowed':'Miss · 需要查表');
+   if(run.done===0){run.last=3;break}
+   if(!run.hot)logNight('PTW','SQ 页面有效，允许读')
+  }
+  if(k===8&&run.fault&&!run.retry)logNight(run.fault==='RO'?'PERMISSION FAULT':'TRANSLATION FAULT',hp.bus(1)+' · 拒绝写入，本单停止，无成功 CQE / MSI-X');
+  else logNight(row.op,row.title+' · '+row.field+' · '+row.key)
+ }
+ run.last=current;
+ $('nightGo').hidden=false;$('nightGo').textContent=run.done===4?'查看成绩 →':'直达判断点 →';
+ if(clock<nightLimit())return;
+ if(run.done<4){nightAsk();return}
+ paused=true;run.won=true;
+ const rating=run.points===400?3:run.points>=300?2:1;
+ medals[run.id]=Math.max(medals[run.id],rating);
+ try{localStorage.setItem('cxl.night.41',JSON.stringify(medals))}catch{}
+ nightScore();logNight('DELIVERED',run.points+' / 400');
+ $('nightQuestion').textContent='★'.repeat(rating)+'　'+run.name+' 已亮灯';
+ $('nightMsg').textContent='本单 '+run.points+' / 400 分，误选 '+run.miss+' 次。'+(run.retry?'你保住了故障现场，并让新任务安全抵达。':'四枚印章已集齐。');
+ $('nightGo').textContent=run.id===2?'再跑第一单':'下一单 →'
+}
+function nightForward(){
+ if(run.won){nightStart((run.id+1)%3);return}
+ if(run.ask)return;
+ const stop=nightLimit();
+ for(const r of hp.rows)if(r.at*1000>clock&&r.at*1000<stop){clock=r.at*1000;nightUpdate()}
+ clock=stop;nightUpdate();refresh()
+}
+$('nightGo').onclick=nightForward;
+$('nightReplay').onclick=()=>nightStart(run.id);
+$('nightHint').onclick=()=>{
+ if(!run.ask||run.help)return;
+ run.help=true;$('nightHint').disabled=true;const q=nightQuestions()[run.done];$('nightMsg').textContent=q[1]+' '+q[4]
+};
+orders.forEach((o,i)=>{const b=document.createElement('button');b.onclick=()=>nightStart(i);$('orders').appendChild(b)});
+function nightFrame(t){
+ const ix=hp.rows.reduce((k,r,i)=>r.at<=t?i:k,0);
+ const stop=run.fault&&!run.retry&&ix===8;
+ const reading=ix===3;
+ const row=hp.rows[ix];
+ if(ix===6)hp.rows[ix]={...row,key:'Job 0'+(run.id+1)};
+ if(ix===13&&run.done===3)hp.rows[ix]={...row,op:'IRQ ARRIVED',route:['its','cpu'],key:'LPI '+(8192+endpoint),field:'CHECK CQE?'};
+ 
+ if(stop||reading){
+  const walk=reading&&!run.hot&&t>=6.35&&t<7;
+  const op=stop?'WRITE BLOCKED':walk?'PAGE TABLE WALK':t<7?(run.hot?'IOTLB HIT':'IOTLB MISS'):'DMA READ';
+  const route=stop||reading&&t<6.35?['io','mmu']:walk?['mmu','pt']:t<7?['io','mmu']:['mmu','ram'];
+  hp.rows[ix]={...row,op,route,key:stop?(run.fault==='RO'?'VALID  /  R--':'PTE INVALID'):hp.sid+'   /   '+(walk?'PTE READ':run.hot?'HIT':'MISS'),field:stop?hp.bus(1):t<7?hp.bus(0):row.field};
+ }
+ hostScene(t);hp.rows[ix]=row;
+ if(reading||stop){
+  ctx.save();const c=stop?'#ff8390':'#79e3ff';
+  ctx.fillStyle='#0d203e';ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.beginPath();ctx.roundRect(320,235,105,55,10);ctx.fill();ctx.stroke();
+  ctx.fillStyle=c;ctx.font='bold 13px monospace';ctx.textAlign='center';
+  ctx.fillText(stop?'BLOCKED':t<6.35?'IOTLB':run.hot?'TLB HIT':'PAGE TABLE',372,257);
+  ctx.fillText(stop?'NO COMMIT':t<6.35?run.hot?'HIT':'MISS':run.hot?'R ✓':'PTE · R ✓',372,277);
+  if(stop){path('M154 248 V280',null,c,6);path('M143 253 L165 275 M165 253 L143 275',null,'#ffe1bc',3)}
+  ctx.restore()
+ }
+ ctx.save();
+ // A festival parcel distinguishes the current order from the idle endpoint.
+ const ink=['#ffba52','#6ae9fc','#ff89b3'][run.id];
+ const fx=568,fy=270+2*Math.sin(5*t);
+ ctx.fillStyle='#121e3b';ctx.fillRect(530,234,76,79);
+ ctx.fillStyle=ink;ctx.textAlign='center';ctx.font='bold 12px monospace';ctx.fillText('JOB 0'+(run.id+1),fx,249);
+ ctx.fillStyle=stop?'#ff757c':ink;ctx.fillRect(fx-14,fy-9,28,21);ctx.fillRect(fx-16,fy-12,32,6);
+ ctx.fillStyle='#fff1cd';ctx.fillRect(fx-2,fy-12,4,24);
+ ctx.font='bold 11px monospace';ctx.fillText(stop?'STOP':run.retry?'RETRY 02':'RUN 01',fx,303);
+ for(let j=0;j<4;j++){
+  const x=308+j*44,y=12,c=j<run.done?'#ffd379':'#52678d';
+  if(j<run.done)glow(x,y,20,'#ffae5577');
+  oval(x,y,10,8,c);path('M'+x+' 20 v5',null,c,2);
+  ctx.fillStyle='#101735';ctx.font='bold 11px monospace';ctx.textAlign='center';ctx.fillText(j<run.done?'✓':j+1,x,y+4)
+ }
+ ctx.restore()
+}
+
+function hostActive(){return view==='free'&&!inNight()&&mode===0&&enhanced}
+function hostPlan(g,direct){
+ const hex=n=>'0x'+n.toString(16).toUpperCase();
+ const rid='0'+(2+g)+':00.0',sid=hex(0x40+g),gpu='GPU '+g;
+ const phys=n=>hex(0x120000000+g*0x1000000+n*4096);
+ const bus=n=>direct?phys(n):hex(0x40000000+n*4096);
+ const xlate=n=>direct?'Bypass · PA '+phys(n):bus(n)+' → '+phys(n);
+ const read='Tag 2A · 64 B',db=hex(0x90001000+g*0x1000000);
+ const rows=[];
+ function ev(at,op,route,title,info,field='—',key='—'){
+  rows.push({at,op,route:route.split(' '),title,info,field,key})
+ }
+ ev(0,'SQ STORE','cpu ram','发布任务','小兔写入 64 B 描述符，确保队列内容先于门铃对设备可见。',phys(0),'SQ[0]');
+ ev(2,'MWr','cpu io rp sw gpu','门铃发令','CPU 写入 '+gpu+' 的 BAR 门铃。Posted Write 不等待 Cpl，也不代表计算完成。','BAR0 + 0x1000 · '+db,'Tail = 1');
+ ev(4,'MRd','gpu sw rp io','请求描述符',gpu+' 从预设的 SQ 基址取任务，交换机向上游转发读取请求。',bus(0),read);
+ ev(6,'DMA READ','io mmu ram',direct?'直通读取':'翻译读地址',direct?'本例设备使用直通 DMA 地址，无页表翻译。':'平台将 RID 映射到 SID，SMMU 检查读权限并把 IOVA 转为 PA。',xlate(0),'SID '+sid);
+ ev(8,'CplD','ram io rp sw gpu','描述符返回','主机读取 DRAM 后，由根复合体返回 CplD。设备按 Requester ID 和 Tag 匹配未完成的 MRd。',rid,read);
+ ev(10,'HBM READ','gpu hbm','取本地图案','小浣熊拿到描述符，从本地 HBM 取图案。此段不占用 CXL.io 链路。','HBM '+g,'Local');
+ ev(12,'EXEC','hbm gpu','GPU 执行','图案进入计算单元，背景灯光秀演示 GPU 执行效果。CPU 等待中断，任务结果尚未写回。',gpu,'Job 01');
+ for(const [n,at,what,size] of [[1,14,'结果','64 B'],[2,17,'完成队列','16 B']]){
+  ev(at,'MWr','gpu sw rp io','写回'+what,gpu+' 发出 DMA Posted Write，写入主机'+what+'。不产生 Cpl。',bus(n),size+' · '+rid);
+  ev(at+1.5,'DMA WRITE','io mmu ram',direct?'直通写入':'翻译写地址',direct?'按直通地址更新'+what+'。':'按 SID 选择地址空间，检查写权限，再将'+what+'写入主机内存。',xlate(n),'SID '+sid)
+ }
+ ev(20,'MSI-X','gpu sw rp io its','投递中断写','本例结果和 CQE 已可见。设备使用已配置的 MSI-X 表项发出独立的中断写。','MSI doorbell · EventID '+(32+g),'Vector 0');
+ ev(22,'LPI','its cpu','投递 LPI','ITS 按 DeviceID 和 EventID 映射 LPI，经 Redistributor 投递至目标 CPU。','DeviceID '+hex(0x200+g*256),'LPI '+(8192+g));
+ ev(23,'CQ LOAD','cpu ram','CPU 收到 IRQ','中断处理程序检查 CQE，按队列同步规则读取结果。夜市亮灯！',phys(2),'CQ[0]');
+ return {rows,rid,sid,gpu,phys,bus,direct}
+}
+let hp=hostPlan(0,false),hostIndex=-1;
+const hostJump=[1.85,6.7,12.6,20.8];
+$('hostCSV').onclick=()=>{
+ const lines=[['time_s','GPU','mode','operation','logical_path','address_or_id','context','description'],...hp.rows.map(r=>[r.at,hp.gpu,hp.direct?'Bypass':'Translate',r.op,r.route.map(k=>hostNames[k]).join(' -> '),r.field,r.key,r.info])];
+ const csv=lines.map(row=>row.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n');
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
+ a.download='CXL_IO_GPU'+endpoint+(bypass?'_bypass':'_translated')+'.csv';
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+};
+function hostSync(){
+ const active=hostActive();
+ $('ioSettings').hidden=mode!==0||view!=='free';
+ $('hostOptions').hidden=$('hostTrace').hidden=!active;
+ $('engineering').setAttribute('aria-checked',String(enhanced));
+ $('endpoint').value=String(endpoint);$('translation').value=bypass?'pass':'map';
+ if(!active)return;
+ hp=hostPlan(endpoint,bypass);hostIndex=-1;
+ $('hostRows').innerHTML=hp.rows.map((r,i)=>'<tr><td><button data-index="'+i+'">'+r.at.toFixed(1)+' s</button></td><td>'+r.op+'</td><td>'+r.route.map(k=>hostNames[k]).join(' → ')+'</td><td>'+r.field+'</td><td>'+r.key+'</td></tr>').join('');
+ $('hostIds').textContent='RID '+hp.rid+'   /   SID '+hp.sid+'   /   '+(bypass?'Bypass':'IOVA → PA');
+}
+function hostReset(){randomize=false;bag=[];restart()}
+$('engineering').onclick=()=>{enhanced=!enhanced;hostReset()};
+$('endpoint').onchange=e=>{endpoint=Number(e.target.value);hostReset()};
+$('translation').onchange=e=>{bypass=e.target.value==='pass';hostReset()};
+$('hostRows').onclick=e=>{
+ const b=e.target.closest('button[data-index]');if(!b||!hostActive())return;
+ clock=hp.rows[Number(b.dataset.index)].at*1000+150;paused=true;refresh()
+};
+const hostNames={pt:'Page table',cpu:'CPU',io:'IO Bridge',rp:'Root Port',sw:'CXL SW',gpu:'GPU',hbm:'HBM',mmu:'SMMU',ram:'DRAM',its:'GIC ITS'};
+function hostScene(t){
+ const ix=hp.rows.reduce((k,r,i)=>r.at<=t?i:k,0),r=hp.rows[ix],q=(t-r.at)/((hp.rows[ix+1]?.at||24)-r.at);
+ const gold='#ffce69',mint='#5af4d3',blue='#79cfff',violet='#c19aff',pink='#ff98c1';
+ const color=ix<2?gold:ix<5?blue:ix<7?violet:ix<11?mint:pink;
+ if(ix!==hostIndex){
+  hostIndex=ix;
+  $('hostStatus').textContent=(ix+1)+' / '+hp.rows.length+'　'+r.title+' · '+r.op;
+  $('hostField').textContent=r.field+'  /  '+r.key;
+  $('caption').textContent=r.info;
+  Array.from($('hostRows').children).forEach((tr,i)=>tr.setAttribute('aria-current',String(i===ix)))
+ }
+ const pos={pt:[372,263],cpu:[77,148],io:[234,148],rp:[375,148],sw:[503,148],gpu:[658,148],ram:[77,263],mmu:[234,263],its:[375,338],hbm:[658,263]};
+ const joints={'ram-io':[[148,213],[234,213]],'io-its':[[305,210],[305,338]],'its-cpu':[[21,338],[21,201],[77,201]],'sw-spare':[[503,338]]};
+ function segment(a,b){return [pos[a],...(joints[a+'-'+b]||[]),pos[b]]}
+ function label(x,y,str,c,size=14,max=740){
+  ctx.fillStyle=c;ctx.textAlign='center';ctx.font='bold '+size+'px monospace';ctx.fillText(str,x,y,max)
+ }
+ function card(x,y,w,h,bg,c){
+  ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,9);ctx.fillStyle=bg;ctx.fill();ctx.strokeStyle=c;ctx.lineWidth=1.4;ctx.stroke()
+ }
+ ctx.save();
+ card(222,241,430,271,'#0b1b36df','#3c6389');
+ card(594,241,306,271,'#121735ce','#443c70');
+ label(231,119,'HOST SoC',blue,11);label(538,123,'CXL FABRIC',violet,12);
+ pos.spare=[658,338];
+ for(const edge of ['cpu-io','io-rp','rp-sw','sw-gpu','cpu-ram','io-mmu','mmu-ram','ram-io','io-its','its-cpu','gpu-hbm','sw-spare'])bridge(segment(...edge.split('-')));
+ const route=[pos[r.route[0]]];
+ for(let i=1;i<r.route.length;i++)route.push(...segment(r.route[i-1],r.route[i]).slice(1));
+ const line='M'+route.map(v=>v.join(' ')).join(' L');
+ path(line,null,color,3);
+ const open=r.route.includes('mmu');
+ for(const [k,n,sub,c,w] of [
+  ['cpu','CPU',ix>=13?'IRQ ✓':ix>=1?'WAIT IRQ':'SQ PREP',gold,106],
+  ['io','IO Bridge',ix===1?'MMIO':ix===11?'MSI':'Host I/O',blue,119],
+  ['rp','CXL RP','Root Port',blue,98],
+  ['ram','DRAM',ix>=11?'CQE ✓':ix>=9?'DATA ✓':ix>=1?'SQ ✓':'SQ',mint,104],
+  ['mmu','SMMU',inNight()&&r.op==='WRITE BLOCKED'?'FAULT':inNight()&&ix===3&&t<7?'LOOKUP':bypass?'BYPASS':open?ix===3?'READ ✓':'WRITE ✓':'IOVA → PA',mint,117],
+  ['its','GIC ITS',ix>=12?'LPI '+(8192+endpoint):'MSI ROUTE',pink,108]
+ ]){
+  const [x,y]=pos[k],on=r.route.includes(k);
+  card(x,y,w,51,on?'#233956':'#10213e',on?color:'#486285');
+  label(x,y-3,n,c,16);label(x,y+16,sub,on?'#ffffff':'#afc2da',12)
+ }
+ for(const [k,n,c,scale,layers] of [['sw','CXL SW',violet,.75,2],['gpu','GPU '+endpoint,mint,.9,2],['hbm','HBM '+endpoint,gold,.85,2],['spare','GPU '+(1-endpoint),blue,.7,1]]){
+  ctx.save();ctx.translate(...pos[k]);ctx.scale(scale,scale);if(k==='spare')ctx.globalAlpha=.46;
+  chip(0,0,layers,n,c,r.route.includes(k)?(t*2)%1:-1);ctx.restore()
+ }
+ label(546,215,'CXL.io',violet,13);label(593,355,'IDLE','#94a6cb',11);
+ label(154,364,ix>=11?'SQ ✓   DATA ✓   CQ ✓':ix>=9?'SQ ✓   DATA ✓   CQ –':ix>=1?'SQ ✓   DATA –   CQ –':'SQ –   DATA –   CQ –',mint,13);
+ const p=inNight()&&ix===13&&run.done===3?1:inNight()&&ix===3?ease(t<6.35?(t-6)/.35:t<7?run.hot?1:(t-6.35)/.65:(t-7)):ease(q*1.12);
+ for(let i=1;i<=5;i++){const [tx,ty]=point(route,p-i*.013);dot(tx,ty,4-i*.55,color)}
+ const [x,y]=point(route,p);
+ glow(x,y,20,color);dot(x,y,7,color);dot(x,y,3,'white');
+ const [ax,ay]=point(route,Math.min(1,p+.012)),[bx,by]=point(route,Math.max(0,p-.012));
+ ctx.save();ctx.translate(x,y);ctx.rotate(Math.atan2(ay-by,ax-bx));path('M9 -5L17 0L9 5Z',color);ctx.restore();
+ function actor(x,bunny,jump,celebrate){
+  ctx.save();ctx.translate(x,116);ctx.scale(.66,.66);rider(0,0,bunny,t,jump,celebrate,true,bunny&&t>2&&t<22?t:0);ctx.restore()
+ }
+ oval(77,119,18,4,t>=2?mint:gold);actor(77,true,t<2?36*Math.sin(Math.PI*t/2):t>=23&&(!inNight()||run.done===4)?20*Math.abs(Math.sin((t-23)*5)):0,t>=23&&(!inNight()||run.done===4));
+ actor(655,false,t>=10&&t<14?14*Math.abs(Math.sin(t*5)):0,t>=20);
+ if(t>=23&&(!inNight()||run.done===4)){burst(151,71,(t-23)/.85,gold);burst(575,75,(t-23.18)/.8,mint)}
+ card(374,59,404,48,'#091429ef',color);
+ label(374,56,r.op+'   ·   '+r.route.map(k=>hostNames[k]).join(' → '),color,14,384);
+ label(374,74,r.key,'#dceaff',13,380);
+ label(380,401,r.field+'    |    GPU '+endpoint+(open?'    |    '+(bypass?'BYPASS':'SID '+hp.sid):''),color,15,725);
+ ctx.fillStyle=color;ctx.fillRect(12,413,736*t/24,3);ctx.restore()
+}
+
+// Event-driven teaching snapshots. Text labels are observation points, not wire opcodes.
+const labOps=[
+ ['ras','RAS · 灯牌急救',['读取','判错','处置','复核'],[
+ ['ECC 可纠正','纠正成功后还要做什么？','记录可纠正事件，继续使用已纠正数据','立刻隔离整条链路','本例 ECC 已纠正数据，平台保留计数和地址供趋势分析。',[
+ 'MemRd|READ|跳跳向 Type 3 仓库请求灯牌图案。|>',
+ 'ECC CHECK|CHECK|设备检查介质数据，发现单比特错误。',
+ 'CORRECT|CE|本例 ECC 成功纠正，原始错误值不交付。|!',
+ 'CE LOG|CE +1|记录 DPA、错误类型与纠正计数。|!',
+ 'MemData|VALID|返回已纠正的数据，未标记 Poison。|<',
+ 'RESP|COMPLETE|本例所需响应已收齐，允许使用数据。|<',
+ 'MONITOR|WATCH|维护程序检查同一区域的历史错误计数。',
+ 'READY|VALID|灯牌恢复，链路和其余介质保持可用。|+']],
+ ['不可纠正 · Poison','收到带 Poison 的数据，能点亮灯牌吗？','禁止正常消费并定位受影响地址','收到数据就按成功处理','错误数据即使抵达，也不能当成有效数据交付。',[
+ 'MemRd|READ|跳跳取回灯牌图案，读请求 Tag 0x32。|>',
+ 'ECC CHECK|CHECK|设备发现超出纠错能力的介质错误。',
+ 'MEDIA UE|UE|本例记录不可纠正错误，DPA 0x1200。|!',
+ 'MemData|POISON|数据携带 Poison 返回，不能当作普通成功读取。|p',
+ 'BLOCK USE|INVALID|阻止正常消费，保留地址和错误上下文。|!',
+ 'REPORT|RAS LOG|示例平台将事件关联到受影响的 HPA。|!',
+ 'QUARANTINE|OFFLINE|本例 OS 隔离受影响页面，其他页面仍在线。|!',
+ 'DEGRADED|NO FILL|故障页未修复。链路仍为 L0，未触发 DPC。|!']],
+ ['后台巡检 · 提前隔离','巡检发现坏行但没有主机读请求，应发 CplD 吗？','记录介质事件并安排隔离','主动返回一笔 CplD','巡检是内部维护，不凭空生成读完成。',[
+ 'IDLE|ONLINE|主机没有对该行发起读取。',
+ 'SCRUB|SCAN|本例支持后台介质巡检。',
+ 'MEDIA UE|UE|巡检发现不可纠正行，标记受影响范围。|!',
+ 'EVENT LOG|DPA 2400|设备记录事件，等待平台读取。|!',
+ 'GET EVENT|REPORT|平台读取事件记录，未发生用户读取。|<',
+ 'MAP DPA|LOCATE|按当前区域和交织配置反查受影响的主机地址。',
+ 'RETIRE|OFFLINE|示例 OS 成功下线受影响页面。|!',
+ 'MONITOR|ISOLATED|其他地址继续服务，坏页保持隔离。|!']]
+ ]],
+ ['plug','热插拔 · 新仓开张',['申请','检查','配置','验收'],[
+ ['有序拔出','何时可以允许物理拔出？','内存下线、访问排空、解绑定并完成断电许可后','看到拔出请求就直接断电','本例是支持热插拔的独立单设备区域，采用平台协同移除流程。',[
+ 'ONLINE|ONLINE|独立 Type 3 仓库作为系统内存使用。|>',
+ 'EJECT REQUEST|PENDING|操作员请求拔出，插槽仍有电。',
+ 'MIGRATE|DRAIN|停止新分配，迁移可移动页面。',
+ 'OFFLINE|OFFLINE|系统内存块下线成功，仍须拆除访问路径。',
+ 'QUIESCE|DRAINED|同步缓存并排空相关访问，确认无使用者。',
+ 'UNBIND|UNMAPPED|撤销区域和解码映射，按平台顺序解绑设备。',
+ 'POWER OFF|SAFE|热插拔控制器完成断电，允许拔出。|s',
+ 'REMOVED|EMPTY|设备物理离开，槽位空闲。|x']],
+ ['页面占用 · 拒绝拔出','仍有不可迁移页，下一步是什么？','保留供电，查找占用者','强制删除解码并断电','下线失败时不能假定设备已安全移除。',[
+ 'ONLINE|ONLINE|仓库正提供系统内存。|>',
+ 'EJECT REQUEST|PENDING|申请移除，启动内存下线检查。',
+ 'MIGRATE|DRAIN|尝试迁移页面。',
+ 'PINNED PAGE|BUSY|发现仍被固定的页面，无法全部迁移。|!',
+ 'OFFLINE FAIL|EBUSY|平台拒绝下线本例内存块。|!',
+ 'ABORT EJECT|POWER ON|保留设备和映射，禁止物理拔出。|!',
+ 'OWNER CHECK|PINNED|定位相关持有者，等待解除引用。|!',
+ 'RETRY LATER|NOT SAFE|需释放固定页并重新申请移除。|!']],
+ ['热添加 · 容量上线','链路训练完成，能直接分配页面吗？','先枚举、配置区域并完成内存上线','链路 L0 即可直接访问所有容量','能发现设备与能分配内存是不同阶段。',[
+ 'EMPTY SLOT|EMPTY|本例平台预留地址窗口和热插槽资源。|x',
+ 'INSERT|PRESENT|检测到新设备，尚未供电。|s',
+ 'POWER ON|TRAINING|上电并训练链路，等待设备就绪。|t',
+ 'ENUMERATE|DISCOVER|链路进入 L0，通过 CXL.io 枚举 Type 3。',
+ 'PROBE|BOUND|驱动读取容量和可用解码能力。',
+ 'HDM SETUP|MAPPED|建立独立区域并提交所需 HDM Decoder。',
+ 'ONLINE|ONLINE|本例按系统内存策略完成内存块上线。',
+ 'TEST READ|VALID|对新区域进行一次可用性验证。|>']]
+ ]],
+ ['dpc','DPC · 断桥救援',['运行','隔离','复位重训','恢复验证'],[
+ ['触发隔离 · 恢复成功','端口已经隔离，如何处理旧任务？','冻结队列并核对旧任务状态','直接把旧的写请求全部重放','旧写可能已部分生效，恢复后先核对状态再放行。'],
+ ['链路恢复失败','重训失败，还能恢复队列吗？','保持停用，等待维护','向不可达设备发送门铃','本例端口仍不可用，不能假定操作成功。'],
+ ['对照 · AER 可纠正','可纠正错误一定导致 DPC 吗？','本例仅记录并监测','每次都必须触发 DPC','AER 报错和 DPC 触发条件应分别判断。']
+ ]],
+ ['power','低功耗 · 月下休眠',['空闲','协商','唤醒','传输'],[
+ ['ASPM L1 · 主机唤醒','PHY 回到 L0 就能立即交换协议数据吗？','还要等相关 vLSM 退出 L1','可以无条件发送','本例经过完整 Phase 3，退出时先恢复 PHY，再恢复相关协议接口。',[
+ 'TRANSFER|ACTIVE|已启用 ASPM L1，目标是交换机与设备之间的链路。|>',
+ 'IDLE|QUIET|业务空闲，各接口满足本例进入条件。',
+ 'PHASE 1|AGREE|本例协商允许进入低功耗。',
+ 'PHASE 2|vLSM L1|相关协议接口完成 L1 协调，暂停正常传输。|v',
+ 'PHASE 3|PHY L1|物理链路进入 L1，设备仍供电。|z',
+ 'HOST WAKE|EXIT|上游侧有新请求，先唤醒物理链路，请求暂存。|w',
+ 'PHY L0|WAIT vLSM|PHY 回到 L0，等待相关协议接口退出 L1。|v',
+ 'RESUME|ACTIVE|目标接口已恢复，放行暂存请求。|>']],
+ ['ASPM L1 · 设备唤醒','设备侧能否发起退出？','可以，先请求恢复链路','只能等待 CPU 访问','链路任一端均可发起退出，唤醒请求不等于已经发送数据。',[
+ 'TRANSFER|ACTIVE|设备在已配置 ASPM 的链路上工作。|<',
+ 'IDLE|QUIET|业务进入空闲。',
+ 'PHASE 1|AGREE|本例各接口具备进入条件。',
+ 'PHASE 2|vLSM L1|协议接口完成 L1 协调。|v',
+ 'PHASE 3|PHY L1|PHY 进入 L1。|z',
+ 'DEVICE WAKE|EXIT|设备侧向本地链路逻辑请求退出，暂存业务。|w',
+ 'PHY L0|WAIT vLSM|等待 ARB/MUX 相关接口就绪。|v',
+ 'RESUME|ACTIVE|接口恢复，设备发出暂存的上行请求。|<']],
+ ['忙碌分支 · 暂缓进入','仍有业务接口未就绪，能进入物理 L1 吗？','等待就绪，暂留 L0','强制关闭物理链路','本例在进入前检查到业务繁忙，未开始完整的低功耗切换。',[
+ 'TRANSFER|ACTIVE|下游链路承载业务。|>',
+ 'IDLE CHECK|PENDING|控制器采样空闲条件。',
+ 'BUSY|OUTSTANDING|仍有业务待处理。|!',
+ 'DEFER|L0|示例策略暂缓进入，相关协议接口仍处于活动状态。',
+ 'DRAIN|ACTIVE|继续处理已发事务。|<',
+ 'NEW WORK|ACTIVE|新任务到达。|>',
+ 'L0|ACTIVE|链路保持活动，无须退出 L1。',
+ 'COMPLETE|READY|任务完成，等待下次空闲机会。|+']]
+ ]]
+];
+let dpcPort=0;
+const dpcNames=['DSP 0','DSP 1','Root Port'];
+function dpcPlan(port,kind){
+ const name=dpcNames[port],both=port===2,scope=both?'GPU 0、GPU 1':'GPU '+port;
+ const peer=both?'两块 GPU 共用这个上游端口。':'GPU '+(1-port)+' 的独立分支保持在线。';
+ const rows=[];
+ function add(at,event,status,link,state,desc,action='',target=-1){
+  const blocked=['STOP','FREEZE','SAVE','RESET','FAIL'].includes(state);
+  const gpu=[0,1].map(i=>{
+   if(!both&&port!==i)return 'UNAFFECTED';
+   if(state==='INIT')return 'INIT';
+   if(state==='TEST')return i<target?'VERIFIED':i===target?'VERIFY':'WAIT';
+   return ({STOP:'ISOLATED',FREEZE:'FROZEN',SAVE:'FROZEN',RESET:'RESET',FAIL:'OFFLINE',TRAIN:'RETRAIN',DONE:'RESUMED',ERROR:'ERROR',CE:'ONLINE'})[state]||'ONLINE'
+  });
+  rows.push({at,event,status,link,state,desc,action,target,gpu,blocked,port:name,scope,f:blocked?'b':action==='JOB'?'>':'-'})
+ }
+ add(0,'JOB 07','ACTIVE','L0','LIVE',name+' 正在承载业务。'+peer,'JOB',both?0:port);
+ if(kind===2){
+  add(3,'AER CE','CORRECTED','L0','CE',name+' 报告可纠正错误，链路层已处理。');
+  add(6,'CE LOG','CE +1','L0','CE','记录可纠正事件，本例未满足 DPC 触发条件。');
+  add(9,'DPC CLEAR','NO TRIGGER','L0','LIVE','端口未隔离，设备仍可访问。');
+  add(12,'CONTINUE','ACTIVE','L0','LIVE','队列保持运行，不需要复位。','JOB',both?1:port);
+  add(15,'CHECK','ONLINE','L0','LIVE','检查端口和驱动状态。');
+  add(18,'MONITOR','WATCH','L0','LIVE','跟踪错误频度，保留日志。');
+  add(21,'READY','ONLINE','L0','LIVE','两条路径持续服务，没有发生 DPC 恢复。');
+  return rows
+ }
+ add(3,'AER FATAL','ERROR','L0','ERROR',name+' 检测到符合本例 DPC 触发配置的错误。');
+ add(6,'DPC TRIGGER','CONTAINED','DOWN','STOP',name+' 阻断下游通路，主机无法访问 '+scope+'。'+peer);
+ add(9,'FREEZE','FROZEN','DOWN','FREEZE','驱动冻结受影响队列，JOB 07 结果未知，不能盲目重放。');
+ add(12,'SAVE LOG','CAPTURED','DOWN','SAVE','保存 '+name+' 的 DPC 与 AER 现场，检查故障源与受影响设备。');
+ add(13.5,'RESET','QUIESCED','DOWN','RESET','示例平台协调复位并按恢复流程处理触发状态，设备仍不可用。');
+ add(15,'RETRAIN','TRAINING','TRAIN','TRAIN',name+' 正在重训。禁止业务提交，等待链路可用。');
+ if(kind===1){
+  add(18,'LINK FAIL','FAILED','DOWN','FAIL','重训未能恢复链路。停止访问 '+scope+'，等待维护。');
+  add(21,'OFFLINE','NO RESUME','DOWN','FAIL',name+' 下游保持停用，不发送验证读，不恢复队列。'+peer);
+  return rows
+ }
+ add(18,'REINIT','DRIVER INIT','L0','INIT',name+' 链路已到 L0。恢复设备上下文，核对旧任务，业务仍冻结。');
+ for(const i of both?[0,1]:[port]){
+  const start=both?20+i*1.6:20.4,half=both?.8:1.4;
+  const tag='0x'+(40+i);
+  add(start,'MRd','GPU '+i+' / '+tag,'L0','TEST','通过 '+name+' 读取 GPU '+i+' 的示例只读状态寄存器，Tag '+tag+'。业务仍冻结。','MRd',i);
+  add(start+half,'CplD','GPU '+i+' / '+tag,'L0','TEST','GPU '+i+' 返回 CplD。检查 Requester ID、Tag '+tag+'、完成状态和就绪位。','CplD',i)
+ }
+ add(23.2,'RESUME','VERIFIED','L0','DONE',scope+' 验证通过，驱动恢复相应队列。JOB 07 不自动重放。'+peer);
+ return rows
+}
+$('faultPort').onchange=e=>{dpcPort=Number(e.target.value);randomize=false;restart()};
+function dpcDraw(t,j,r){
+ const port=dpcPort,both=port===2,s=r.state;
+ const q=(t-r.at)/((opRows[j+1]?.at||24)-r.at);
+ const red='#ff7588',gold='#ffbd55',blue='#73beff',green='#55f4bb',quiet='#91a6c3';
+ const color=r.blocked||s==='ERROR'?red:s==='TRAIN'||s==='CE'?gold:s==='DONE'||s==='LIVE'?green:blue;
+ const host=[77,211],sw=[323,211],ep=[[643,131],[643,273]];
+ const links=ep.map(([x,y])=>[sw,[393,211],[451,y],[x,y]]);
+ const upstream=[host,sw];
+ function textAt(x,y,msg,c=quiet,size=14,w=720){ctx.textAlign='center';ctx.font='bold '+size+'px monospace';ctx.fillStyle=c;ctx.fillText(msg,x,y,w)}
+ function box(x,y,w,h,c,bg='#0d1730'){
+  ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,8);ctx.fill();ctx.strokeStyle=c;ctx.lineWidth=1.4;ctx.stroke()
+ }
+ function line(a,c,width=2){path('M'+a.map(p=>p.join(' ')).join(' L'),null,c,width)}
+ function gate(x,y){
+  if(r.blocked){
+   glow(x,y,44,'#fb395470');box(x,y,46,38,red,'#46182b');
+   for(let i=-1;i<=1;i++)line([[x-19,y+i*10],[x+19,y+i*10]],red,5)
+  }else if(s==='TRAIN'){
+   for(let k=-3;k<=3;k++)dot(x+k*10,y,3.5,k+3<q*7?gold:'#634838')
+  }else if(s==='ERROR'||s==='CE'){dot(x,y,13,color);textAt(x,y+6,'!','#131d34',18)}
+ }
+ ctx.save();
+ box(380,54,436,52,color,'#0a142bf5');
+ textAt(380,50,dpcNames[port]+'   /   '+r.event,color,17);
+ textAt(380,72,'LINK '+r.link+'   ·   '+r.status,'#edf5ff',13);
+ const dead=r.blocked||s==='TRAIN';
+ bridge(upstream);
+ if(both&&dead)ctx.setLineDash([5,7]);
+ line(upstream,both?color:'#7bb8e8',3);ctx.setLineDash([]);
+ for(const i of (port===0?[1,0]:[0,1])){
+  const [x,y]=ep[i],active=both||i===port;
+  const c=!active?quiet:r.gpu[i]==='VERIFIED'?green:color;
+  ctx.save();if(!active)ctx.globalAlpha=.54;
+  bridge(links[i]);
+  if(dead&&active)ctx.setLineDash([5,6]);
+  line(links[i],active&&both&&dead?quiet:c,active?3:1.3);ctx.setLineDash([]);
+  if(active)glow(x,y,88,c+'50');
+  if(active&&dead)ctx.globalAlpha=.46;
+  chip(x,y,2,'GPU '+i,c,active&&!dead?t%1:-1);
+  ctx.restore();
+  textAt(503,y-23,'DSP '+i,active?c:quiet,14);
+  textAt(503,y+32,active?(both?'VIA RP':r.link):'L0',active?c:quiet,12);
+  if(port===i)gate(503,y);
+  box(x,y+63,144,23,c);textAt(x,y+68,r.gpu[i],c,13);
+  if(active&&s==='RESET'){glow(x,y,45,'#ff596d7f');textAt(x,y+5,'RESET','#ffe0df',17)}
+  if(active&&s==='INIT'){
+   ctx.fillStyle='#122340';ctx.fillRect(x-45,y+33,90,6);ctx.fillStyle=blue;ctx.fillRect(x-45,y+33,90*ease(q),6)
+  }
+ }
+ chip(...host,2,'HOST',blue,t%1);chip(...sw,2,'CXL SW',both?color:'#bcb3fa',both&&dead?-1:t%1);
+ textAt(194,181,'ROOT PORT',both?color:blue,14);
+ textAt(194,245,both?r.link:'L0',both?color:blue,13);
+ if(both)gate(194,211);
+ textAt(76,289,'HOST DRIVER',blue,13);
+ textAt(322,289,both&&dead?'UNREACHABLE':'SWITCH',both&&dead?red:quiet,13);
+ ctx.save();ctx.translate(78,184);ctx.scale(.77,.77);rider(0,0,true,t,s==='DONE'?14*Math.sin(q*Math.PI):0,s==='DONE',true,t);ctx.restore();
+ const focus=both?(r.target>=0?r.target:0):port;
+ ctx.save();ctx.translate(716,ep[focus][1]-18);ctx.scale(-.54,.54);
+ rider(0,0,false,t,s==='DONE'?14*Math.sin(q*Math.PI):0,s==='DONE',true);ctx.restore();
+ if(r.action){
+  const a=[host,...links[r.target]];
+  if(r.action==='CplD')a.reverse();
+  const p=ease(q),[x,y]=point(a,p);
+  signal(a,p,color,0);
+  box(x,y,52,22,color);textAt(x,y+5,r.action,color,13)
+ }
+ if(s==='DONE'&&!reduce.matches)for(const i of both?[0,1]:[port])burst(552,ep[i][1]-16,q,green);
+ textAt(205,320,both?'RP DOMAIN  /  GPU 0 + GPU 1':'DSP '+port+'  /  GPU '+port+' ONLY',color,15);
+ const first=Math.min(Math.max(0,j-4),opRows.length-8);
+ for(let i=0;i<8;i++){
+  const row=opRows[first+i],x=64+90*i,c=row===r?color:row.at<r.at?'#7396bc':'#475c80';
+  box(x,371,83,40,c);textAt(x,367,row.at+' s',c,11);
+  textAt(x,383,row.action==='MRd'||row.action==='CplD'?row.action+' G'+row.target:row.event,row===r?'#fff':quiet,11,76)
+ }
+ ctx.fillStyle=color;ctx.fillRect(22,404,716*t/24,3);ctx.restore()
+}
+
+// Compact traces: time is in story seconds. Labels describe observations, not bit encodings.
+function obffScenario(v){
+ const cases=[
+ ['L0 · 合并非紧急写入','收到 OBFF 窗口后，谁决定怎样使用它？','设备按本地策略调度缓冲数据','主机强制设备清空全部缓冲','OBFF 是机会提示，本例由设备自行决定批量提交。'],
+ ['Variation A · L1 丢弃提示','L1 中出现提示，本次消息如何处理？','丢弃本次提示，不为它唤醒链路','强制唤醒后再发送','Variation A 不为这条消息启动 L1 退出。'],
+ ['Variation B · L1 唤醒','消息在什么时刻发出？','先恢复到 L0，再发送提示','直接在 L1 发送消息','本例使用 Variation B，链路退出和消息到达是两个事件。'],
+ ['能力检查 · 不启用','设备不支持 OBFF，怎样配置？','不启用，按原调度策略运行','强行开启消息模式','能力检查未通过，本例不会发出 OBFF 消息。']
+ ];
+ const a=v===1,b=v===2,no=v===3;
+ const rows=[];
+ function add(event,status,desc,link='L0',action='',queued=3,hint='IDLE'){
+  rows.push({event,status,desc,link,action,queued,hint,at:rows.length*3,f:'-'})
+ }
+ add('CAP CHECK',no?'UNSUPPORTED':'MSG CAP','读取两端 Device Capabilities 2 的 OBFF Supported。'+(no?'端点不支持。':'本例两端均支持消息方式。'),'L0','',0,'—');
+ add('DEVCTL2',no?'DISABLED':b?'MSG B':'MSG A',no?'保持 OBFF 禁用。':'先启用端点接收，再配置 Root Port 的消息发送策略。','L0','',0,'—');
+ add('BUFFER','3 PENDING','夜市收银台暂存三份非紧急记录。本例缓冲深度和发送策略由设备决定。',a||b?'L1':'L0','',3,no?'OFF':'IDLE');
+ if(no){
+  add('NO HINT','LOCAL POLICY','未启用 OBFF。设备按本地水位或时限决定何时发送。','L0','',3,'OFF');
+  add('THRESHOLD','LOCAL READY','设备达到本例批量提交阈值。','L0','',3,'OFF');
+  add('DMA MWr','LOCAL SEND','端点主动写入收银记录，未依赖 OBFF。','L0','dma',3,'OFF');
+  add('DRAINED','0 PENDING','缓冲区已交给发送通路。Posted Write 没有正常 Cpl。','L0','',0,'OFF');
+  add('END','NO OBFF','未启用 OBFF 并不妨碍设备正常使用 DMA。','L0','',0,'OFF')
+ }else if(a){
+  add('OBFF EVENT','MSG A','平台出现合并处理窗口。Root Port 观察到下游链路处于 L1。','L1','',3,'OBFF');
+  add('DROP HINT','NO MESSAGE','Root Port 丢弃这一次 OBFF 提示，端点未收到通知。','L1','drop',3,'OBFF');
+  add('STILL L1','BUFFERED','本例三份记录暂留缓冲。被丢弃的是提示，不是业务数据。','L1');
+  add('LOCAL WAKE','EXIT L1','设备因自己的时限要求启动唤醒，先等待链路恢复。','EXIT','wakeEP',3,'IDLE');
+  add('DMA MWr','LOCAL SEND','回到 L0，设备自主发出写入。之前被丢弃的消息没有补发。','L0','dma',3,'IDLE')
+ }else{
+  add('OBFF EVENT',b?'MSG B':'MSG A','平台出现适合批量处理的窗口。OBFF 提示方向为主机到设备。',b?'L1':'L0','',3,'OBFF');
+  if(b)add('EXIT L1','WAKE FIRST','Variation B 先让物理链路退出 L1，此时不发送消息。','EXIT','wakeRP',3,'OBFF');
+  add('OBFF MSG','DOWNSTREAM','Root Port 在 L0 发送 OBFF 消息，设备接收窗口提示。','L0','hint',3,'OBFF');
+  if(!b)add('SCHEDULE','BATCH READY','端点决定将三份相邻记录合并提交，减少分散访问。','L0','',3,'OBFF');
+  add('DMA MWr','UPSTREAM','设备发起上行数据写。OBFF 消息本身不携带这三份业务数据。','L0','dma',3,'OBFF');
+  add('DRAINED','0 PENDING','记录均已送入发送通路。缓冲清空不是主机内存已持久化的证明。','L0','',0,'OBFF')
+ }
+ return {quiz:cases[v],rows}
+}
+function ideScenario(v){
+ const cases=[
+ ['CXL.io · Link IDE 逐跳','两段 Link IDE 由谁分别终止？','各相邻端口，包括交换机端口','只有 Host 和 GPU','交换机是逐跳保护的边界，两段链路分别处理。'],
+ ['CXL.io · Selective IDE 透传','本例由谁检查端到端的受保护 TLP？','目标端点','交换机先终止并重新封装','本例交换机支持 flow-through，匹配的流跨交换机透传。'],
+ ['CXL.cachemem · MAC 验证通过','Containment 模式下，已解密但还未校验 MAC，能放行吗？','等 MAC 校验成功','解密完成就可交付','Containment 模式在完整性验证通过前扣留数据。'],
+ ['CXL.cachemem · MAC 校验失败','本轮 MAC 校验失败，应如何处理？','阻止该轮数据交付并记录错误','按有效数据填入缓存','本例在接收侧阻止未通过认证的数据交付。'],
+ ['CXL.cachemem · 密钥更新','发送 IDE.Start 后可以立即混用新旧上下文吗？','按刷新时序协调新上下文','任意切换，不需要协调','两端必须按选定 Flit 模式的刷新约束同步，示例不展示真实密钥。']
+ ];
+ const rows=[];
+ function add(event,status,desc,action='',scope='—',gate='HOLD'){
+  rows.push({event,status,desc,action,scope,gate,link:'L0',at:rows.length*3,f:'-'})
+ }
+ if(v<2){
+  const flow=v===1;
+  add('CAP CHECK',flow?'SELECTIVE':'LINK IDE',flow?'选择支持 Selective IDE 透传的交换机和端点。':'选择支持 Link IDE 的相邻端口。');
+  add('PROVISION','READY',flow?'示例已配置匹配流的两端安全上下文。':'已分别建立 Host ↔ Switch 和 Switch ↔ GPU 的上下文。操作细节省略。');
+  add('TLP MATCH','MWr',flow?'选中一笔匹配该 Selective IDE 流的 CXL.io 写请求。':'Host 准备受链路保护的 CXL.io 写请求。');
+  add('PROTECT',flow?'STREAM S':'LINK A','受保护的 TLP 到达交换机。','first',flow?'S':'A');
+  add(flow?'FORWARD':'TERMINATE',flow?'FLOW THROUGH':'CHECK A',flow?'交换机按配置转发此流，不终止端到端保护。':'交换机接收端验证第一跳，再交给内部转发逻辑。','boundary',flow?'S':'A');
+  add('FORWARD',flow?'STREAM S':'LINK B',flow?'保持同一 Selective IDE 流通过第二段链路。':'交换机发送端按第二跳独立的 IDE 上下文保护请求。','second',flow?'S':'B');
+  add('AUTH CHECK','VERIFY','GPU 接收端执行相应的完整性检查。','check',flow?'S':'B');
+  add('ACCEPT','VALID','校验通过，端点按正常 CXL.io 语义处理写请求。','accept',flow?'S':'B','RELEASE')
+ }else{
+  const refresh=v===4,fail=v===3;
+  add('CXL.mem','DIRECT LINK','采用主机直连 Type 3 的读返回方向。示例为 68B Flit 模式，接收侧使用 Containment。');
+  add('IDE ACTIVE','EPOCH A','设备发送侧和主机接收侧已启用 CXL.cachemem IDE。','', 'A');
+  if(refresh){
+   add('KEY READY','NEXT CONTEXT','管理面已为双方准备下一组上下文，业务使用的密钥不显示。','', 'A');
+   add('EPOCH END','CHECK A','先完成旧 MAC epoch 的处理，本例在边界切换。','check','A');
+   add('IDE.Start','SWITCH','设备发送侧发送 IDE.Start，接收侧切换到新上下文。','start','B');
+   add('IDE.Idle','WAIT','按本例 68B 刷新时间约束插入 IDE.Idle，暂停协议 Flit。','idle','B');
+   add('DATA + MAC','VERIFY B','满足刷新时序后发送新上下文的受保护 Flit 与认证信息。','data','B');
+   add('ACCEPT','VALID','新上下文校验通过，主机放行该批数据。','accept','B','RELEASE')
+  }else{
+   add('MEM DATA','PROTECTED','Type 3 准备返回受保护的内存数据。','', 'A');
+   add('FLITS','IN FLIGHT','受保护的 Flit 从设备传向主机，画面符号代表一组数据。','data','A');
+   add('BUFFER','NOT RELEASED','主机接收缓冲暂存解密结果，尚未交付上层。','hold','A');
+   add('MAC','CHECK','接收本轮认证信息，比较计算结果。','mac','A');
+   add(fail?'MAC FAIL':'MAC PASS',fail?'AUTH ERROR':'AUTH OK',fail?'本轮认证失败，保持阻断并记录 IDE 错误。':'完整性检查通过，可以向协议层释放。',fail?'fail':'check','A',fail?'BLOCK':'HOLD');
+   add(fail?'NO FILL':'ACCEPT',fail?'BLOCKED':'VALID',fail?'本轮没有有效填充。后续安全恢复流程不在本例中展开。':'主机接收侧交付已认证的返回数据。',fail?'fail':'accept','A',fail?'BLOCK':'RELEASE')
+  }
+ }
+ return {quiz:cases[v],rows}
+}
+const extraCases=[Array.from({length:4},(_,v)=>obffScenario(v)),Array.from({length:5},(_,v)=>ideScenario(v))];
+labOps.push(['obff','OBFF · 夜市拼单',['能力','窗口','调度','发送'],extraCases[0].map(x=>x.quiz)],
+ ['ide','IDE · 密封专列',['准备','保护','传输','验收'],extraCases[1].map(x=>x.quiz)]);
+function specialDraw(t,j,r){
+ const ob=mode===9,v=opChoice[mode-5],io=!ob&&v<2,flow=io&&v===1;
+ const q=(t-r.at)/3,p=ease(q*1.23),a=r.action;
+ const blue='#73cdff',mint='#58f4ca',gold='#ffca6e',red='#ff758b',purple='#c3a4ff';
+ const c=mode>=11?(r.f==='!'||r.gate==='BLOCK'?red:a==='wait'?gold:a==='tx'?blue:mint):a==='fail'||a==='drop'?red:r.link!=='L0'?purple:a==='hint'||a==='mac'?gold:mint;
+ const left=[100,167],mid=[380,167],right=[659,167];
+ ctx.save();
+ function txt(x,y,s,col=blue,size=14,w=700){ctx.font='bold '+size+'px monospace';ctx.textAlign='center';ctx.fillStyle=col;ctx.fillText(s,x,y,w)}
+ function box(x,y,w,h,col,bg='#0c1833'){
+  ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,9);ctx.fillStyle=bg;ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.stroke()
+ }
+ function lock(x,y,col,open=false){
+  ctx.save();ctx.translate(x,y);glow(0,0,31,col+'77');
+  path(open?'M-8 0V-8A8 8 0 0 1 8 -8':'M-8 0V-8A8 8 0 0 1 8 -8V0',null,col,3);
+  box(0,7,28,20,col);dot(0,5,3,col);path('M0 5V11',null,col,2);ctx.restore()
+ }
+ function packet(start,end,msg,col){
+  const points=[[start,167],[end,167]],x=start+(end-start)*p;
+  signal(points,p,col,0);box(x,167,76,27,col);txt(x,172,msg,col,13,69)
+ }
+ function actor(x,bunny,up){
+  ctx.save();ctx.translate(x,135);ctx.scale(bunny?.73:-.76,.73);
+  rider(0,0,bunny,t,reduce.matches?0:up*Math.sin(Math.PI*q),a==='accept'||r.status==='0 PENDING',true,bunny?t:0);ctx.restore()
+ }
+ box(380,55,410,53,c);txt(380,51,r.event,c,18);
+ txt(380,72,(mode===11?'PCIe DOE':mode===12?'TDISP':ob?'PCIe OBFF':io?'CXL.io IDE':'CXL.cachemem IDE')+'   /   '+r.status,'#f6fbff',14);
+ bridge([left,right]);
+ if(r.link!=='L0')ctx.setLineDash([7,10]);
+ path('M162 167 H598',null,r.link!=='L0'?purple:blue,2);ctx.setLineDash([]);
+ chip(...left,2,mode===12?'HOST TSM':ob?'Root Port':'HOST',blue,t%1);
+ chip(...right,2,mode>=11?'GPU 0':ob?'PCIe EP':io?'GPU 0':'TYPE 3',mint,t%1);
+ actor(100,true,a==='tx'||a==='hint'||a==='wakeRP'?29:3);actor(659,false,['dma','data','start','wakeEP','rx'].includes(a)?23:3);
+ if(mode>=11){
+  const mail=mode===11,allow=r.gate==='ALLOW',busy=a==='wait',dir=a==='tx'?1:a==='rx'?-1:0;
+  txt(100,237,mail?'DRIVER':'TSM',blue);txt(659,237,mail?'DOE CAP':'DSM / VF 0',mint);
+  box(380,116,258,38,c);
+  if(mail){
+   for(let k=0;k<3;k++){
+    const x=290+k*82,led=r.scope[k]==='1'?[gold,mint,red][k]:'#637998';
+    if(r.scope[k]==='1')glow(x,116,15,led+'99');
+    dot(x,116,5,led);txt(x+33,121,['BUSY','READY','ERR'][k],led,13)
+   }
+  }else{
+   lock(286,111,c,r.scope==='CONFIG_UNLOCKED');txt(402,121,r.scope,c,16)
+  }
+  if(dir){
+   const x=380+dir*(p-.5)*340;
+   signal([[380-dir*178,167],[380+dir*178,167]],p,c,0);
+   box(x,167,104,30,c);
+   if(mail){
+    path('M'+(x-44)+' 160h22v14h-22z m0 0l11 8 11 -8',null,c,1.7);
+    txt(x+13,172,r.gate,c,14,64)
+   }else txt(x,172,r.event,c,13,96)
+  }else{
+   box(380,167,142,29,c);txt(380,172,busy?'• '.repeat(1+Math.floor(q*4)):mail?r.gate:'TVM '+r.gate,c,15)
+  }
+  box(380,218,365,32,'#405e82');txt(380,223,mail?'CONFIG SPACE  /  DOE MAILBOX':'TDISP  /  SECURED SPDM  /  DOE',blue,14);
+  if(a==='ok'&&!reduce.matches)burst(570,112,q,mint);
+  box(380,290,685,76,'#344e72');
+  const labels=mail?['STATUS  B/R/E','MAILBOX','HOST ACTION']:['INTERFACE','TDI STATE','TVM ACCESS'];
+  const vals=mail?[r.scope.split('').join('  '),r.gate,dir>0?'CFG WRITE':dir<0?'CFG READ':busy?'WAIT':'CHECK']:['GPU 0 / VF 0',r.scope,r.gate];
+  [150,380,610].forEach((x,k)=>{
+   txt(x,280,labels[k],blue,13);
+   txt(x,308,vals[k],k===2&&!mail?(allow?mint:r.gate==='BLOCK'?red:gold):k===1?c:purple,16,204)
+  });
+ }else if(ob){
+  txt(100,238,'PLATFORM',blue);txt(659,238,'BUFFER',mint);
+  txt(380,210,'LINK   /   '+r.link,r.link==='L0'?mint:purple,16);
+  if(a==='drop'){box(192,110,98,30,red);txt(192,115,'NOT SENT',red,14);path('M156 126 L135 143',null,red,2);txt(380,137,'STAY IN L1',purple)}
+  if(a==='hint')packet(165,590,'OBFF →',gold);
+  if(a==='dma')packet(590,165,'← MWr',mint);
+  if(a==='wakeRP'||a==='wakeEP'){
+   const x=a==='wakeRP'?195:565;
+   for(let k=0;k<3;k++){ctx.beginPath();ctx.arc(x,167,10+9*k+5*p,0,Math.PI*2);ctx.strokeStyle=gold;ctx.stroke()}
+   txt(380,135,'EXIT REQUEST',gold)
+  }else if(r.link==='L1'){dot(380,167,20,gold);dot(387,160,18,'#142142')}
+  box(380,290,685,76,'#344e72');
+  txt(151,282,'PLATFORM HINT',blue,13);txt(151,307,r.hint,gold,18);
+  txt(356,282,'OBFF ENABLE',blue,13);txt(356,307,j===0?'CHECK':['MSG A','MSG A','MSG B','OFF'][v],mint,16);
+  const count=a==='dma'&&p>.02?0:r.queued;
+  txt(595,275,'QUEUE  '+count+' / 3',mint,13);
+  for(let k=0;k<3;k++){
+   const x=535+k*60,y=301,full=k<count;
+   box(x,y,47,27,full?gold:'#465371',full?'#684326':'#14223a');
+   if(full){path('M'+x+' 289v24',null,gold,4);path('M'+(x-22)+' 298h44',null,gold,2)}
+  }
+ }else{
+  if(io){
+   chip(...mid,2,'CXL SW',purple,t%1);
+   txt(380,236,flow?'FLOW THROUGH':'IDE BOUNDARY',purple,13);
+   if(j>0){
+    for(const [x,k] of [[240,0],[520,1]]){
+     lock(x,127,flow?gold:k?mint:blue);
+     txt(x,200,flow?'STREAM S':k?'LINK B':'LINK A',flow?gold:k?mint:blue)
+    }
+    if(flow)path('M164 124 Q380 56 596 124',null,gold,2)
+   }
+   if(a==='first')packet(162,318,'TLP →',flow?gold:blue);
+   if(a==='boundary')lock(380,115,flow?gold:blue,!flow);
+   if(a==='second')packet(442,600,'TLP →',flow?gold:mint)
+  }else{
+   txt(380,122,'TYPE 3   →   HOST',purple,14);
+   txt(380,210,'68B FLIT   ·   CONTAINMENT',blue,13);
+   if(j>0){const keyColor=r.scope==='B'?gold:blue;lock(254,127,keyColor);lock(506,127,keyColor)}
+   if(['data','mac','start','idle'].includes(a))packet(591,169,({data:'FLITS',mac:'MAC',start:'START',idle:'IDLE'})[a],c)
+  }
+  const dest=io?659:100;
+  if(a==='check'||a==='hold'||a==='accept'||a==='fail'){
+   const lx=io?558:199;glow(dest,164,67,c+'69');lock(lx,168,c,a==='accept')
+  }
+  if(a==='fail')path('M163 152L183 181 M183 152L163 181',null,red,4);
+  if(a==='accept'&&!reduce.matches)burst(io?565:195,110,q,mint);
+  const col=r.gate==='BLOCK'?red:r.gate==='RELEASE'?mint:gold;
+  box(380,290,685,76,'#344e72');
+  txt(147,281,io?'IDE SCOPE':'KEY CONTEXT',blue,13);
+  txt(147,307,io?(flow?'END TO END':'HOP BY HOP'):r.scope,io?gold:mint,15);
+  txt(380,281,io?'SWITCH':'AUTHENTICATION',blue,13);
+  txt(380,307,io?(flow?'FORWARD':'TERMINATE'):a==='fail'?'FAIL':a==='accept'||r.status==='AUTH OK'?'PASS':r.status,purple,14,185);
+  txt(602,281,io?'GPU RX':'HOST RX',blue,13);txt(602,307,r.gate,col,16)
+ }
+ for(let k=0;k<8;k++){
+  const x=64+k*90,cc=k===j?c:k<j?'#799bbd':'#445777';
+  box(x,370,83,43,cc);txt(x,366,3*k+' s',cc,12);txt(x,383,opRows[k].event,k===j?'white':'#a1b5d2',11,76)
+ }
+ ctx.fillStyle=c;ctx.fillRect(22,404,716*t/24,3);ctx.restore()
+}
+
+// State samples at each narrative checkpoint. Direction is logical for TDISP.
+function traceCase(quiz,lines){
+ return {quiz,rows:lines.map((line,i)=>{
+ const [event,status,scope,gate,action,desc]=line.split('|');
+ return {at:3*i,event,status,scope,gate,action,desc,link:'L0',f:/ERROR|DENY|TIMEOUT|REJECT/.test(status)?'!':action==='wait'?'t':'-'}
+ })}
+}
+const mailCases=[
+traceCase(['发现协议 · Discovery','Next Index 返回 1，下一步做什么？','用索引 1 继续发现','直接开启安全会话','索引指向下一条能力记录，返回 0 才结束本轮枚举。'],[
+'DOE CAP|FOUND|000|IDLE|idle|主机找到 PCIe DOE 扩展能力，取得邮箱使用权并检查状态。',
+'INDEX 0|DISCOVERY|000|WRITE|tx|写入两个头 DWORD 和索引 0 请求字，长度共 3 DW。',
+'GO|PROCESSING|100|GO|tx|完整请求写入后置 Go。本例观察到 Busy 置位。',
+'NEXT 1|DISCOVERY|010|READ|rx|Ready 置位，逐字读取并确认。首项为 Discovery，Next Index 为 1。',
+'INDEX 1|NEXT ENTRY|000|WRITE|tx|确认上一响应末字，检查 Ready 已清，再装入索引 1。',
+'GO|PROCESSING|100|GO|tx|提交第二个发现请求，等待设备准备响应。',
+'NEXT 0|SPDM|010|READ|rx|本例第二项为 SPDM，Next Index 返回 0，结束枚举。',
+'CATALOG|COMPLETE|000|IDLE|ok|末字确认后邮箱空闲。发现 SPDM 仅说明支持该对象类型。']),
+traceCase(['逐字收发 · SPDM','读取响应的一个 DWORD 后怎样推进？','写 Read Data Mailbox 确认','再次设置 Go','逐字读出并写回确认，Go 用于提交请求。'],[
+'ACQUIRE|HOST OWNS|000|IDLE|idle|本例发送 SPDM GET_VERSION。已发现 SPDM 并独占邮箱。',
+'HEADER|2 DW|000|WRITE|tx|依次写入 Vendor ID 与对象类型所在的头字，以及总长度 3 DW 的头字。',
+'PAYLOAD|1 DW|000|WRITE|tx|写入 1 DW 的 GET_VERSION 消息。两个头字都计入总长度。',
+'GO|PROCESSING|100|GO|tx|写 Control.Go，设备开始处理。主机轮询状态。',
+'READY|VERSION|010|READ|rx|无 Error 且 Ready 有效，主机读取响应首字，核对类型。',
+'ACK DW|ADVANCE|010|ACK|tx|向 Read Data Mailbox 写 0 确认。读取长度字并确认，检查长度与缓冲区边界。',
+'READ + ACK|PAYLOAD|010|READ|rx|对每个剩余字检查 Ready、读取并确认，直到末字。',
+'DRAINED|COMPLETE|000|IDLE|ok|确认 Ready 已清，再释放邮箱。版本交换尚未完成身份认证。']),
+traceCase(['邮箱占用 · 等待重试','发现邮箱正由其他使用者操作，应怎样做？','等待所有者释放','直接 Abort 抢占','Busy 是硬件状态，软件仍需协调独占访问。'],[
+'CHECK|IN USE|100|OTHER|wait|另一使用者已提交请求，当前驱动尚未取得使用权。',
+'DEFER|BUSY|100|OTHER|wait|当前驱动不写请求，也不对其他使用者的事务发 Abort。',
+'PENDING|OTHER RX|010|OTHER|wait|Busy 已清但旧响应仍在，原使用者负责读完并确认。',
+'RELEASE|AVAILABLE|000|FREE|idle|原使用者释放软件互斥。可尝试取得邮箱。',
+'ACQUIRE|HOST OWNS|000|OWNED|idle|取得独占权，再查 Busy、Error 和 Ready。',
+'SUBMIT|PROCESSING|100|GO|tx|写入完整 Discovery 对象并提交 Go。',
+'RESPONSE|READY|010|READ|rx|仅取回本次响应，逐字读取并确认。',
+'DRAINED|COMPLETE|000|FREE|ok|检查 Ready 已清，归还邮箱。']),
+traceCase(['本端超时 · Abort 恢复','本端事务超时，写 Abort 后能立即复用吗？','等待复位完成并复查状态','立刻写入下一条请求','检查 Busy、Error 已清且无遗留响应，失败则停用邮箱。'],[
+'ACQUIRE|HOST OWNS|000|OWNED|idle|驱动持有邮箱，检查状态空闲。',
+'SUBMIT|PROCESSING|100|GO|tx|写完对象，提交本端请求。',
+'POLL|WAIT READY|100|WAIT|wait|持续轮询，尚未出现可读响应。',
+'DEADLINE|TIMEOUT|100|WAIT|wait|本例触发软件超时，硬件 Error 位仍为 0。',
+'ABORT|RESETTING|100|ABORT|tx|仅终止自己持有的事务，写 Control.Abort 并等待。',
+'RECHECK|CLEARED|000|OWNED|idle|轮询确认 Busy 与 Error 清零且无旧响应。恢复失败则停用邮箱。',
+'RETRY|PROCESSING|100|GO|tx|上层选择重试可重复的 Discovery 请求，重新写完整对象。',
+'DRAINED|COMPLETE|000|FREE|ok|收到新响应后读完并确认，检查空闲再释放。'])
+,
+traceCase(['硬件报错 · Error 清理','Error 已置位但 Busy 为 0，能取响应吗？','停止读取并执行本端 Abort','按正常响应继续读取','先检查 Error，再判断响应是否可用。清理失败时停用该邮箱。'],[
+'ACQUIRE|HOST OWNS|000|OWNED|idle|主机持有空闲邮箱，准备提交本端对象。',
+'SUBMIT|PROCESSING|100|GO|tx|完整写入并触发 Go。本例注入设备处理错误。',
+'STATUS|ERROR|001|FAULT|wait|设备置 Error。即使 Busy 已清，主机也应终止当前收发。',
+'DISCARD|ERROR|001|FAULT|wait|向调用方记录失败，不把部分数据交给上层协议。',
+'ABORT|ERROR|001|ABORT|tx|本端保留所有权并写 Abort，等待设备完成清理。',
+'RECHECK|CLEARED|000|OWNED|idle|复查 Busy、Error 和 Ready，确认邮箱恢复空闲。',
+'PROBE|PROCESSING|100|GO|tx|发起独立的 Discovery 探测，原业务仍标记失败。',
+'DRAINED|PROBE OK|000|FREE|ok|探测响应已读完并确认。邮箱恢复可用，原请求并未自动成功。'])
+];
+const tdiCases=[
+traceCase(['可信交付 · LOCK 到 RUN','接口已锁定，报告还未核验，可以启动吗？','先核验报告与资源绑定','锁定成功即可运行','本例要求报告通过策略检查，并使用本次锁定的 nonce 启动。'],[
+'SESSION|SPDM SECURED|CONFIG_UNLOCKED|HOLD|idle|TSM 已和 DSM 建立安全会话，示例 IDE 流已就绪。目标仅为 GPU 0 的 VF 0。',
+'CAPS|VERSION + CAPS|CONFIG_UNLOCKED|HOLD|tx|协商 TDISP 版本与能力，确认目标接口标识及初始状态。',
+'LOCK|REQUEST|CONFIG_UNLOCKED|HOLD|tx|TSM 发送 LOCK_INTERFACE_REQUEST，等待 DSM 完成锁定。',
+'LOCK RSP|NONCE A|CONFIG_LOCKED|HOLD|rx|锁定成功，DSM 返回本轮启动随机数 A。图中仅显示代号。',
+'REPORT|VERIFY|CONFIG_LOCKED|HOLD|rx|请求并收齐设备接口报告，检查 MMIO 范围与分配策略。',
+'START|NONCE A|CONFIG_LOCKED|HOLD|tx|检查通过，TSM 携带本次锁定返回的 A 发起 START_INTERFACE_REQUEST。',
+'START RSP|SUCCESS|RUN|HOLD|rx|DSM 启动成功。平台仍在确认受保护的 DMA 映射。',
+'TVM I/O|ADMITTED|RUN|ALLOW|ok|隔离条件就绪，向目标可信虚机开放 VF 0 业务。']),
+traceCase(['报告不符 · 拒绝交付','报告中的 MMIO 范围超出分配，如何处置？','拒绝启动并安全回收','直接假定接口已进入 ERROR','策略拒绝由 TSM 作出，此时接口仍可处于 CONFIG_LOCKED。'],[
+'SESSION|SPDM SECURED|CONFIG_UNLOCKED|HOLD|idle|已完成身份、版本和能力检查，准备分配 VF 0。',
+'LOCK|REQUEST|CONFIG_UNLOCKED|HOLD|tx|请求锁定目标接口。',
+'LOCK RSP|NONCE B|CONFIG_LOCKED|HOLD|rx|DSM 返回锁定成功及本轮随机数 B。',
+'REPORT|MMIO RANGE|CONFIG_LOCKED|HOLD|rx|TSM 请求并收齐接口报告，发现额外 MMIO 区间。',
+'POLICY|REJECT|CONFIG_LOCKED|BLOCK|wait|TSM 策略拒绝，禁止 START。此时 DSM 仍报告已锁定。',
+'STOP|REQUEST|CONFIG_LOCKED|BLOCK|tx|TSM 发出 STOP_INTERFACE_REQUEST，撤销这次分配。',
+'CLEANUP|SCRUB|CONFIG_LOCKED|BLOCK|wait|等待 DSM 清理接口数据及旧启动上下文。',
+'STOP RSP|RECLAIMED|CONFIG_UNLOCKED|BLOCK|rx|确认停止成功并核对状态。修复资源配置后需重新锁定。']),
+traceCase(['正常归还 · STOP','停止响应成功后，旧虚机还能继续访问吗？','保持阻断，重新分配需新一轮锁定','恢复原来的访问许可','CONFIG_UNLOCKED 允许重新配置，旧租户的业务权限已撤回。'],[
+'TVM I/O|ACTIVE|RUN|ALLOW|ok|本例从已完成可信分配的 VF 0 开始。',
+'QUIESCE|NO NEW I/O|RUN|DRAIN|wait|通知虚机停止提交新工作，等待在途事务结束。',
+'FENCE|DRAINED|RUN|BLOCK|idle|本例在排空后撤回旧虚机访问和 DMA 映射，保留管理路径。',
+'STOP|REQUEST|RUN|BLOCK|tx|TSM 经安全会话请求停止接口。',
+'CLEANUP|SCRUB|RUN|BLOCK|wait|DSM 正在清理旧上下文。状态栏暂留最近一次确认值。',
+'STOP RSP|SUCCESS|CONFIG_UNLOCKED|BLOCK|rx|停止成功，接口已恢复为可配置状态。',
+'GET STATE|CONFIRMED|CONFIG_UNLOCKED|BLOCK|rx|查询并核对接口状态，确认旧绑定已撤销。',
+'RETURN|RECLAIMED|CONFIG_UNLOCKED|BLOCK|idle|VF 0 回到资源池，新租户需要独立的锁定、核验与启动流程。']),
+traceCase(['接口异常 · ERROR 恢复','接口报告 ERROR 后怎样恢复？','先 STOP 并核对清理结果','直接用旧随机数 START','先回收受影响的接口，重新建立分配条件后再进行锁定。'],[
+'TVM I/O|ACTIVE|RUN|ALLOW|ok|目标 VF 0 正在服务可信虚机。',
+'TDI FAULT|ERROR|ERROR|BLOCK|wait|注入 DSM 已判定为接口错误的事件，阻断目标接口业务。',
+'GET STATE|ERROR|ERROR|BLOCK|rx|本例管理会话仍可用，TSM 查询确认 VF 0 进入 ERROR。',
+'ISOLATE|DENY|ERROR|BLOCK|idle|平台撤回旧虚机的访问和映射，保留隔离。',
+'STOP|REQUEST|ERROR|BLOCK|tx|TSM 请求停止故障接口，等待清理完成。',
+'STOP RSP|SUCCESS|CONFIG_UNLOCKED|BLOCK|rx|确认已回到可配置状态，旧随机数作废。',
+'RELOCK|NONCE C|CONFIG_LOCKED|HOLD|rx|故障根因已消除，重查前提后重新锁定，收到新的随机数 C。',
+'REPORT|REVERIFY|CONFIG_LOCKED|HOLD|rx|重新检查报告。此处停在复核点，仍需通过核验、启动和平台授权。'])
+];
+extraCases.push(mailCases,tdiCases);
+labOps.push(['doe','DOE · 月台信箱',['占用','提交','处理','收尾'],mailCases.map(x=>x.quiz)],['tdisp','TDISP · 可信通关',['起点','状态','决策','结果'],tdiCases.map(x=>x.quiz)]);
+
+const opChoice=[1,0,0,0,0,0,0,0];
+let opLast=-1,opRows=[],opQuiz=false,opAnswer=0;
+const opActive=()=>view==='free'&&!inNight()&&mode>=5;
+function opFlags(f){
+ return {link:({x:'ABSENT',s:'OFF',t:'TRAIN',b:'DOWN',z:'L1',w:'EXIT'})[f]||'L0',
+ gate:({x:'EMPTY',s:'POWER OFF',t:'WAIT',b:'BLOCKED',z:'ASLEEP',w:'WAKE',v:'vLSM L1',p:'POISON'})[f]||'—'}
+}
+function extraCell(r){return mode===11?r.scope.split('').join('/')+' · '+r.gate:mode===9?r.hint+' / '+(r.action==='dma'?'3 → 0':r.queued):r.scope+' / '+r.gate}
+function opSetup(){
+ const active=opActive();
+ $('opPanel').hidden=$('opTrace').hidden=!active;
+ $('opQuiz').hidden=true;opQuiz=false;opLast=-1;
+ labOps.forEach(([id],i)=>$(id).setAttribute('aria-pressed',active&&mode===5+i));
+ if(!active)return;
+ const [id,name,chap,variants]=labOps[mode-5],sel=opChoice[mode-5],c=variants[sel];
+ $('opCase').innerHTML=variants.map((a,i)=>'<option value="'+i+'">'+a[0]+'</option>').join('');
+ $('opCase').value=String(sel);
+ const isDPC=mode===7;
+ $('opLinkHint').textContent=mode===11?'B/R/E 依次表示 Busy、Data Object Ready、Error。数字为示例状态采样，时间仅用于动画。':mode===12?'TSM 为主机可信安全管理器，DSM 为设备安全管理器。状态显示最近确认值，TVM 业务门控由平台策略决定。仅演示逻辑消息。':mode===9?'OBFF 是平台机会提示。这里只演示原生 PCIe 消息路径，缓冲数量和 DMA 调度为设备策略。':mode===10?'IDE 是保护范围和验证时序的示意。没有实际加解密或密钥材料，图中 A、B、S 为示例代号。':'链路列指所选端口的下游物理链路，L0 不代表设备已经可访问。';
+ $('extraHead').hidden=mode<9;
+ $('extraHead').textContent=mode===11?'B/R/E · 操作':mode===12?'接口 / 业务':mode===9?'平台提示 / 队列':'保护 / 接收';
+ for(const item of ['portSelect','gpu0Head','gpu1Head','dpcNote'])$(item).hidden=!isDPC;
+ $('faultPort').value=String(dpcPort);
+ $('opVerify').hidden=!isDPC||sel!==0;
+ $('storyName').textContent=name;
+ $('opTitle').textContent=name+' · '+c[0];
+ $('opQuestion').textContent=c[1];
+ $('opHint').textContent='选一个处置方案，答题期间画面暂停。';
+ opRows=mode>=9?extraCases[mode-9][sel].rows:isDPC?dpcPlan(dpcPort,sel):c[5].map((line,j)=>{
+  const [event,status,desc,f='-']=line.split('|');
+  return {event,status,desc,f,at:3*j,...opFlags(f)}
+ });
+ steps[mode]=opRows.slice(1).map(r=>r.at);
+ $('opRows').innerHTML=opRows.map((r,i)=>'<tr><td><button data-stop="'+i+'">'+r.at+' s</button></td><td>'+r.event+'</td><td>'+r.link+'</td><td>'+r.status+'</td>'+(mode>=9?'<td>'+extraCell(r)+'</td>':'')+(isDPC?'<td>'+r.gpu[0]+'</td><td>'+r.gpu[1]+'</td>':'')+'<td style="white-space:normal;min-width:240px">'+r.desc+'</td></tr>').join('');
+ Array.from(chapters.children).forEach((b,i)=>b.textContent=chap[i]);
+ $('opStart').textContent=['定位异常','定位插槽事件','定位端口状态','定位低功耗','定位提示','定位验证','定位邮箱','定位接口'][mode-5];
+ $('opScope').textContent=['Type 3 · 介质与数据有效性','Type 3 · 独立内存区域','','DSP 0 ↔ GPU 0 · 链路状态','PCIe 直连 · OBFF 消息方式',sel<2?'CXL.io · TLP 保护范围':'CXL.cachemem · 68B · Containment','PCIe · DOE 配置空间邮箱','GPU 0 · VF 0 · TDISP'][mode-5];
+ if(isDPC){
+  const port=dpcNames[dpcPort];
+  $('opTitle').textContent+=' · '+port;
+  $('opScope').textContent=sel===2?port+' · 可纠正对照，两支路均在线':dpcPort===2?'上游端口 · 两块 GPU 同属一个故障域':port+' → GPU '+dpcPort+'　·　GPU '+(1-dpcPort)+' 不受影响';
+  Array.from(chapters.children).forEach((b,i)=>b.textContent=(sel===2?['运行','记录 CE','继续运行','监测']:sel===1?['运行','隔离','重训','保持离线']:chap)[i])
+ }
+
+}
+function opSeek(ms){
+ if(!opActive())return;
+ opQuiz=false;$('opQuiz').hidden=true;clock=ms;paused=true;refresh()
+}
+labOps.forEach(([id],i)=>{
+ steps[5+i]=[3,6,9,12,15,18,21];
+ $(id).onclick=()=>{leaveDelivery(false);mode=i+5;randomize=false;bag=[];$('explore').scrollTop=0;restart()}
+});
+$('opCase').onchange=e=>{opChoice[mode-5]=Number(e.target.value);randomize=false;restart()};
+$('opStart').onclick=()=>opSeek([6500,3500,6500,12500,[12500,12500,15500,9500][opChoice[4]],18500,[9500,15500,6500,12500,6500][opChoice[6]],[15500,12500,9500,3500][opChoice[7]]][mode-5]);
+$('opVerify').onclick=()=>{const first=opRows.find(x=>x.action==='MRd');if(first)opSeek((first.at+(dpcPort===2?.23:.94))*1000)};
+$('opRows').onclick=e=>{const b=e.target.closest('button[data-stop]');if(b)opSeek(opRows[Number(b.dataset.stop)].at*1000+150)};
+$('opTest').onclick=()=>{
+ const c=labOps[mode-5][3][opChoice[mode-5]];
+ opSeek(mode===11?[9400,12400,500,9600,6500][opChoice[6]]:mode===12?[9600,9400,12400,6500][opChoice[7]]:mode===9?[15800,9800,9800,1500][opChoice[4]]:mode===10?[11800,11800,13300,18400,13500][opChoice[5]]:mode===7&&opChoice[2]===1?18500:(mode===8&&opChoice[3]!==2?6:3)*3000+600);
+ opQuiz=true;opAnswer=Math.random()<.5?0:1;
+ $('opQuiz').hidden=false;$('opHint').textContent='结合当前状态判断下一步。';
+ for(let i=0;i<2;i++){
+  const b=$('opOpt'+i);b.disabled=false;b.textContent=c[i===opAnswer?2:3];
+  b.onclick=()=>{
+   if(!opQuiz)return;
+   if(i!==opAnswer){b.disabled=true;$('opHint').textContent='再看一眼端口和设备状态。'+c[4];return}
+   $('opHint').textContent='✓ 判断正确。'+c[4];opQuiz=false;
+   $('opOpt0').disabled=$('opOpt1').disabled=true;
+  }
+ }
+};
+$('opCSV').onclick=()=>{
+ const rows=mode>=9?[['case','seconds','event','link','status',mode===11?'busy_ready_error':mode===12?'tdi_state':mode===9?'hint':'context',mode===11?'mailbox_action':mode===12?'tvm_access':mode===9?'queue_at_start':'receiver_gate','description'],...opRows.map(r=>[$('opTitle').textContent,r.at,r.event,r.link,r.status,mode===11?'B'+r.scope[0]+' R'+r.scope[1]+' E'+r.scope[2]:r.hint??r.scope,r.queued??r.gate,r.desc])]:mode===7?[['case','seconds','event','port','link','state','GPU0','GPU1','probe_target','description'],...opRows.map(r=>[$('opTitle').textContent,r.at,r.event,r.port,r.link,r.status,r.gpu[0],r.gpu[1],r.action==='MRd'||r.action==='CplD'?'GPU '+r.target:'',r.desc])]:[['case','seconds','event','physical_link','status','note'],...opRows.map(r=>[$('opTitle').textContent,r.at,r.event,r.link,r.status,r.desc])];
+ const csv=rows.map(a=>a.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
+ a.download='CXL_'+labOps[mode-5][0]+(mode===7?'_'+dpcNames[dpcPort].replace(' ','_'):'')+'_'+(opChoice[mode-5]+1)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+};
+function opDraw(t){
+ const j=opRows.reduce((k,v,i)=>v.at<=t?i:k,0),r=opRows[j],q=(t-j*3)/3,f=r.f;
+ const hot=mode===6,dpc=mode===7,pm=mode===8,ras=mode===5;
+ const red='#ff8499',mint='#5ff1ce',blue='#89cdff',gold='#ffcf72',purple='#c1a6ff';
+ const blocked=f==='b',sleep='vzw'.includes(f),absent=f==='x',off=absent||f==='s';
+ const color='!pb'.includes(f)?red:sleep?purple:off||f==='t'?gold:mint;
+ if(!$('opQuiz').hidden&&(!paused||opLast!==j)){opQuiz=false;$('opQuiz').hidden=true}
+ if(opLast!==j){
+  opLast=j;
+  $('opNow').textContent=(j+1)+' / '+opRows.length+'　'+r.event+'　·　'+r.status;
+  $('opNow').style.color=color;$('caption').textContent=r.desc;
+  Array.from($('opRows').children).forEach((tr,i)=>tr.setAttribute('aria-current',String(i===j)))
+ }
+ if(mode>=9)return specialDraw(t,j,r);
+ if(dpc)return dpcDraw(t,j,r);
+ ctx.save();
+ function label(x,y,text,c=blue,size=14,w=720){
+  ctx.fillStyle=c;ctx.font='bold '+size+'px monospace';ctx.textAlign='center';ctx.fillText(text,x,y,w)
+ }
+ function panel(x,y,w,h,c,bg='#0d1832'){
+  ctx.beginPath();ctx.roundRect(x,y,w,h,10);ctx.fillStyle=bg;ctx.fill();ctx.lineWidth=1.4;ctx.strokeStyle=c;ctx.stroke()
+ }
+ if(sleep){ctx.fillStyle='#04091c';ctx.globalAlpha=f==='z'?.52:f==='w'?.52*(1-ease(q)):0;ctx.fillRect(0,-112,760,530);ctx.globalAlpha=1}
+ panel(177,28,406,53,color,'#0b1732f7');label(380,50,r.event,color,18);
+ label(380,70,'DSP 0  /  '+r.link+'    ·    '+r.status,'#eff6ff',14);
+ const h=[94,167],sw=[287,167],dev=[629,167],port=[437,167];
+ const tail=[sw,[366,167],port,[524,167],dev];
+ bridge([h,sw]);bridge(tail);
+ if(pm){
+  const spare=[sw,[287,286],[627,286]];
+  bridge(spare);path('M287 217 V286 H627',null,mint,2);
+  if(!reduce.matches)signal(spare,(t%3)/3,mint,0);
+  chip(627,286,1,'GPU 1',mint,.5);label(430,276,'DSP 1  ·  INDEPENDENT',mint,12)
+ }
+ if(!off&&!blocked&&!sleep&&f!=='t')path('M350 167 H587',null,color,2.3);
+ else{ctx.fillStyle='#0b152cf5';ctx.fillRect(369,157,185,20);ctx.setLineDash([5,8]);path('M369 167 H554',null,color,2);ctx.setLineDash([])}
+ chip(...h,2,'HOST',blue,t%1);chip(...sw,2,'CXL SW',purple,t%1);
+ label(94,237,ras?'DATA CHECK':hot?'OS / DRIVER':dpc?'AER / DPC':'HOST PM',blue,13);
+ label(287,237,'SWITCH',purple,13);
+ const y=hot&&j===0&&absent?0:hot&&j===7&&absent?-72*ease(q):hot&&j===1&&f==='s'?-64*(1-ease(q)):0;
+ if(hot){
+  panel(545,190,168,37,off?gold:mint);
+  label(629,216,off?'SLOT 0 / OFF':'SLOT 0 / ON',off?gold:mint,13)
+ }
+ if(!absent||j===7&&q<.96){
+  ctx.save();ctx.globalAlpha=absent?1-ease(q):off||blocked||sleep?.49:1;
+  chip(629,167+y,hot?1:2,hot||ras?'TYPE 3':'GPU 0',color,t%1);ctx.restore()
+ }
+ label(629,244,absent?'EMPTY SLOT':r.status,color,14,190);
+ const jump=reduce.matches?0:Math.max(0,Math.sin(q*Math.PI))*((j===1||j===7)&&!blocked?24:4);
+ function actor(x,b,up){ctx.save();ctx.translate(x,136);ctx.scale(.77,.77);rider(0,0,b,t,up,j===7&&color===mint,true,b?t:0);ctx.restore()}
+ actor(92,true,jump);if(!absent&&!off)actor(629,false,jump*.7);
+ if('><p'.includes(f)){
+  const route=[h,...tail];if(f!=='>')route.reverse();
+  const target=f==='p'?red:mint;
+  signal(route,ease(q),target,0);
+  const [x,py]=point(route,ease(q));panel(x-19,py-13,38,26,target);label(x,py+5,f==='p'?'P!':f==='>'?'REQ':'RSP',target,12)
+ }
+ label(437,130,'DSP 0',blue,13);
+ if(blocked||f==='!'){
+  glow(437,165,55,'#ff52657f');
+  if(blocked){path('M410 136 V198 M464 136 V198',null,red,4);for(let i=0;i<4;i++)path('M411 '+(142+i*14)+' h52',null,red,7)}
+  else {dot(437,167,16,'#9a2746');label(437,174,'!','#fff2df',22)}
+ }else if(sleep){
+  glow(437,166,49,'#9e80ff75');dot(437,166,17,gold);dot(444,160,15,'#152044');
+  label(f==='w'&&opChoice[3]===1?536:376,147,f==='w'?'WAKE':f==='z'?'z Z':'HOLD',gold,13)
+ }else if(f==='t'){
+  for(let i=0;i<7;i++)dot(387+i*16,167,4,i<7*q?gold:'#54668e')
+ }
+ label(437,207,r.link,color,13);
+ if(ras||hot){
+  panel(36,260,688,66,'#314665');
+  label(124,286,ras?'MEDIA LINE':'HOTPLUG',blue);
+  label(124,308,ras?'TYPE 3':'SLOT 0',gold,12);
+  if(ras){
+   const bad=j>=2&&opChoice[0]!==0;
+   for(let i=0;i<8;i++){
+    const x=225+i*61,c=i===3&&bad?red:j<2?blue:mint;
+    panel(x,274,51,37,c,i===3&&bad?'#4d1c37':'#112d43');label(x+25,298,i===3&&bad?'!':'B'+i,c)
+   }
+  }else{
+   const flags=[!absent,!off,opChoice[1]===2?j>=5:opChoice[1]===1||j<5,opChoice[1]===2?j>=6:opChoice[1]===1||j<3];
+   ['PRESENT','POWER','MAPPED','ONLINE'].forEach((v,i)=>{const x=261+i*124;label(x,285,v,blue,13);label(x,308,flags[i]?'YES':'NO',flags[i]?mint:gold)})
+  }
+ }
+ for(let i=0;i<8;i++){
+  const x=22+i*90,c=i===j?color:i<j?'#5e9cbb':'#384866';
+  panel(x,348,84,43,c,i===j?'#233753':'#0c1630');
+  label(x+42,366,(i*3)+' s',c,12);label(x+42,382,opRows[i].event,i===j?'white':'#9cacca',11,75)
+ }
+ ctx.fillStyle=color;ctx.fillRect(22,404,716*t/24,3);
+ ctx.restore()
+}
+
 function syncMode(){
+ hostSync();
+ $('poolTrace').hidden=mode!==4; $('memTrace').hidden=mode!==2;
  poolPanel();
  $('lab').hidden=mode!==2; $('caption').hidden=mode===2;
  if(mode===2)prepare();
  for(const id of ['cold','warm'])$(id).hidden=mode!==1;
  for(const id of ['probe','returnLine'])$(id).hidden=mode!==3;
- $('storyName').textContent=['CXL.io  ·  踩门铃','CXL.cache  ·  拉摇杆','CXL.mem  ·  物流中心','CXL.cache  ·  地图争夺战','CXL.mem  ·  双城共享仓'][mode];
+ $('storyName').textContent=opActive()?labOps[mode-5][1]:['CXL.io  ·  踩门铃','CXL.cache  ·  拉摇杆','CXL.mem  ·  物流中心','CXL.cache  ·  地图争夺战','CXL.mem  ·  双城共享仓'][mode];
  $('random').setAttribute('aria-pressed',randomize);
  protocols.forEach((name,i)=>$(name).setAttribute('aria-pressed',mode===i));
- focusHBM.hidden=mode!==0&&!(mode===2&&demo==="read");
+ previewLights.hidden=mode!==0;
+ focusHBM.hidden=hostActive()||(mode!==0&&!(mode===2&&demo==="read"));
  $('warm').setAttribute('aria-pressed',mode===1&&warm);
  $('cold').setAttribute('aria-pressed',mode===1&&!warm);
- const names=[acts,['拉杆发起','主机处理','授权与数据','共享填充'],['地址分拣','一致性检查','返回阶段','收齐检查'],['共享副本 S','独占钥匙 E','修改盖章 M','探测返图 S'],['踩板与拉杆','分拣站开闸','机械爪取数','双城签收']][mode];
+ opSetup();
+ if(opActive()){lastAct=-1;return}
+ const names=[hostActive()?['门铃发令','取描述符','计算与写回','中断通知']:acts,['拉杆发起','主机处理','授权与数据','共享填充'],['地址分拣','一致性检查','返回阶段','收齐检查'],['共享副本 S','独占钥匙 E','修改盖章 M','探测返图 S'],['踩板与拉杆','分拣站开闸','机械爪取数','双城签收']][mode];
  if(mode===2){
   const groups={write:['封装','合并','设备更新','写完成'],patch:['字节使能','合并','更新','写完成'],bi:['反向探测','脏行写回','失效','确认'],race:['冲突','握手','恢复读','独占填充'],multi:['分发','并发','乱序返回','核对']};
   if(groups[demo])names.splice(0,4,...groups[demo])
@@ -471,7 +1704,7 @@ function syncMode(){
  lastAct=-1
 }
 function restart(){clock=0;paused=reduce.matches;syncMode();refresh()}
-protocols.forEach((name,i)=>$(name).onclick=()=>{mode=i;probeEntry=null;bag=[];randomize=false;restart()});
+protocols.forEach((name,i)=>$(name).onclick=()=>{leaveDelivery(false);mode=i;probeEntry=null;bag=[];randomize=false;restart()});
 $('random').onclick=()=>{randomize=!randomize;bag=[];syncMode();if(randomize&&!reduce.matches)paused=false;refresh()};
 $('shuffle').onclick=()=>{pick();restart()};
 for(const id of ['cold','warm'])$(id).onclick=()=>{
@@ -486,13 +1719,17 @@ let lastAct=-1;
 acts.forEach((name,i)=>{
  const b=document.createElement('button');
  b.textContent=name;
- b.onclick=()=>{clock=mode===4?[3500,7100,12400,20600][i]:mode===2?[3100,9350,15600,21200][i]:mode===3?[5500,11200,12200,20500][i]:i*6000+[1500,500,2400,3700][i];paused=true;refresh()};
+ b.onclick=()=>{if(opActive())return opSeek(6000*i+200);clock=hostActive()?1000*hostJump[i]:mode===4?[3500,7100,12400,20600][i]:mode===2?[3100,9350,15600,21200][i]:mode===3?[5500,11200,12200,20500][i]:i*6000+[1500,500,2400,3700][i];paused=true;refresh()};
  chapters.appendChild(b);
 });
 const focusHBM=document.createElement('button');
 focusHBM.textContent='定位 HBM 读取';
 focusHBM.onclick=()=>{clock=9680;paused=true;refresh()};
 document.querySelector('#play').appendChild(focusHBM);
+const previewLights=document.createElement('button');
+previewLights.textContent='✦ 播放灯光秀';
+previewLights.onclick=()=>{randomize=false;bag=[];clock=12000;paused=reduce.matches;syncMode();refresh()};
+document.querySelector('#play').appendChild(previewLights);
 function oval(x,y,w,h,color,angle=0){
  ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,w,h,angle,0,Math.PI*2);ctx.fill()
 }
@@ -717,8 +1954,6 @@ function logistics(t){
  tag(115,334,'HPA '+hx(v.hpa),gold);tag(115,360,'GPU '+target+'  DPA '+hx(v.dpa),mint);
  tag(115,389,state[v.n].tag+'  '+state[v.n].state,fail?red:ice);
  ctx.fillStyle=mint;ctx.fillRect(40,415,680*t/24,3);
- $('seek').value=Math.floor(t*1000);
- $('stamp').textContent=t.toFixed(1)+' s';
  const desc=profiles[demo]+' · '+(msg?.msg||'等待返回。');
  if($('caption').textContent!==desc)$('caption').textContent=desc;
  if($('explain').textContent!==desc)$('explain').textContent=desc;
@@ -763,6 +1998,165 @@ function skyline(international){
  }
  return layers.get(international)
 }
+function skySilk(international){
+ const g=ctx.createLinearGradient(0,0,760,0);
+ const colors=international?['#49d7ff','#80ffdf','#a4a4ff','#55efff','#929aff']:['#ff8b91','#ffd285','#fe8fc3','#ffb980','#ff77b4'];
+ colors.forEach((c,i)=>g.addColorStop(i/4,c));
+ ctx.save();
+ const spine=international?'M-10 26 C122 139 221 -19 364 24 S599 108 770 7':'M-10 78 C182 -63 235 92 387 29 S573 127 770 16';
+ const hem=international?' C595 132 505 48 364 36 S96 145 -10 38 Z':' C595 156 501 -4 387 37 S174 -25 -10 86 Z';
+ ctx.globalAlpha=.12;path(spine+hem,g);
+ for(const [w,a] of [[15,.033],[6,.07],[1.3,.7]]){
+  ctx.globalAlpha=a;path(spine,null,g,w)
+ }
+ ctx.globalAlpha=.36;
+ path(international?'M-10 13 C156 164 210 -95 418 39 S701 18 780 32':'M-10 56 C158 -23 285 98 384 38 S646 97 770 41',null,g,.9);
+ ctx.globalAlpha=.28;
+ for(const radius of [30,36,55]){
+  ctx.beginPath();ctx.arc(387,50,radius,Math.PI*1.06,Math.PI*1.95);
+  ctx.lineWidth=.8;ctx.strokeStyle='#ffedba';ctx.stroke()
+ }
+ ctx.restore()
+}
+function quayY(x){return 181-11*Math.cos((x-374)*Math.PI/392)}
+function quay(international){
+ const tint=international?'#78e6ff':'#ffca80';
+ const curve='M'+Array.from({length:99},(_,i)=>{const x=i*8-8;return x+' '+quayY(x)}).join(' L');
+ ctx.save();
+ path(curve+' V228 H-8Z','#0a153675');
+ for(const [dy,w,c] of [[8,8,'#131d3d'],[2,7,'#202442'],[5,1.2,tint],[-1,1.7,'#fff0cd']]){
+  ctx.save();ctx.translate(0,dy);path(curve,null,c,w);ctx.restore()
+ }
+ for(let x=4;x<760;x+=20){
+  const y=quayY(x);
+  dot(x,y+2,1.25,tint);
+  if((x-4)%80===0){
+   path('M'+x+' '+y+'v-8',null,'#25335a',2);
+   glow(x,y-8,9,tint+'88');dot(x,y-8,1.8,'#fff5cc')
+  }
+ }
+ ctx.restore()
+}
+function nightTrain(t,progress){
+ for(let i=0;i<3;i++){
+  const x=t*48-172+i*58;
+  if(x< -32||x>792)continue;
+  ctx.save();ctx.translate(x,quayY(x)-114);
+  ctx.rotate(Math.atan((quayY(x+1)-quayY(x-1))/2));
+  ctx.fillStyle=world?'#68cfea':'#f8a566';ctx.beginPath();ctx.roundRect(-28,-15,56,14,i===2?[3,11,3,3]:3);ctx.fill();
+  for(let j=0;j<5;j++){ctx.fillStyle=progress>.5?'#ffdf88':'#23315a';ctx.fillRect(-24+j*10,-12,7,7)}
+  if(i===2){glow(27,-5,12,'#fff59499');dot(26,-5,2,'#fff8d5')}
+  ctx.restore()
+ }
+}
+
+// Presentation only. No simulated CXL packets or extra completion events.
+function festival(t){
+ if(mode!==0||inNight()||t<12)return;
+ const duration=hostActive()?2:4, age=t-12, u=Math.min(1,age/duration);
+ const still=reduce.matches, a=still?2.4:age;
+ const colors=world?['#61edff','#ad97ff','#ffcb6d','#69ffdc']:['#ffd268','#ff69be','#68faff','#b989ff'];
+ const show=still?0:ease(age/.32)*(1-ease((age-duration+.16)/.85));
+ const tail=1-ease((t-23.3)/.7);
+ const intensity=(still?.64:.53+.47*show)*tail;
+ const beat=.5+.5*Math.sin(4*a);
+ ctx.save();ctx.translate(0,-112);
+ ctx.beginPath();ctx.rect(0,0,760,199);ctx.clip();
+ ctx.lineCap='round';ctx.lineJoin='round';
+ ctx.globalCompositeOperation='screen';
+ function neon(d,c,w=1.5){
+  const s=ctx.globalAlpha;
+  ctx.globalAlpha=s*.22;path(d,null,c,w*4);
+  ctx.globalAlpha=s;path(d,null,c,w);ctx.globalAlpha=s*.86;path(d,null,'#fffceb',w*.38);ctx.globalAlpha=s
+ }
+ function star(x,y,r,c){
+  ctx.save();ctx.translate(x,y);glow(0,0,2.9*r,c);
+  ctx.scale(r,r);path('M0 -1.4Q.12 -.12 1 0Q.12 .12 0 1.4Q-.12 .12 -1 0Q-.12 -.12 0 -1.4','#fffce5');ctx.restore()
+ }
+ // Opposing banks of lights chase outwards from the waterfront.
+ const reach=still?1:ease(u*3.1);
+ for(let j=0;j<76;j++){
+  const x=j*10+5,y=quayY(x),d=Math.abs(x-380)/380;
+  if(d>reach)continue;
+  const c=colors[Math.floor(j/10)%4];
+  ctx.globalAlpha=intensity*(.54+.46*Math.cos(13*d-5*a)**2);
+  glow(x,y,10,c);dot(x,y,1.6,'#fffbe5')
+ }
+ // Each spotlight is a cone of graded light with a soft edge.
+ if(show)for(const [i,x] of [47,171,242,335,425,548,594,718].entries()){
+  const c=colors[(i>>1)%4],swivel=Math.sin(a*1.7+i*.88)*.54;
+  ctx.save();ctx.translate(x,119);ctx.rotate(swivel+(i%2?-.36:.36));
+  const g=ctx.createLinearGradient(0,0,0,-174);
+  g.addColorStop(0,c);g.addColorStop(.52,c+'aa');g.addColorStop(1,c+'11');
+  for(let n=1;n<=5;n++){
+   const w=4+n*5;
+   ctx.globalAlpha=show*.13;path('M-1 0 L-'+w+' -174 H'+w+' L1 0Z',g)
+  }
+  ctx.globalAlpha=show*.6;path('M0 0L0 -174',null,g,1.3);
+  ctx.globalAlpha=show;glow(0,0,16,c);dot(0,0,2.5,'white');ctx.restore()
+ }
+ for(const [i,x] of [103,292,486,662].entries()){
+  const c=colors[i],on=still?1:ease((u-.04-.115*i)/.14);
+  if(!on)continue;
+  ctx.save();ctx.translate(x,0);
+  ctx.globalAlpha=intensity*on;
+  glow(0,108,53,c+'96');
+  // Broken ribbons reflected in the river.
+  for(let j=0;j<16;j++){
+   const y=123+j*2.85,xc=Math.sin(j*7+a*3)*j*.8,w=(17+9*Math.cos(a*3+j*2))*(1-j/21);
+   ctx.globalAlpha=intensity*on*(.84-j*.045);
+   oval(xc,y,w,1.2,c)
+  }
+  ctx.globalAlpha=intensity*on*(.88+.12*Math.sin(a*5+i));
+  ctx.translate(0,2);ctx.scale(1,.9);
+  if(i===0||i===2&&!world){
+   for(let j=0;j<3;j++){
+    const y=i===0?[84,65,47][j]:81-19*j,r=i===0?[50,41,32][j]:59-10*j;
+    neon('M-'+r+' '+y+' Q0 '+(y+(i===0?7:13))+' '+r+' '+y,c,2.3);
+    for(let k=-3;k<=3;k++)dot(k*r/4,y+8,1.8,c)
+   }
+  }else if(!world&&i===1){
+   for(const [y,r] of [[86,18],[43,11],[24,4]]){
+    glow(0,y,r*2.5,c+'a0');ctx.beginPath();ctx.arc(0,y,r,0,Math.PI*2);ctx.strokeStyle=c;ctx.lineWidth=2;ctx.stroke();
+    oval(0,y,r+2,1.7,'#fff4ef')
+   }
+   neon('M-25 123L-6 91M25 123L6 91',c)
+  }else if(!world){
+   for(let j=0;j<14;j++){
+    const y=31+j*6.5,w=6+(y-68)**2/190;
+    glow(0,y,16,c+'5a');oval(0,y,w,1.5,colors[(j+Math.floor(a*4))%4])
+   }
+  }else if(i===1){
+   glow(-23,11,31,'#ffb846');neon('M-23 20 L-18 44 L-9 53 L-16 89 H16 L10 65',c);
+   neon('M-24 94 H23 M-20 117 H20',c,2.5)
+  }else if(i===2){
+   neon('M-41 117 Q-6 78 0 15 Q6 78 41 117 M-23 78 H23 M-12 57 H12',c,2);
+   for(let j=0;j<10;j++)dot((j%2?1:-1)*(j+1)**2*.23,35+j*8,1.6,'#fffbea')
+  }else{
+   neon('M-21 78 H19 M-19 74 V43 L-1 8 L17 43 V74',c,2);
+   ctx.beginPath();ctx.arc(-1,61,16,0,Math.PI*2);ctx.strokeStyle=c;ctx.lineWidth=2.5;ctx.stroke()
+  }
+  star(...(world?[[0,21],[-23,11],[0,12],[-1,9]]:[[0,21],[0,9],[0,21],[0,29]])[i],5+3*beat,c);
+  ctx.restore()
+ }
+ if(show){
+  ctx.globalAlpha=show;
+  for(let j=0;j<32;j++){
+   const v=(j*.618+a*.29)%1,x=(j*117)%760+9*Math.sin(j+a*2);
+   ctx.globalAlpha=show*Math.sin(v*Math.PI)*.9;
+   star(x,116-116*v,1.5+j%4,colors[j%4])
+  }
+  for(let i=0;i<3;i++){
+   const v=(a*.31+i/3)%1;
+   const x=v*760,y=18+56*Math.pow(2*v-1,2);
+   ctx.globalAlpha=show*.83;
+   for(let k=1;k<=16;k++){const xx=x-k*3;dot(xx,18+56*Math.pow(2*xx/760-1,2),1.7-k*.09,colors[i])}
+   star(x,y,6,colors[i])
+  }
+ }
+ ctx.restore()
+}
+
 function horizon(t){
  ctx.save();
  ctx.drawImage(skyline(world),0,-112,760,318);
@@ -772,6 +2166,10 @@ function horizon(t){
  ctx.globalAlpha=1-blue;dot(292,7,1.9+.6*Math.sin(t*4),'#ff76a4');glow(662,32+(t*18)%68,13,'#9ffaff9a');
  ctx.globalAlpha=blue;glow(269,12,15+5*Math.sin(6*t),'#ffd367ad');glow(486,10,9+4*Math.sin(t*4),'#ffca6288');
  ctx.globalAlpha=1;
+ for(let j=0;j<9;j++){
+  const x=383+Math.sin(t*1.57+j)*5,y=124+j*4.4,r=10+j*4+Math.cos(t*3+j)*4;
+  ctx.beginPath();ctx.ellipse(x,y,r,1.8+j*.16,0,.12,3.04);ctx.strokeStyle='#ffefbc70';ctx.lineWidth=.9;ctx.stroke()
+ }
  for(let j=0;j<36;j++){
   const y=128+j*1.24,w=3+13*(.5+.5*Math.sin(j*39+t*2));
   const x=385+Math.sin(5*j+t)*(.8*j+2);ctx.fillStyle='#ffedb261';ctx.fillRect(x-w,y,2*w,1.2)
@@ -794,10 +2192,11 @@ function paintSky(world){
  ctx.fillStyle=sky;ctx.fillRect(0,0,760,318);
  ctx.lineJoin='round';ctx.lineCap='round';
  for(let i=32;i<78;i++)dot(i*151%760,i*31%94,.72+.48*Math.sin(i+t*2),'#fff9ef');
+ skySilk(world);
  glow(387,50,66,'#ffce7699');dot(387,50,21,pale);
  // Keep the skyline open around the landmarks.
- path('M0 80 Q33 58 76 91 T170 87 L210 68 L246 86 Q288 102 330 80 T400 89 Q457 61 527 88 L583 64 L621 77 Q669 101 760 62 V132 H0Z',world?'#365389':'#744577');
- path('M0 100 Q40 80 102 97 T218 97 Q245 84 313 96 T442 95 L474 78 Q533 110 580 86 T692 92 L760 74 V132 H0Z',world?'#253e6b':'#483b6c');
+ path('M0 81 C88 31 135 121 201 76 S315 113 388 82 S529 103 578 79 S699 95 760 55 V132 H0Z',world?'#365389':'#744577');
+ path('M0 97 C66 62 113 119 182 91 S289 112 367 92 S463 112 544 88 S680 121 760 69 V132 H0Z',world?'#253e6b':'#483b6c');
  for(const [x,w,h,style] of [[4,15,46,2],[23,12,31,0],[176,17,30,1],[196,20,55,2],[220,13,39,1],[337,12,25,0],[412,12,21,0],[554,18,40,2],[575,14,32,1],[596,11,22,0],[712,14,29,1],[730,22,51,2]]){
   const y=121-h;
   rect(x,y,w,h,'#1e2b50');
@@ -817,6 +2216,14 @@ function paintSky(world){
  for(const x of [104,292,486,662]){
   for(let i=0;i<14;i++)rect(x-21+Math.cos(i*2+x)*19,128+i*2.7,22+Math.sin(i*5)*16,1.6,i%3?'#ffca9859':'#b0edff4d')
  }
+ const shine=world?'#8added':'#ffd797';
+ for(const side of [0,1]){
+  ctx.save();if(side){ctx.translate(760,0);ctx.scale(-1,1)}
+  path('M-4 122 C93 121 114 160 264 134 S362 129 411 127',null,shine+'88',1.3);
+  path('M-4 124 C100 123 113 166 271 136',null,shine+'55',.9);
+  ctx.restore()
+ }
+ quay(world);
  ctx.save();ctx.translate(0,2);ctx.scale(1,.9);
  function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
  function place(x,fn){ctx.save();ctx.translate(x,0);fn();ctx.restore()}
@@ -957,12 +2364,12 @@ function paintSky(world){
 }
 function adventure(t){
  t%=24;
- const act=Math.floor(t/6);
+ const act=hostActive()?(t<4?0:t<10?1:t<20?2:3):Math.floor(t/6);
  if(lastAct!==act){
   lastAct=act;
   Array.from(chapters.children).forEach((b,i)=>b.setAttribute('aria-pressed',i===act))
  }
- horizon(t);
+ horizon(t);festival(t);
  ctx.lineJoin='round';ctx.lineCap='round';
  for(const [x,y] of [[0,113],[51,137],[171,166],[310,142],[556,155],[714,128]]){
   path('M'+x+' 204 v-'+(201-y)+' l19 -10 20 10 V204Z','#121f42');
@@ -971,6 +2378,9 @@ function adventure(t){
  ctx.fillStyle='#0a1534';ctx.fillRect(0,201,760,219);
  for(let i=-8;i<=8;i++)path('M380 100 L'+(380+i*96)+' 300',null,'#244260',1);
  for(let i=0;i<5;i++)path('M0 '+(204+i*i*6)+' h760',null,'#223557',1);
+ if(opActive())return opDraw(t);
+ if(inNight())return nightFrame(t);
+ if(hostActive())return hostScene(t);
  if(mode===4)return poolScene(t);
  if(mode===2)return logistics(t);
  const mint='#51ffe3',gold='#ffcb57',pink='#ff90ca',ice='#72cfff';
@@ -985,10 +2395,10 @@ function adventure(t){
  [6,'RX','GPU 收到门铃','门铃寄存器更新，阿卷取出待执行的灯光任务。此时任务尚未完成。',mint],
  [8,'READ','GPU → HBM','GPU 的内存控制器通过封装内接口读取灯光图案。',ice],
  [10,'DATA','HBM → GPU','图案数据沿本地接口返回 GPU，阿卷准备开灯。',ice],
- [12,'RUN','GPU 执行灯光任务','GPU 按图案逐区点亮夜市。看，空中列车的车窗也亮了！',mint],
+ [12,'RUN','GPU 执行灯光任务','沿河灯带亮起，四座地标接力点灯，光束扫过夜空。GPU 正在执行任务，CPU 仍等待中断。',mint],
  [16,'MSI-X','GPU → Switch','GPU 完成任务并更新本地状态，发出独立的 MSI-X 中断写。',pink],
  [18,'MSI-X','Switch → CPU','交换机向主机转发中断。这是设备发起的新写事务，与门铃写的接收分开显示。',pink],
- [20,'IRQ','主机收到中断','灯光秀开场！主机收到本例专用中断，跳跳和阿卷一起庆祝。',gold]
+ [20,'IRQ','主机收到中断','灯光秀完成！主机收到本例专用中断，跳跳和阿卷一起庆祝。',gold]
  ];
  const readEvents=[
  [0,'LEVER','拉动摇杆','阿卷在 GPU 1 拉动摇杆，申请共享主机的夜市地图。',gold],
@@ -1027,13 +2437,7 @@ function adventure(t){
   glow(x+18,y+13,29,'#ffd07777');
   for(let k=0;k<3;k++){ctx.fillStyle=k%2?gold:'#fff3a7';ctx.fillRect(x+6+k*10,y+10,4,8)}
  }
- path('M0 67 H760',null,'#242344',5);
- ctx.save();ctx.translate((t*48)%1152-186,49);
- for(let i=0;i<3;i++){
-  ctx.fillStyle='#f59959';ctx.fillRect(i*58,0,55,15);
-  for(let j=0;j<5;j++){ctx.fillStyle=progress>.5?gold:'#24325a';ctx.fillRect(i*58+4+j*10,3,7,7)}
- }
- ctx.restore();
+ nightTrain(t,progress);
  if(t>=20)party(t-20);
  // Common GPU package and local memory bus.
  path('M375 219 L560 115 H717 L735 191 L538 252 H399Z','#122e48','#5186a5',2);
@@ -1381,6 +2785,7 @@ function gate(){
 }
 $('primary').onclick=()=>{if(phase==='win')begin((level+1)%quests.length);else if(phase!=='ask'){gate();refresh()}};
 function changeView(v){
+ leaveDelivery(false);
  if(view==='anime')episode=level;
  view=v;root.setAttribute('data-view',v);
  for(const id of ['game','anime','free'])$(id).setAttribute('aria-pressed',id===v);
@@ -1396,7 +2801,7 @@ function changeView(v){
  }
 }
 let currentGame=0,saveGame=null;
-for(const v of ['game','anime','free'])$(v).onclick=()=>{if(view!==v){if(view==='game'){currentGame=level;saveGame={clock,checkpoint,phase,misses,paused,feedback:$('feedback').textContent,disabled:Array.from($('answers').children).map(x=>x.disabled)}}changeView(v)}};
+for(const v of ['game','anime','free'])$(v).onclick=()=>{if(v==='free'&&inNight()){leaveDelivery(true);return}if(view!==v){if(view==='game'){currentGame=level;saveGame={clock,checkpoint,phase,misses,paused,feedback:$('feedback').textContent,disabled:Array.from($('answers').children).map(x=>x.disabled)}}changeView(v)}};
 let filmSpeed=1;
 $('speed').onclick=()=>{filmSpeed=filmSpeed===1?1.5:filmSpeed===1.5?2:filmSpeed===2?0.75:1;$('speed').textContent=filmSpeed+'× 倍速'};
 function epMode(){
@@ -1408,18 +2813,24 @@ $('autoplay').onclick=()=>{autonext=!autonext||shuffleEpisodes;shuffleEpisodes=f
 $('mix').onclick=()=>{shuffleEpisodes=!shuffleEpisodes;autonext=true;epMode()};
 $('prevEp').onclick=()=>begin((level+quests.length-1)%quests.length);
 $('nextEp').onclick=()=>begin((level+1)%quests.length);
-$('scrub').oninput=e=>{if(view!=='game'){clock=Number(e.target.value);paused=true;refresh()}};
+$('scrub').oninput=e=>{if(view!=='game'&&!inNight()){clock=Number(e.target.value);paused=true;refresh()}};
 $('replay').onclick=()=>begin(level);
 function overlay(){
- const locked=view==='game'&&(phase==='ask'||phase==='win');
- pause.disabled=locked;pause.textContent=locked?(phase==='ask'?'等待选择':'已过关'):paused?'▶ 播放':'Ⅱ 暂停';
+ const locked=(inNight()&&(run.ask||run.won))||view==='game'&&(phase==='ask'||phase==='win');
+ pause.disabled=locked;pause.textContent=opActive()&&clock===23999&&paused?'↻ 重播':inNight()&&locked?(run.won?'已签收':'待判断'):locked?(phase==='ask'?'等待选择':'已过关'):paused?'▶ 播放':'Ⅱ 暂停';
  $('scrub').value=clock;$('elapsed').textContent=pad(Math.floor(clock/1000))+' / 24';
+ if(inNight()){
+  const msg='GPU '+endpoint+' · '+hp.rid+' · SID '+hp.sid+'  /  第 '+(run.retry?2:1)+' 次提交 — '+run.log.at(-1)[2];
+  if($('nightLive').textContent!==msg)$('nightLive').textContent=msg;
+  return
+ }
  if(view==='free')return;
  const act=Math.floor(clock/6000);
  const line=view==='anime'?quests[level][4][act]:phase==='ask'?'轮到你了！'+quests[level][3]:mode===2?$('explain').textContent:$('caption').textContent;
  if($('line').textContent!==line){$('line').textContent=line;$('speaker').textContent=view==='anime'?(['跳跳','阿卷','阿卷','跳跳'][act]):'现场'}
 }
 function advance(delta){
+ if(inNight()){if(!run.ask&&!run.won){clock+=delta;nightUpdate()}return}
 
  clock+=delta*(view==='anime'?filmSpeed:1);
  if(view==='game'){
@@ -1430,6 +2841,7 @@ function advance(delta){
   if(!autonext){clock=23999;paused=true;return}
   begin((level+(shuffleEpisodes?1+Math.floor(Math.random()*(quests.length-1)):1))%quests.length);return
  }
+ if(opActive()&&!randomize&&clock>=24000){clock=23999;paused=true;return}
  if(clock>=24000){clock%=24000;if(randomize){pick();if(mode===2){const ids=['read','clean','dirty','write','patch','multi','bi','race'];demo=ids[Math.floor(Math.random()*ids.length)]}syncMode()}}
 }
 function loop(now){
@@ -1442,14 +2854,15 @@ function refresh(){
  if(!paused&&!document.hidden)frame=requestAnimationFrame(loop)
 }
 document.querySelector('#launch').onclick=()=>{clock=0;paused=false;refresh()};
-document.querySelector('#next').onclick=()=>{clock=(steps[mode].find(n=>n>clock%24000/1000)||0)*1000+180;paused=true;refresh()};
-pause.onclick=()=>{paused=!paused;refresh()};reduce.onchange=()=>{paused=reduce.matches||view==='game'&&(phase==='ask'||phase==='win');refresh()};document.addEventListener('visibilitychange',refresh);
+document.querySelector('#next').onclick=()=>{if(opActive()&&clock>=opRows.at(-1).at*1000){opSeek(23999);return}clock=((hostActive()?hp.rows.map(r=>r.at):steps[mode]).find(n=>n>clock%24000/1000)||0)*1000+180;paused=true;refresh()};
+pause.onclick=()=>{if(opActive()&&clock===23999&&paused)clock=0;paused=!paused;refresh()};reduce.onchange=()=>{paused=reduce.matches||(inNight()&&(run.ask||run.won))||view==='game'&&(phase==='ask'||phase==='win');refresh()};document.addEventListener('visibilitychange',refresh);
 new ResizeObserver(()=>{
  const w=Math.round(canvas.clientWidth*2),h=Math.round(w*532/760);
  if(w>0&&(w!==canvas.width||h!==canvas.height)){canvas.width=w;canvas.height=h;refresh()}
 }).observe(canvas);
 document.addEventListener('keydown',e=>{
  if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
+ if(inNight()&&run.ask&&/^[abc123]$/i.test(e.key))$('nightChoices').children['abc123'.indexOf(e.key.toLowerCase())%3].click();
  if(view==='game'&&phase==='ask'&&/^[abc123]$/i.test(e.key)){
   const n='abc123'.indexOf(e.key.toLowerCase())%3;
   $('answers').children[n].click()
