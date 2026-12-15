@@ -217,7 +217,7 @@ main[data-night=yes] #modes :is(#ras,#plug,#dpc,#power,#obff,#ide,#doe,#tdisp){d
 #opCase,#faultPort{flex:1;min-width:0;color:#ecf7ff;background:#0b1731;padding:8px;border:1px solid #4d6285;border-radius:8px;font:inherit}
 #opScope{margin:8px 0 3px}
 #opNow{font:bold 14px monospace}
-#opActions{display:flex;gap:6px;margin:10px 0 4px}
+#opActions{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
 #play #opTest{color:#ffda79;border-color:#946636}
 #opQuiz{background:#10182b;border:1px solid #34496a;border-radius:10px;margin:8px 0;padding:10px;display:grid;gap:6px;color:#c9dfff}
 #opQuiz button{text-align:left}
@@ -253,7 +253,7 @@ main[data-night=yes] #modes :is(#ras,#plug,#dpc,#power,#obff,#ide,#doe,#tdisp){d
 <div id="play"><section id="opPanel" hidden>
 <label id="portSelect" hidden style="margin-bottom:6px">故障端口 <select id="faultPort"><option value="0">DSP 0 → GPU 0</option><option value="1">DSP 1 → GPU 1</option><option value="2">Root Port → 双 GPU</option></select></label><label>场景分支 <select id="opCase"></select></label>
 <div id="opScope"></div><strong id="opNow"></strong>
-<div id="opActions"><button id="opStart">定位事件</button><button id="opVerify" hidden>首笔验证</button><button id="opTest">试试判断</button></div>
+<div id="opActions"><button id="opStart">定位事件</button><button id="opTwin" hidden>对照</button><button id="opVerify" hidden>首笔验证</button><button id="opTest">试试判断</button></div>
 <div id="opQuiz" hidden><b id="opQuestion"></b><button id="opOpt0"></button><button id="opOpt1"></button><div id="opHint" role="status"></div></div></section><section id="ioSettings" hidden><button id="engineering" role="switch" aria-checked="false">Host 工程模式 <i aria-hidden="true"></i></button>
 <div id="hostOptions" hidden><label>目标设备<select id="endpoint"><option value="0">GPU 0</option><option value="1">GPU 1</option></select></label>
 <label>SMMU 地址模式<select id="translation"><option value="map">IOVA → PA</option><option value="pass">Bypass</option></select></label>
@@ -1206,33 +1206,43 @@ function obffScenario(v){
  ['Variation B · L1 唤醒','消息在什么时刻发出？','先恢复到 L0，再发送提示','直接在 L1 发送消息','本例使用 Variation B，链路退出和消息到达是两个事件。'],
  ['能力检查 · 不启用','设备不支持 OBFF，怎样配置？','不启用，按原调度策略运行','强行开启消息模式','能力检查未通过，本例不会发出 OBFF 消息。']
  ];
- const a=v===1,b=v===2,no=v===3;
+ cases.push(['A · Tx_L0s 丢弃提示','只有下行发送端在 L0s，Variation A 怎么做？','丢弃本次提示','在休眠方向直接发送','判断依据是下行端口自身的发送状态。'],['B · Tx_L0s 退出后发送','此时哪个方向需要先恢复？','Root Port 的下行发送方向','要求两端一起退出 L1','Tx_L0s 是方向性的，反向可以保持活动。']);
+ const tx=v>=4,a=v===1||v===4,b=v===2||v===5,no=v===3,low=tx?'Tx_L0s':'L1';
  const rows=[];
- function add(event,status,desc,link='L0',action='',queued=3,hint='IDLE'){
+ function add(event,status,desc,link='L0',action='',queued=3,hint='OBFF'){
   rows.push({event,status,desc,link,action,queued,hint,at:rows.length*3,f:'-'})
  }
  add('CAP CHECK',no?'UNSUPPORTED':'MSG CAP','读取两端 Device Capabilities 2 的 OBFF Supported。'+(no?'端点不支持。':'本例两端均支持消息方式。'),'L0','',0,'—');
- add('DEVCTL2',no?'DISABLED':b?'MSG B':'MSG A',no?'保持 OBFF 禁用。':'先启用端点接收，再配置 Root Port 的消息发送策略。','L0','',0,'—');
- add('BUFFER','3 PENDING','夜市收银台暂存三份非紧急记录。本例缓冲深度和发送策略由设备决定。',a||b?'L1':'L0','',3,no?'OFF':'IDLE');
+ add('DEVCTL2',no?'DISABLED':b?'MSG B':'MSG A',no?'保持 OBFF 禁用。':'先启用端点接收，最后启用 Root Port。初始指示为 CPU Active。','L0','',0,no?'OFF':'CPU ACTIVE');
+ add('BUFFER','3 PENDING',(tx?'下行发送端进入 Tx_L0s，上行保持活动。':a||b?'空闲后链路进入 L1，双向暂停传输。':'链路保持 L0。')+'端点本地暂存三份非紧急订单。',a||b?low:'L0','',3,no?'OFF':'CPU ACTIVE');
  if(no){
   add('NO HINT','LOCAL POLICY','未启用 OBFF。设备按本地水位或时限决定何时发送。','L0','',3,'OFF');
   add('THRESHOLD','LOCAL READY','设备达到本例批量提交阈值。','L0','',3,'OFF');
-  add('DMA MWr','LOCAL SEND','端点主动写入收银记录，未依赖 OBFF。','L0','dma',3,'OFF');
+  add('DMA MWr','LOCAL SEND','货车携带三份订单上行，端点按自身策略发起 DMA 写入。','L0','dma',3,'OFF');
   add('DRAINED','0 PENDING','缓冲区已交给发送通路。Posted Write 没有正常 Cpl。','L0','',0,'OFF');
   add('END','NO OBFF','未启用 OBFF 并不妨碍设备正常使用 DMA。','L0','',0,'OFF')
  }else if(a){
-  add('OBFF EVENT','MSG A','平台出现合并处理窗口。Root Port 观察到下游链路处于 L1。','L1','',3,'OBFF');
-  add('DROP HINT','NO MESSAGE','Root Port 丢弃这一次 OBFF 提示，端点未收到通知。','L1','drop',3,'OBFF');
-  add('STILL L1','BUFFERED','本例三份记录暂留缓冲。被丢弃的是提示，不是业务数据。','L1');
-  add('LOCAL WAKE','EXIT L1','设备因自己的时限要求启动唤醒，先等待链路恢复。','EXIT','wakeEP',3,'IDLE');
-  add('DMA MWr','LOCAL SEND','回到 L0，设备自主发出写入。之前被丢弃的消息没有补发。','L0','dma',3,'IDLE')
+  add('OBFF EVENT','MSG A','平台点亮灯笼。Root Port 观察到 '+low+'，端点尚未收到提示。',low,'',3,'OBFF');
+  add('DROP HINT','NO MESSAGE','Root Port 丢弃这一次 OBFF 提示，端点未收到通知，三份订单保留。',low,'drop',3,'OBFF');
+  add(tx?'TX SLEEP':'STILL L1','BUFFERED','订单留在端点，等待本地时限。被丢弃的只有本次提示。',low);
+  if(tx){
+   add('DEADLINE','LOCAL READY','设备时限到达，上行本来就可用。下行方向仍在 Tx_L0s。',low,'',3);
+   add('DMA MWr','LOCAL SEND','EP 经活动的上行方向发送 MWr。下行仍可处于 Tx_L0s，后续链路层应答未展开。',low,'dma',3)
+  }else{
+  add('LOCAL WAKE','EXIT L1','设备因自己的时限要求启动唤醒，先等待链路恢复。','EXIT','wakeEP',3,'OBFF');
+  add('DMA MWr','LOCAL SEND','回到 L0，设备自主发出写入。之前被丢弃的消息没有补发。','L0','dma',3)}
  }else{
-  add('OBFF EVENT',b?'MSG B':'MSG A','平台出现适合批量处理的窗口。OBFF 提示方向为主机到设备。',b?'L1':'L0','',3,'OBFF');
-  if(b)add('EXIT L1','WAKE FIRST','Variation B 先让物理链路退出 L1，此时不发送消息。','EXIT','wakeRP',3,'OBFF');
-  add('OBFF MSG','DOWNSTREAM','Root Port 在 L0 发送 OBFF 消息，设备接收窗口提示。','L0','hint',3,'OBFF');
+  add('OBFF EVENT',b?'MSG B':'MSG A','平台点亮灯笼，出现批处理窗口。是否送信取决于下行链路状态与发送策略。',b?low:'L0','',3,'OBFF');
+  if(b)add(tx?'TX EXIT':'EXIT L1','WAKE FIRST','Root Port 先退出 '+low+'，闸门开启过程中不发送 OBFF 消息。',tx?'Tx_EXIT':'EXIT','wakeRP',3,'OBFF');
+  add('OBFF MSG','DOWNSTREAM','Root Port 在 L0 送出金色信封。端点收到提示后点灯，再按本地策略安排发货。','L0','hint',3,'OBFF');
   if(!b)add('SCHEDULE','BATCH READY','端点决定将三份相邻记录合并提交，减少分散访问。','L0','',3,'OBFF');
   add('DMA MWr','UPSTREAM','设备发起上行数据写。OBFF 消息本身不携带这三份业务数据。','L0','dma',3,'OBFF');
   add('DRAINED','0 PENDING','记录均已送入发送通路。缓冲清空不是主机内存已持久化的证明。','L0','',0,'OBFF')
+ }
+ for(const r of rows){
+  r.down=r.link==='Tx_L0s'?'L0s':r.link==='Tx_EXIT'?'EXIT':r.link;
+  r.up=r.link.startsWith('Tx_')?'L0':r.link;
+  r.f=r.action==='drop'?'!':r.link==='L0'?'-':'z';
  }
  return {quiz:cases[v],rows}
 }
@@ -1280,8 +1290,8 @@ function ideScenario(v){
  }
  return {quiz:cases[v],rows}
 }
-const extraCases=[Array.from({length:4},(_,v)=>obffScenario(v)),Array.from({length:5},(_,v)=>ideScenario(v))];
-labOps.push(['obff','OBFF · 夜市拼单',['能力','窗口','调度','发送'],extraCases[0].map(x=>x.quiz)],
+const extraCases=[Array.from({length:6},(_,v)=>obffScenario(v)),Array.from({length:5},(_,v)=>ideScenario(v))];
+labOps.push(['obff','OBFF · 夜市拼单',['验票','装箱','分流','发车'],extraCases[0].map(x=>x.quiz)],
  ['ide','IDE · 密封专列',['准备','保护','传输','验收'],extraCases[1].map(x=>x.quiz)]);
 function specialDraw(t,j,r){
  const ob=mode===9,v=opChoice[mode-5],io=!ob&&v<2,flow=io&&v===1;
@@ -1309,12 +1319,12 @@ function specialDraw(t,j,r){
  }
  box(380,55,410,53,c);txt(380,51,r.event,c,18);
  txt(380,72,(mode===11?'PCIe DOE':mode===12?'TDISP':ob?'PCIe OBFF':io?'CXL.io IDE':'CXL.cachemem IDE')+'   /   '+r.status,'#f6fbff',14);
- bridge([left,right]);
+ if(!ob){bridge([left,right]);
  if(r.link!=='L0')ctx.setLineDash([7,10]);
- path('M162 167 H598',null,r.link!=='L0'?purple:blue,2);ctx.setLineDash([]);
+ path('M162 167 H598',null,r.link!=='L0'?purple:blue,2);ctx.setLineDash([])}
  chip(...left,2,mode===12?'HOST TSM':ob?'Root Port':'HOST',blue,t%1);
  chip(...right,2,mode>=11?'GPU 0':ob?'PCIe EP':io?'GPU 0':'TYPE 3',mint,t%1);
- actor(100,true,a==='tx'||a==='hint'||a==='wakeRP'?29:3);actor(659,false,['dma','data','start','wakeEP','rx'].includes(a)?23:3);
+ actor(100,true,(ob&&j===3)||a==='tx'||a==='hint'||a==='wakeRP'?29:3);actor(659,false,(ob&&j===2)||['dma','data','start','wakeEP','rx'].includes(a)?23:3);
  if(mode>=11){
   const mail=mode===11,allow=r.gate==='ALLOW',busy=a==='wait',dir=a==='tx'?1:a==='rx'?-1:0;
   txt(100,237,mail?'DRIVER':'TSM',blue);txt(659,237,mail?'DOE CAP':'DSM / VF 0',mint);
@@ -1349,25 +1359,109 @@ function specialDraw(t,j,r){
    txt(x,308,vals[k],k===2&&!mail?(allow?mint:r.gate==='BLOCK'?red:gold):k===1?c:purple,16,204)
   });
  }else if(ob){
-  txt(100,238,'PLATFORM',blue);txt(659,238,'BUFFER',mint);
-  txt(380,210,'LINK   /   '+r.link,r.link==='L0'?mint:purple,16);
-  if(a==='drop'){box(192,110,98,30,red);txt(192,115,'NOT SENT',red,14);path('M156 126 L135 143',null,red,2);txt(380,137,'STAY IN L1',purple)}
-  if(a==='hint')packet(165,590,'OBFF →',gold);
-  if(a==='dma')packet(590,165,'← MWr',mint);
-  if(a==='wakeRP'||a==='wakeEP'){
-   const x=a==='wakeRP'?195:565;
-   for(let k=0;k<3;k++){ctx.beginPath();ctx.arc(x,167,10+9*k+5*p,0,Math.PI*2);ctx.strokeStyle=gold;ctx.stroke()}
-   txt(380,135,'EXIT REQUEST',gold)
-  }else if(r.link==='L1'){dot(380,167,20,gold);dot(387,160,18,'#142142')}
-  box(380,290,685,76,'#344e72');
-  txt(151,282,'PLATFORM HINT',blue,13);txt(151,307,r.hint,gold,18);
-  txt(356,282,'OBFF ENABLE',blue,13);txt(356,307,j===0?'CHECK':['MSG A','MSG A','MSG B','OFF'][v],mint,16);
-  const count=a==='dma'&&p>.02?0:r.queued;
-  txt(595,275,'QUEUE  '+count+' / 3',mint,13);
+  const quiet=reduce.matches,u=quiet?1:p,off=v===3,variant=off?'OFF':v===2||v===5?'B':'A';
+  const timed=a==='wakeEP'||r.event==='DEADLINE'||r.event==='THRESHOLD';
+  function local(x,y,scale,fn){ctx.save();ctx.translate(x,y);ctx.scale(scale,scale);fn();ctx.restore()}
+  function parcel(x,y,k,s=1){
+   local(x,y,s,()=>{
+    path('M-15 -10L-6 -16H16L10 -10Z','#ffe0a0','#fff2bf');
+    path('M10 -10L16 -16V5L10 11Z','#ab5734',gold);
+    path('M-15 -10H10V11H-15Z',['#fda24a','#de7c69','#aa87ef'][k],gold);
+    path('M-5 10V-10L3 -16',null,'#fff0b2',4);path('M-15 -3H10',null,'#fff0b2',2)
+   })
+  }
+  function lantern(x,y,on){
+   local(x,y,1,()=>{
+    const col=on?gold:'#667b9c';
+    if(on)glow(0,0,34,'#ffae4377');
+    path('M0 -25V-14M0 14V23',null,col,3);
+    oval(0,0,15,14,on?'#ff623e':'#344265');oval(0,0,9,14,on?'#ffad3c':'#485773');
+    oval(0,0,4,13,on?'#fff5ba':'#596884');
+    path('M-8 -14H8 M-8 14H8',null,col,4)
+   })
+  }
+  function track(y,down,state){
+   const active=state==='L0',opening=state==='EXIT',col=active?(down?gold:mint):opening?blue:purple;
+   const x=down?240:520;
+   bridge([[172,y],[588,y]]);
+   if(!active)ctx.setLineDash([4,7]);
+   path('M173 '+y+'H587',null,col,2);ctx.setLineDash([]);
+   for(let i=0;i<6;i++){
+    const xx=258+i*43+(down?1:-1)*(active&&!quiet?t*32%43:0);
+    local(xx,y,1,()=>{if(!down)ctx.scale(-1,1);path('M-4 -4L2 0L-4 4',null,active?col:'#566286',2)})
+   }
+   if(!active){
+    local(x,y+7,1,()=>{
+     ctx.rotate((down?1:-1)*(opening?u*1.42:0));
+     path('M0 0V-31',null,'#fcddd5',7);path('M0 0V-6 M0 -12V-18 M0 -24V-30',null,'#fe6175',7)
+    });
+    dot(x,y+7,6,'#253454');dot(x,y+7,3,col);
+    if(!opening){
+     dot(380,y,14,'#f6dd95');dot(385,y-5,12,'#182743');
+     txt(408,y+3,'z Z',purple,13)
+    }else{
+     const from=a==='wakeEP'?551:208;
+     for(let k=0;k<3;k++){ctx.beginPath();ctx.arc(from,y,5+(k*7+u*20)%22,0,Math.PI*2);ctx.strokeStyle=blue;ctx.stroke()}
+     box(380,y,142,24,blue);txt(380,y+5,(a==='wakeEP'?'EP':'RP')+' WAKE',blue,14)
+    }
+   }
+  }
+  track(142,true,r.down);track(195,false,r.up);
+  txt(97,239,'PLATFORM',blue);txt(660,239,'ORDER DESK',mint);
+  lantern(164,105,j>=3&&!off);
+  const delivered=(v===0&&j>=5||[2,5].includes(v)&&j>=6||a==='hint'&&u>.93);
+  lantern(596,105,delivered);
+  const downLabel=r.down==='L0'?'L0':r.down==='L0s'?'Tx_L0s':r.down;
+  box(380,103,362,28,'#445f8a');
+  txt(380,108,'RP  →  EP    /    '+downLabel,r.down==='L0'?gold:purple,15);
+  box(380,232,362,27,'#445f8a');txt(380,237,'EP  →  RP    /    '+r.up,r.up==='L0'?mint:purple,15);
+  if(j===0){
+   const x=270+218*u;
+   for(const xx of [277,483]){box(xx,142,91,28,blue);txt(xx,147,xx===483&&off?'NO CAP':'MSG CAP',xx===483&&off?red:mint,13)}
+   local(x,137,1,()=>{dot(0,0,19,'#6adfff44');ctx.beginPath();ctx.arc(0,0,19,0,Math.PI*2);ctx.strokeStyle='#d8f7ff';ctx.lineWidth=3;ctx.stroke();path('M14 14L27 27',null,gold,6)})
+  }else if(j===1){
+   box(380,142,110,37,off?red:mint);
+   dot(350+60*(off?0:u),142,13,off?red:mint);txt(off?398:360,147,off?'OFF':'ON','#ecf6ff')
+  }else if(a==='drop'){
+   local(201,136+19*u,1-.36*u,()=>{ctx.rotate(.7*u);path('M-16 -10H16V10H-16Z','#ffb048',gold);path('M-16 -10L0 2L16 -10',null,'#ab491f',2)});
+   path('M182 161H221L216 183H187Z','#522442',red,2);
+   path('M195 166L208 178 M208 166L195 178',null,red,3);
+   box(484,142,111,25,red);txt(484,147,'NO MSG',red,13)
+  }else if(a==='hint'){
+   const x=201+358*u;
+   glow(x,142,35,'#ffab4388');
+   local(x,142,1,()=>{
+    path('M-41 -14H41V14H-41Z','#ffc461','#fff5bf',2);
+    path('M-40 -13L-22 0L-40 13 M40 -13L22 0L40 13',null,'#be672d',2);
+    txt(0,5,'OBFF','#472441',15)
+   })
+  }else if(a==='dma'){
+   const x=525-291*u;
+   local(x,188,1,()=>{
+    path('M-58 14H52V4H-28L-36 -14H-51L-58 -2Z','#2ab899',mint,2);
+    path('M-51 -10H-39L-34 -1H-54Z','#e7ffff');
+    for(const xx of [-42,34]){dot(xx,16,8,'#111c34');dot(xx,16,4,mint)}
+    for(let k=0;k<3;k++)parcel(-15+26*k,-6,k,.76);
+    txt(5,14,'MWr','#0c2541',12)
+   })
+  }else if(timed||r.event==='NO HINT'){
+   local(587,219,.87,()=>{
+    dot(0,0,21,gold);dot(0,0,18,'#202842');path('M0 -13V0',null,'white',2);
+    ctx.rotate(u*5.9);path('M0 0V-15',null,gold,3)
+   })
+  }else if(r.event==='SCHEDULE'||r.event==='DRAINED'||r.event==='END'){
+   box(380,195,160,27,mint);txt(380,200,j===5?'BATCH  x3':'QUEUE EMPTY',mint,14)
+  }
+  box(380,291,685,79,'#40537a');
+  txt(137,278,'RP POLICY',blue,13);txt(137,309,j===0?'CHECK':off?'DISABLED':'VAR '+variant,off?red:gold,17);
+  txt(327,278,'EP WINDOW',blue,13);txt(327,309,off?'OFF':delivered?'RECEIVED':a==='hint'?'IN FLIGHT':'NO HINT',delivered?gold:'#c1cde3',16);
+  const fill=j===2?Math.min(3,Math.floor(u*3.5)):a==='dma'&&u>.02?0:r.queued;
+  txt(580,274,'QUEUE    '+fill+' / 3',mint,13);
   for(let k=0;k<3;k++){
-   const x=535+k*60,y=301,full=k<count;
-   box(x,y,47,27,full?gold:'#465371',full?'#684326':'#14223a');
-   if(full){path('M'+x+' 289v24',null,gold,4);path('M'+(x-22)+' 298h44',null,gold,2)}
+   const x=520+60*k;
+   box(x,303,49,33,'#526b89','#14223a');
+   if(k<fill)parcel(x,305,k);
+   else if(j===2){const d=ease(u*3.5-k);if(d>0)parcel(x+(650-x)*(1-d),209+96*d,k)}
   }
  }else{
   if(io){
@@ -1506,7 +1600,7 @@ traceCase(['接口异常 · ERROR 恢复','接口报告 ERROR 后怎样恢复？
 extraCases.push(mailCases,tdiCases);
 labOps.push(['doe','DOE · 月台信箱',['占用','提交','处理','收尾'],mailCases.map(x=>x.quiz)],['tdisp','TDISP · 可信通关',['起点','状态','决策','结果'],tdiCases.map(x=>x.quiz)]);
 
-const opChoice=[1,0,0,0,0,0,0,0];
+const opChoice=[1,0,0,0,2,0,0,0];
 let opLast=-1,opRows=[],opQuiz=false,opAnswer=0;
 const opActive=()=>view==='free'&&!inNight()&&mode>=5;
 function opFlags(f){
@@ -1524,9 +1618,11 @@ function opSetup(){
  $('opCase').innerHTML=variants.map((a,i)=>'<option value="'+i+'">'+a[0]+'</option>').join('');
  $('opCase').value=String(sel);
  const isDPC=mode===7;
- $('opLinkHint').textContent=mode===11?'B/R/E 依次表示 Busy、Data Object Ready、Error。数字为示例状态采样，时间仅用于动画。':mode===12?'TSM 为主机可信安全管理器，DSM 为设备安全管理器。状态显示最近确认值，TVM 业务门控由平台策略决定。仅演示逻辑消息。':mode===9?'OBFF 是平台机会提示。这里只演示原生 PCIe 消息路径，缓冲数量和 DMA 调度为设备策略。':mode===10?'IDE 是保护范围和验证时序的示意。没有实际加解密或密钥材料，图中 A、B、S 为示例代号。':'链路列指所选端口的下游物理链路，L0 不代表设备已经可访问。';
+ $('opTwin').hidden=mode!==9||![1,2,4,5].includes(sel);
+ $('opTwin').textContent=[1,4].includes(sel)?'对照 B':'对照 A';
+ $('opLinkHint').textContent=mode===11?'B/R/E 依次表示 Busy、Data Object Ready、Error。数字为示例状态采样，时间仅用于动画。':mode===12?'TSM 为主机可信安全管理器，DSM 为设备安全管理器。状态显示最近确认值，TVM 业务门控由平台策略决定。仅演示逻辑消息。':mode===9?'上轨 RP → EP 传提示，下轨 EP → RP 运订单。L1 双向休眠，Tx_L0s 仅示例下行休眠。EXIT 表示恢复过程。仅演示 PCIe Message，未模拟 WAKE#。':mode===10?'IDE 是保护范围和验证时序的示意。没有实际加解密或密钥材料，图中 A、B、S 为示例代号。':'链路列指所选端口的下游物理链路，L0 不代表设备已经可访问。';
  $('extraHead').hidden=mode<9;
- $('extraHead').textContent=mode===11?'B/R/E · 操作':mode===12?'接口 / 业务':mode===9?'平台提示 / 队列':'保护 / 接收';
+ $('extraHead').textContent=mode===11?'B/R/E · 操作':mode===12?'接口 / 业务':mode===9?'平台 / 订单数':'保护 / 接收';
  for(const item of ['portSelect','gpu0Head','gpu1Head','dpcNote'])$(item).hidden=!isDPC;
  $('faultPort').value=String(dpcPort);
  $('opVerify').hidden=!isDPC||sel!==0;
@@ -1541,7 +1637,7 @@ function opSetup(){
  steps[mode]=opRows.slice(1).map(r=>r.at);
  $('opRows').innerHTML=opRows.map((r,i)=>'<tr><td><button data-stop="'+i+'">'+r.at+' s</button></td><td>'+r.event+'</td><td>'+r.link+'</td><td>'+r.status+'</td>'+(mode>=9?'<td>'+extraCell(r)+'</td>':'')+(isDPC?'<td>'+r.gpu[0]+'</td><td>'+r.gpu[1]+'</td>':'')+'<td style="white-space:normal;min-width:240px">'+r.desc+'</td></tr>').join('');
  Array.from(chapters.children).forEach((b,i)=>b.textContent=chap[i]);
- $('opStart').textContent=['定位异常','定位插槽事件','定位端口状态','定位低功耗','定位提示','定位验证','定位邮箱','定位接口'][mode-5];
+ $('opStart').textContent=['定位异常','定位插槽事件','定位端口状态','定位低功耗','定位分流','定位验证','定位邮箱','定位接口'][mode-5];
  $('opScope').textContent=['Type 3 · 介质与数据有效性','Type 3 · 独立内存区域','','DSP 0 ↔ GPU 0 · 链路状态','PCIe 直连 · OBFF 消息方式',sel<2?'CXL.io · TLP 保护范围':'CXL.cachemem · 68B · Containment','PCIe · DOE 配置空间邮箱','GPU 0 · VF 0 · TDISP'][mode-5];
  if(isDPC){
   const port=dpcNames[dpcPort];
@@ -1560,12 +1656,17 @@ labOps.forEach(([id],i)=>{
  $(id).onclick=()=>{leaveDelivery(false);mode=i+5;randomize=false;bag=[];$('explore').scrollTop=0;restart()}
 });
 $('opCase').onchange=e=>{opChoice[mode-5]=Number(e.target.value);randomize=false;restart()};
-$('opStart').onclick=()=>opSeek([6500,3500,6500,12500,[12500,12500,15500,9500][opChoice[4]],18500,[9500,15500,6500,12500,6500][opChoice[6]],[15500,12500,9500,3500][opChoice[7]]][mode-5]);
+$('opStart').onclick=()=>opSeek([6500,3500,6500,12500,[12500,12500,12500,9500,12500,12500][opChoice[4]],18500,[9500,15500,6500,12500,6500][opChoice[6]],[15500,12500,9500,3500][opChoice[7]]][mode-5]);
+$('opTwin').onclick=()=>{
+ const other=[null,2,1,null,5,4][opChoice[4]];
+ if(mode!==9||!other)return;
+ const ms=clock;opChoice[4]=other;restart();opSeek(ms)
+};
 $('opVerify').onclick=()=>{const first=opRows.find(x=>x.action==='MRd');if(first)opSeek((first.at+(dpcPort===2?.23:.94))*1000)};
 $('opRows').onclick=e=>{const b=e.target.closest('button[data-stop]');if(b)opSeek(opRows[Number(b.dataset.stop)].at*1000+150)};
 $('opTest').onclick=()=>{
  const c=labOps[mode-5][3][opChoice[mode-5]];
- opSeek(mode===11?[9400,12400,500,9600,6500][opChoice[6]]:mode===12?[9600,9400,12400,6500][opChoice[7]]:mode===9?[15800,9800,9800,1500][opChoice[4]]:mode===10?[11800,11800,13300,18400,13500][opChoice[5]]:mode===7&&opChoice[2]===1?18500:(mode===8&&opChoice[3]!==2?6:3)*3000+600);
+ opSeek(mode===11?[9400,12400,500,9600,6500][opChoice[6]]:mode===12?[9600,9400,12400,6500][opChoice[7]]:mode===9?[15800,9800,9800,1500,9800,9800][opChoice[4]]:mode===10?[11800,11800,13300,18400,13500][opChoice[5]]:mode===7&&opChoice[2]===1?18500:(mode===8&&opChoice[3]!==2?6:3)*3000+600);
  opQuiz=true;opAnswer=Math.random()<.5?0:1;
  $('opQuiz').hidden=false;$('opHint').textContent='结合当前状态判断下一步。';
  for(let i=0;i<2;i++){
@@ -1579,7 +1680,7 @@ $('opTest').onclick=()=>{
  }
 };
 $('opCSV').onclick=()=>{
- const rows=mode>=9?[['case','seconds','event','link','status',mode===11?'busy_ready_error':mode===12?'tdi_state':mode===9?'hint':'context',mode===11?'mailbox_action':mode===12?'tvm_access':mode===9?'queue_at_start':'receiver_gate','description'],...opRows.map(r=>[$('opTitle').textContent,r.at,r.event,r.link,r.status,mode===11?'B'+r.scope[0]+' R'+r.scope[1]+' E'+r.scope[2]:r.hint??r.scope,r.queued??r.gate,r.desc])]:mode===7?[['case','seconds','event','port','link','state','GPU0','GPU1','probe_target','description'],...opRows.map(r=>[$('opTitle').textContent,r.at,r.event,r.port,r.link,r.status,r.gpu[0],r.gpu[1],r.action==='MRd'||r.action==='CplD'?'GPU '+r.target:'',r.desc])]:[['case','seconds','event','physical_link','status','note'],...opRows.map(r=>[$('opTitle').textContent,r.at,r.event,r.link,r.status,r.desc])];
+ const rows=mode>=9?[['case','seconds','event','link','status',mode===11?'busy_ready_error':mode===12?'tdi_state':mode===9?'platform_hint':'context',mode===11?'mailbox_action':mode===12?'tvm_access':mode===9?'queue_snapshot':'receiver_gate',...(mode===9?['rp_tx','ep_tx','queue_end','action']:[]),'description'],...opRows.map(r=>[$('opTitle').textContent,r.at,r.event,r.link,r.status,mode===11?'B'+r.scope[0]+' R'+r.scope[1]+' E'+r.scope[2]:r.hint??r.scope,r.queued??r.gate,...(mode===9?[r.down,r.up,r.action==='dma'?0:r.queued,r.action||r.event]:[]),r.desc])]:mode===7?[['case','seconds','event','port','link','state','GPU0','GPU1','probe_target','description'],...opRows.map(r=>[$('opTitle').textContent,r.at,r.event,r.port,r.link,r.status,r.gpu[0],r.gpu[1],r.action==='MRd'||r.action==='CplD'?'GPU '+r.target:'',r.desc])]:[['case','seconds','event','physical_link','status','note'],...opRows.map(r=>[$('opTitle').textContent,r.at,r.event,r.link,r.status,r.desc])];
  const csv=rows.map(a=>a.map(x=>'"'+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
  a.download='CXL_'+labOps[mode-5][0]+(mode===7?'_'+dpcNames[dpcPort].replace(' ','_'):'')+'_'+(opChoice[mode-5]+1)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
