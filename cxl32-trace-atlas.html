@@ -512,12 +512,68 @@ footer a{word-break:break-all}
   .table-wrap{max-height:none;overflow:visible;border-color:#d3dae1}
   a{color:inherit}
 }
+/* ------------------------------------------------------------- dw layout -- */
+.dwbar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:14px 0 10px}
+.dwgrp{display:flex;flex-wrap:wrap;gap:6px}
+.dwbtn{font-family:var(--mono);font-size:11px;padding:4px 10px;border-radius:999px;
+  border:1px solid var(--rule);background:var(--bg2);color:var(--inknav);cursor:pointer;
+  letter-spacing:.01em}
+.dwbtn:hover{border-color:var(--accent);color:var(--accent)}
+.dwbtn.on{border-color:var(--accent);background:rgba(78,201,176,.12);color:var(--accent)}
+.dwwrap{border:1px solid var(--rule);border-radius:10px;background:var(--bg2);padding:14px 16px 12px;margin:8px 0 4px}
+.dw-hd{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-bottom:10px}
+.dw-hd b{color:var(--ink)}
+.dw-row{display:flex;align-items:stretch;gap:8px;margin:5px 0}
+.dw-lbl{flex:0 0 64px;font-family:var(--mono);font-size:10.5px;color:var(--inknav);
+  display:flex;flex-direction:column;justify-content:center;line-height:1.35}
+.dw-lbl em{font-style:normal;font-size:8.5px;color:var(--muted)}
+.dw-track{position:relative;flex:1 1 auto;height:30px;border:1px solid var(--rule);border-radius:5px;
+  overflow:hidden;background-image:linear-gradient(90deg,var(--rule) 1px,transparent 1px);
+  background-size:25% 100%;min-width:0}
+.dw-ruler .dw-track{height:18px;border-style:dashed;background:none}
+.dw-tick{position:absolute;top:3px;transform:translateX(-50%);font-family:var(--mono);
+  font-size:8.5px;color:var(--muted)}
+.dw-tick:first-child{transform:none}
+.dw-tick:last-child{transform:translateX(-100%)}
+.dw-blk{position:absolute;top:0;bottom:0;margin:0;padding:0 5px;border:0;border-right:1px dashed var(--bg2);
+  font-family:var(--mono);font-size:10px;line-height:1;cursor:pointer;overflow:hidden;
+  white-space:nowrap;text-overflow:ellipsis;display:flex;align-items:center;justify-content:center;
+  border-radius:0;letter-spacing:0}
+.dw-blk:hover,.dw-blk:focus-visible{filter:brightness(1.22);outline:1.5px solid var(--accent);outline-offset:-1.5px;z-index:2}
+.dw-blk[data-k="cache"]{background:rgba(242,166,90,.2);color:var(--cache);box-shadow:inset 2px 0 0 var(--cache)}
+.dw-blk[data-k="mem"]{background:rgba(78,201,176,.17);color:var(--mem);box-shadow:inset 2px 0 0 var(--mem)}
+.dw-blk[data-k="bi"]{background:rgba(240,112,154,.18);color:var(--bi);box-shadow:inset 2px 0 0 var(--bi)}
+.dw-blk[data-k="rsvd"]{background:rgba(123,138,156,.13);color:var(--muted);box-shadow:inset 2px 0 0 var(--dim)}
+.dw-blk.cont{font-style:italic;opacity:.78}
+.dw-pad{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:8.5px;color:var(--inkdim);
+  background:repeating-linear-gradient(135deg,transparent 0 6px,var(--rule) 6px 7px)}
+.dw-note{font-size:11.5px;color:var(--muted);margin:10px 2px 0;line-height:1.7}
+.dw-na{padding:16px 4px;color:var(--muted);font-size:13px}
+.dwmask{position:fixed;inset:0;background:rgba(4,8,12,.62);z-index:88;display:none}
+.dwmask.on{display:block}
+.dwmodal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:89;
+  width:min(560px,calc(100vw - 28px));max-height:min(78vh,640px);overflow:auto;
+  background:var(--bg2);border:1px solid var(--rule);border-radius:12px;padding:18px 20px 16px;
+  box-shadow:0 18px 48px rgba(0,0,0,.4);display:none}
+.dwmodal.on{display:block}
+.dwm-x{position:absolute;right:12px;top:10px;border:0;background:none;color:var(--muted);
+  font-size:15px;cursor:pointer;padding:4px 6px;border-radius:6px}
+.dwm-x:hover{color:var(--ink);background:var(--bg3)}
+.dwm-k{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--accent);text-transform:uppercase}
+.dwmodal h5{font-family:var(--mono);font-size:17px;margin:6px 0 10px;color:var(--ink)}
+.dwm-d{margin:0 0 14px;font-size:13.5px;line-height:1.75;color:var(--inkbody)}
+.dwm-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px;margin:0}
+.dwm-g div{border-top:1px solid var(--line2);padding-top:7px}
+.dwm-g dt{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.dwm-g dd{margin:3px 0 0;font-family:var(--mono);font-size:11.5px;color:var(--ink)}
+@media(max-width:620px){.dw-lbl{flex-basis:46px}.dwm-g{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <button id="themeBtn" class="themebtn" role="switch" aria-checked="false" title="切换深色/浅色"><span class="ic light-ic"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.9"/><path d="M8 1.6v1.5M8 12.9v1.5M1.6 8h1.5M12.9 8h1.5M3.5 3.5l1 1M11.5 11.5l1 1M12.5 3.5l-1 1M4.5 11.5l-1 1"/></svg></span><span class="ic dark-ic"><svg viewBox="0 0 16 16" aria-hidden="true" class="moon"><path d="M10.9 2.3a5.9 5.9 0 1 0 2.8 8.2 6.2 6.2 0 0 1-2.8-8.2z"/></svg></span></button>
 <div class="shell">
-<nav class="toc"><div class="brand">CXL Trace</div><div class="brand2">CXL 3.2 模型解剖 · 事务流图谱<br>rev 3.2 / ver 1.0</div><a class="navjet" href="cxl32-sim.html">▶ 在线仿真 ↗</a><a class="navjet studio" href="https://jimwang2050.github.io/CXL_Trace/CXL_Trace_Studio.html">✦ Studio 剧情版 ↗</a><ol><li><a href="#s1">概念基座</a></li><div class="grp"></div><li><a class="sub" href="#s1-1">1.1 术语定义</a></li><li><a class="sub" href="#s1-2">1.2 ID 家族</a></li><li><a href="#s2">分层模型</a></li><div class="grp"></div><li><a class="sub" href="#s2-1">2.1 层与痕迹</a></li><li><a class="sub" href="#s2-2">2.2 三种 flit</a></li><li><a class="sub" href="#s2-3">2.3 通道全景</a></li><li><a href="#s3">一致性模型</a></li><div class="grp"></div><li><a class="sub" href="#s3-1">3.1 状态与 GO</a></li><li><a class="sub" href="#s3-2">3.2 冲突握手</a></li><li><a class="sub" href="#s3-3">3.3 独立性规则</a></li><li><a href="#s4">设备与拓扑</a></li><div class="grp"></div><li><a class="sub" href="#s4-1">4.1 四级拓扑</a></li><li><a class="sub" href="#s4-2">4.2 FAM 两种实现</a></li><li><a href="#s5">CXL.cache 流</a></li><div class="grp"></div><li><a class="sub" href="#s5-1">5.1 六通道</a></li><li><a class="sub" href="#s5-2">5.2 读</a></li><li><a class="sub" href="#s5-3">5.3 写</a></li><li><a class="sub" href="#s5-4">5.4 Evict</a></li><li><a class="sub" href="#s5-5">5.5 请求响应速查</a></li><li><a href="#s6">CXL.mem 流</a></li><div class="grp"></div><li><a class="sub" href="#s6-1">6.1 通道</a></li><li><a class="sub" href="#s6-2">6.2 HDM-H</a></li><li><a class="sub" href="#s6-3">6.3 HDM-D/DB</a></li><li><a class="sub" href="#s6-4">6.4 慢路径</a></li><li><a class="sub" href="#s6-5">6.5 写与偏向</a></li><li><a class="sub" href="#s6-6">6.6 推测读</a></li><li><a class="sub" href="#s6-7">6.7 顺序规则</a></li><li><a class="sub" href="#s6-8">6.8 Bias 模型</a></li><li><a href="#s7">字段级解码</a></li><div class="grp"></div><li><a class="sub" href="#s7-1">7.1 延迟拆分</a></li><li><a class="sub" href="#s7-2">7.2 位宽矩阵</a></li><li><a class="sub" href="#s7-3">7.3 trace 图形化 + 生成器</a></li><li><a class="sub" href="#s7-4">7.4 解码六步</a></li><li><a class="sub" href="#s7-5">7.5 在线仿真</a></li><li><a href="#s8">建模方法</a></li><div class="grp"></div><li><a class="sub" href="#s8-1">8.1 事件模型</a></li><li><a class="sub" href="#s8-2">8.2 状态机</a></li><li><a class="sub" href="#s8-3">8.3 自检清单</a></li><li><a class="sub" href="#s8-4">8.4 必测场景</a></li><li><a href="#s9">事务层消息格式</a></li><div class="grp"></div><li><a class="sub" href="#s9-1">9.1 四条不变量</a></li><li><a class="sub" href="#s9-2">9.2 cache 格式</a></li><li><a class="sub" href="#s9-3">9.3 mem 格式</a></li><li><a class="sub" href="#s9-4">9.4 位宽变化</a></li><li><a class="sub" href="#s9-5">9.5 trace 对应位置</a></li><li><a href="#s10">链路层打包</a></li><div class="grp"></div><li><a class="sub" href="#s10-1">10.1 物理账本</a></li><li><a class="sub" href="#s10-2">10.2 打包规则</a></li><li><a class="sub" href="#s10-3">10.3 消息速率</a></li><li><a class="sub" href="#s10-4">10.4 传输账本</a></li><li><a class="sub" href="#s10-5">10.5 对 trace 的影响</a></li><li><a href="#s11">CXL.io</a></li><div class="grp"></div><li><a class="sub" href="#s11-1">11.1 流量与规则</a></li><li><a class="sub" href="#s11-2">11.2 增补与 PTH</a></li><li><a class="sub" href="#s11-3">11.3 控制面 trace</a></li><li><a class="sub" href="#s11-4">11.4 RCRB / RCEC / 中断</a></li><li><a href="#s12">速查与映射</a></li><div class="grp"></div><li><a class="sub" href="#s12-1">12.1 操作码</a></li><li><a class="sub" href="#s12-2">12.2 章节映射</a></li></ol></nav>
+<nav class="toc"><div class="brand">CXL Trace</div><div class="brand2">CXL 3.2 模型解剖 · 事务流图谱<br>rev 3.2 / ver 1.0</div><a class="navjet" href="cxl32-sim.html">▶ 在线仿真 ↗</a><a class="navjet studio" href="https://jimwang2050.github.io/CXL_Trace/CXL_Trace_Studio.html">✦ Studio 剧情版 ↗</a><ol><li><a href="#s1">概念基座</a></li><div class="grp"></div><li><a class="sub" href="#s1-1">1.1 术语定义</a></li><li><a class="sub" href="#s1-2">1.2 ID 家族</a></li><li><a href="#s2">分层模型</a></li><div class="grp"></div><li><a class="sub" href="#s2-1">2.1 层与痕迹</a></li><li><a class="sub" href="#s2-2">2.2 三种 flit</a></li><li><a class="sub" href="#s2-3">2.3 通道全景</a></li><li><a href="#s3">一致性模型</a></li><div class="grp"></div><li><a class="sub" href="#s3-1">3.1 状态与 GO</a></li><li><a class="sub" href="#s3-2">3.2 冲突握手</a></li><li><a class="sub" href="#s3-3">3.3 独立性规则</a></li><li><a href="#s4">设备与拓扑</a></li><div class="grp"></div><li><a class="sub" href="#s4-1">4.1 四级拓扑</a></li><li><a class="sub" href="#s4-2">4.2 FAM 两种实现</a></li><li><a href="#s5">CXL.cache 流</a></li><div class="grp"></div><li><a class="sub" href="#s5-1">5.1 六通道</a></li><li><a class="sub" href="#s5-2">5.2 读</a></li><li><a class="sub" href="#s5-3">5.3 写</a></li><li><a class="sub" href="#s5-4">5.4 Evict</a></li><li><a class="sub" href="#s5-5">5.5 请求响应速查</a></li><li><a href="#s6">CXL.mem 流</a></li><div class="grp"></div><li><a class="sub" href="#s6-1">6.1 通道</a></li><li><a class="sub" href="#s6-2">6.2 HDM-H</a></li><li><a class="sub" href="#s6-3">6.3 HDM-D/DB</a></li><li><a class="sub" href="#s6-4">6.4 慢路径</a></li><li><a class="sub" href="#s6-5">6.5 写与偏向</a></li><li><a class="sub" href="#s6-6">6.6 推测读</a></li><li><a class="sub" href="#s6-7">6.7 顺序规则</a></li><li><a class="sub" href="#s6-8">6.8 Bias 模型</a></li><li><a href="#s7">字段级解码</a></li><div class="grp"></div><li><a class="sub" href="#s7-1">7.1 延迟拆分</a></li><li><a class="sub" href="#s7-2">7.2 位宽矩阵</a></li><li><a class="sub" href="#s7-3">7.3 trace 图形化 + 生成器</a></li><li><a class="sub" href="#s7-4">7.4 解码六步</a></li><li><a class="sub" href="#s7-5">7.5 在线仿真</a></li><li><a href="#s8">建模方法</a></li><div class="grp"></div><li><a class="sub" href="#s8-1">8.1 事件模型</a></li><li><a class="sub" href="#s8-2">8.2 状态机</a></li><li><a class="sub" href="#s8-3">8.3 自检清单</a></li><li><a class="sub" href="#s8-4">8.4 必测场景</a></li><li><a href="#s9">事务层消息格式</a></li><div class="grp"></div><li><a class="sub" href="#s9-1">9.1 四条不变量</a></li><li><a class="sub" href="#s9-2">9.2 cache 格式</a></li><li><a class="sub" href="#s9-3">9.3 mem 格式</a></li><li><a class="sub" href="#s9-4">9.4 位宽变化</a></li><li><a class="sub" href="#s9-5">9.5 trace 对应位置</a></li><li><a class="sub" href="#s9-6">9.6 DW 布局</a></li><li><a href="#s10">链路层打包</a></li><div class="grp"></div><li><a class="sub" href="#s10-1">10.1 物理账本</a></li><li><a class="sub" href="#s10-2">10.2 打包规则</a></li><li><a class="sub" href="#s10-3">10.3 消息速率</a></li><li><a class="sub" href="#s10-4">10.4 传输账本</a></li><li><a class="sub" href="#s10-5">10.5 对 trace 的影响</a></li><li><a href="#s11">CXL.io</a></li><div class="grp"></div><li><a class="sub" href="#s11-1">11.1 流量与规则</a></li><li><a class="sub" href="#s11-2">11.2 增补与 PTH</a></li><li><a class="sub" href="#s11-3">11.3 控制面 trace</a></li><li><a class="sub" href="#s11-4">11.4 RCRB / RCEC / 中断</a></li><li><a href="#s12">速查与映射</a></li><div class="grp"></div><li><a class="sub" href="#s12-1">12.1 操作码</a></li><li><a class="sub" href="#s12-2">12.2 章节映射</a></li></ol></nav>
 <main>
 
 <div class="hero">
@@ -1674,6 +1730,18 @@ $ echo $?
 <tr><td>tracker 配对</td><td><code>tag</code> / <code>cqid</code> / <code>bi</code></td><td>把响应挂回请求；<code>MemRdFwd.Tag == CQID</code> 是跨协议的唯一桥</td></tr>
 <tr><td>完成语义</td><td>NDR 的 opcode（Cmp*）或 DRS 的到达</td><td>决定事务何时 retire；数据到达不等于完成（§8.2 的状态机）</td></tr>
 </tbody></table></div>
+<h3 id="s9-6"><span class="no">9.6</span>DW 布局：把头字段落到 DW 行上</h3>
+<p>把上一节消息头按 32 bit 一个 DW 折行：<strong>一行一个 DW</strong>（自左向右 bit 0 → 31，字段表顺序也是线上 LSB-first 发送顺序）。
+切换通道与 flit 格式即可看对应布局；每块是一个字段，跨 DW 的字段在每一行重复出现并标 ↳「续」。
+<strong>点任一字段块弹出定义描述</strong>：中文释义、位域、位宽、起始字节与规范表号 / 页码（释义取自 CXL 3.2 §3.2.3 / §3.3 字段表）。
+这里只表示消息头内的相对位序；68B flit 的 header-slot 切分与槽位排布仍见图谱 §10。</p>
+<div class="dwbar">
+  <div class="dwgrp" id="dwCh" role="group" aria-label="消息通道"></div>
+  <div class="dwgrp" id="dwFmt" role="group" aria-label="flit 格式"></div>
+</div>
+<div class="dwwrap" id="dwLayout" aria-live="polite"></div>
+<div class="dwmask" id="dwMask"></div>
+<div class="dwmodal" id="dwModal" role="dialog" aria-modal="true" aria-labelledby="dwTitle"></div>
 </section>
 
 <section id="s10">
@@ -3203,6 +3271,165 @@ Commit 之前写进去的 base/size 不生效，Commit 之后 HPA 才真正落�
   else init();
 })();
 
+</script>
+<script>
+(function () {
+  "use strict";
+var HDR={"D2H.Req":[["Valid",1,1,1,"3-13",108],["Opcode",5,5,5,"3-13",108],["CQID",12,12,12,"3-13",108],["NT",1,1,1,"3-13",108],["CacheID",0,4,0,"3-13",109],["Address[51:6]",46,46,46,"3-13",109],["SPID",0,0,12,"3-13",109],["DPID",0,0,12,"3-13",109],["RSVD",14,7,7,"3-13",109]],"D2H.Rsp":[["Valid",1,1,1,"3-15",109],["Opcode",5,5,5,"3-15",109],["UQID",12,12,12,"3-15",109],["DPID",0,0,12,"3-15",109],["RSVD",2,6,6,"3-15",109]],"D2H.Data":[["Valid",1,1,1,"3-16",110],["UQID",12,12,12,"3-16",110],["ChunkValid",1,0,0,"3-16",110],["Bogus",1,1,1,"3-16",110],["Poison",1,1,1,"3-16",110],["BEP",0,1,1,"3-16",110],["DPID",0,0,12,"3-16",110],["RSVD",1,8,8,"3-16",110]],"H2D.Req":[["Valid",1,1,1,"3-17",110],["Opcode",3,3,3,"3-17",110],["Address[51:6]",46,46,46,"3-17",110],["UQID",12,12,12,"3-17",111],["CacheID",0,4,0,"3-17",111],["SPID",0,0,12,"3-17",111],["DPID",0,0,12,"3-17",111],["RSVD",2,6,6,"3-17",111]],"H2D.Rsp":[["Valid",1,1,1,"3-18",111],["Opcode",4,4,4,"3-18",111],["RspData",12,12,12,"3-18",111],["RSP_PRE",2,2,2,"3-18",111],["CQID",12,12,12,"3-18",111],["CacheID",0,4,0,"3-18",111],["DPID",0,0,12,"3-18",111],["RSVD",1,5,5,"3-18",111]],"H2D.Data":[["Valid",1,1,1,"3-21",112],["CQID",12,12,12,"3-21",112],["ChunkValid",1,0,0,"3-21",112],["Poison",1,1,1,"3-21",112],["GO-Err",1,1,1,"3-21",112],["CacheID",0,4,0,"3-21",112],["DPID",0,0,12,"3-21",112],["RSVD",8,9,9,"3-21",112]],"M2S.Req":[["Valid",1,1,1,"3-34",150],["MemOpcode",4,4,4,"3-34",150],["SnpType",3,3,3,"3-34",150],["MetaField",2,2,2,"3-34",150],["MetaValue",2,2,2,"3-34",150],["Tag",16,16,16,"3-34",150],["Address[5]",1,0,0,"3-34",150],["Address[51:6]",46,46,46,"3-34",150],["LD-ID[3:0]",4,4,0,"3-34",150],["SPID",0,0,12,"3-34",150],["DPID",0,0,12,"3-34",150],["CKID",0,13,13,"3-34",150],["RSVD",6,7,7,"3-34",151],["TC",2,2,2,"3-34",151]],"M2S.RwD":[["Valid",1,1,1,"3-40",154],["MemOpcode",4,4,4,"3-40",154],["SnpType",3,3,3,"3-40",154],["MetaField",2,2,2,"3-40",154],["MetaValue",2,2,2,"3-40",154],["Tag",16,16,16,"3-40",154],["Address[51:6]",46,46,46,"3-40",154],["Poison",1,1,1,"3-40",154],["TRP",0,1,1,"3-40",155],["LD-ID[3:0]",4,4,0,"3-40",155],["SPID",0,0,12,"3-40",155],["DPID",0,0,12,"3-40",155],["CKID",0,13,13,"3-40",155],["RSVD",6,9,9,"3-40",155],["TC",2,2,2,"3-40",155]],"M2S.BIRsp":[["Valid",0,1,1,"3-44",157],["Opcode",0,4,4,"3-44",157],["BI-ID",0,12,0,"3-44",157],["BITag",0,12,12,"3-44",157],["LowAddr",0,2,2,"3-44",157],["SPID",0,0,12,"3-44",157],["DPID",0,0,12,"3-44",157],["RSVD",0,9,9,"3-44",157]],"S2M.BISnp":[["Valid",0,1,1,"3-46",158],["Opcode",0,4,4,"3-46",158],["BI-ID",0,12,0,"3-46",158],["BITag",0,12,12,"3-46",158],["Address[51:6]",0,46,46,"3-46",158],["SPID",0,0,12,"3-46",158],["DPID",0,0,12,"3-46",158],["RSVD",0,9,9,"3-46",158]],"S2M.NDR":[["Valid",1,1,1,"3-49",160],["Opcode",3,3,3,"3-49",160],["MetaField",2,2,2,"3-49",160],["MetaValue",2,2,2,"3-49",160],["Tag",16,16,16,"3-49",160],["LD-ID[3:0]",4,4,0,"3-49",160],["DevLoad",2,2,2,"3-49",160],["DPID",0,0,12,"3-49",160],["RSVD",0,10,10,"3-49",160]],"S2M.DRS":[["Valid",1,1,1,"3-52",161],["Opcode",3,3,3,"3-52",161],["MetaField",2,2,2,"3-52",161],["MetaValue",2,2,2,"3-52",161],["Tag",16,16,16,"3-52",161],["Poison",1,1,1,"3-52",161],["LD-ID[3:0]",4,4,0,"3-52",161],["DevLoad",2,2,2,"3-52",161],["DPID",0,0,12,"3-52",161],["TRP",0,1,1,"3-52",161],["RSVD",9,8,8,"3-52",161]]};
+var DESC={"Valid":"有效位：置 1 表示这条消息有效（Valid=0 的消息头应被忽略）。","Opcode":"操作码：本条消息的具体类型，决定接收端如何解释其余字段；本通道的编码见规范表 {T}。","CQID":"Command Queue ID：设备侧为本次事务分配的跟踪项编号（12 bit）；响应与数据消息原样回显同一个 CQID，用来把响应配回请求。","NT":"NonTemporal 提示：1 表示请求行应放到 LRU 位置，不做时间局部性缓存（Table 3-14）。","CacheID":"Logical CacheID：消息源（D2H）/ 目的（H2D）的缓存逻辑编号，由交换机的边缘端口分配；68B 与 PBR 不携带该字段（PBR 下由 DPID 推断）。","Address[51:6]":"Host Physical Address 的 cacheline 地址位（64B 粒度）：本消息操作的目标行。BISnp*Blk 等块操作中 Address[7:6] 另作块使能编码（Table 3-48）。","SPID":"Source PID：PBR 链路上的源端口 12-bit 标识（PBR flit 专有）。","DPID":"Destination PID：PBR 链路上的目的端口 12-bit 标识；PBR 下 CacheID / LD-ID 由它推断。","RSVD":"保留位：发送端必须清 0，接收端必须忽略；不得依赖其值（规范 Reserved 语义）。","UQID":"Unique Queue ID：主机侧为读事务分配的跟踪项编号；D2H Rsp / Data 原样回显，指示对应的主机等待项。","ChunkValid":"32B 传输时区分本消息携带 cacheline 的低 32B（0）还是高 32B（1）；64B 传输时忽略。","Bogus":"1 表示这份 evict 数据在 WritePull 到达前已被 snoop 取走，已不是最新值，主机应丢弃。","Poison":"毒化位：本数据块已损坏 / 不可用，接收方不得使用（具体处理见规范第 12 章）。","BEP":"Byte-Enables Present：256B Flit 下表示消息末尾额外带一个 64-bit byte-enable 槽（第 5 个数据槽）；68B 下该信息在 flit 头里，不占此位。","RspData":"响应数据（12 bit）：按响应 Opcode 解释 —— 写回 / 失效类响应里是 UQID，GO 类响应里低 4 位是 MESI 状态编码（Table 3-20）。","RSP_PRE":"性能监测提示：00b 主机本地 socket 缓存未命中 / 01b 命中 / 10b 远端 socket 未命中 / 11b 保留（Table 3-19）。","GO-Err":"1 表示这份数据来自错误条件（poison 未覆盖的那类，如一致性解析失败）；不应缓存，也不应作为 snoop 响应提供。","MemOpcode":"Memory Opcode：对数据与元数据执行的具体内存操作（MemRd / MemWr / MemInv / …），编码见 Table 3-35（Req）或 Table 3-41（RwD）。","SnpType":"Snoop Type：要求 DCOH 发起的 snoop 类型，以及主机要求的最低一致性状态（Table 3-38）；TEUpdate 时指示 Length Index。","MetaField":"Metadata Field：指定要更新 / 携带的元数据字段（No-Op 表示不更新）；编码见 Table 3-36 / Table 3-37。","MetaValue":"Metadata Value：MetaField 非 No-Op 时要写入 / 返回的值（Table 3-37）；TEUpdate 时表示 TE 状态变化。","Tag":"事务标签：Master 在事务期间预分配的跟踪项编号，Subordinate 的响应必须原样回显；MemRdFwd / MemWrFwd 例外，Tag 回显在途 CQID。规范不要求 Tag 唯一。","Address[5]":"预留给将来使用（如 68B flit 的 critical chunk first）；256B 与 PBR 不携带。","LD-ID[3:0]":"Logical Device ID：MLD 内的逻辑设备编号；PBR 下不携带（由 SPID 推断）。","CKID":"Context Key ID：引用预配置密钥材料的编号，用于设备侧静态数据加密（TEE / TSP 场景）。","TC":"Traffic Class：主机可用于标注请求 QoS 的字段；当前保留，供将来使用。","TRP":"Trailer Present：1 表示消息尾部另带 trailer（RwD / DRS 的 trailer 大小与编码见 Table 3-43 / 3-54）；RwD 上该位原为 BEP。","BI-ID":"Back-Invalidate ID：BI 事务的设备编号（发起方 / 目标方按方向区分）；PBR 下不携带，由 DPID 推断。","BITag":"Back-Invalidate Tag：设备的 BI 事务跟踪标签；BIRsp 必须回显对应 BISnp 的同一个 BITag。","LowAddr":"cacheline 地址低 2 位 Address[7:6]：块 BIRsp 用来区分响应块里的哪条 cacheline；*Blk 块响应时该字段保留。","DevLoad":"Device Load：设备当前负载等级（轻载 / 最优 / 中度过载 / 严重过载，Table 3-51），主机据此做 QoS 反压。"};
+var OPTAB={"D2H.Req":"3-22","D2H.Rsp":"3-25","H2D.Req":"3-26","H2D.Rsp":"3-27","M2S.BIRsp":"3-45","S2M.BISnp":"3-47","S2M.NDR":"3-50","S2M.DRS":"3-53"};
+var NA={"M2S.BIRsp":[1,0,0],"S2M.BISnp":[1,0,0]};
+
+  var CHS = ["D2H.Req","D2H.Rsp","D2H.Data","H2D.Req","H2D.Rsp","H2D.Data",
+             "M2S.Req","M2S.RwD","M2S.BIRsp","S2M.BISnp","S2M.NDR","S2M.DRS"];
+  var FMT = ["68B Flit", "256B HBR", "256B PBR"];
+  var curCh = "D2H.Req", curFmt = 1;
+
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function kindOf(ch) {
+    if (ch === "M2S.BIRsp" || ch === "S2M.BISnp") return "bi";
+    if (ch.indexOf("D2H") === 0 || ch.indexOf("H2D") === 0) return "cache";
+    return "mem";
+  }
+  function descOf(ch, name) {
+    var d = DESC[name] || "（该字段暂无中文释义）";
+    if (name === "Opcode") d = d.replace("{T}", OPTAB[ch] ? "Table " + OPTAB[ch] : "本通道操作码表");
+    return d;
+  }
+
+  function layout() {
+    var wrap = document.getElementById("dwLayout");
+    if (!wrap) return;
+    var rows = HDR[curCh], idx = curFmt;
+    var na = NA[curCh] && NA[curCh][idx - 1];
+    if (na) {
+      wrap.innerHTML = '<div class="dw-na"><b>' + esc(curCh) + " · " + FMT[idx - 1] +
+        "</b> 不支持该消息（规范字段表标 N/A）：此格式下整条消息不适用，没有可用的 DW 布局。</div>";
+      return;
+    }
+    var segs = [], lo = 0, total = 0;
+    rows.forEach(function (r, i) {
+      var w = r[idx];
+      if (w > 0) { segs.push({ i: i, r: r, w: w, lo: lo, hi: lo + w - 1 }); total += w; lo += w; }
+    });
+    var ndw = Math.max(1, Math.ceil(total / 32));
+    var lastBits = ((total - 1) % 32) + 1;
+    var span = (ndw === 1)
+      ? "DW0（单 DW，有效 " + total + " bit）"
+      : "DW0–DW" + (ndw - 1) + "（末行有效 " + lastBits + " bit）";
+    var h = '<div class="dw-hd"><b>' + esc(curCh) + "</b> · " + FMT[idx - 1] + " · 合计 <b>" +
+      total + "</b> bit = " + span + " · 字段表 " +
+      rows[0][4] + " · p." + rows[0][5] + "</div>";
+    h += '<div class="dw-row dw-ruler"><span class="dw-lbl"></span><div class="dw-track">';
+    [0, 8, 16, 24, 32].forEach(function (b) {
+      h += '<span class="dw-tick" style="left:' + (b === 32 ? 100 : b / 32 * 100) + '%">bit ' + b + "</span>";
+    });
+    h += "</div></div>";
+    for (var d = 0; d < ndw; d++) {
+      var start = d * 32, end = start + 31, eff = Math.min(end, total - 1);
+      h += '<div class="dw-row"><span class="dw-lbl"><b>DW' + d + "</b><em>bit " + start + "–" + eff +
+        "</em></span><div class=\"dw-track\">";
+      if (eff < end) {
+        var pl = (eff + 1 - start) / 32 * 100;
+        h += '<span class="dw-pad" style="left:' + pl + "%;width:" + (100 - pl) + '%">未用 ' + (end - eff) + " bit</span>";
+      }
+      segs.forEach(function (s) {
+        var a = Math.max(s.lo, start), b = Math.min(s.hi, end);
+        if (a > b) return;
+        var left = (a - start) / 32 * 100, width = (b - a + 1) / 32 * 100;
+        var k = s.r[0] === "RSVD" ? "rsvd" : kindOf(curCh);
+        var cont = s.lo < start;
+        var tip = s.r[0] + " · " + s.w + " bit · 位域 [" + s.hi + ":" + s.lo + "] · 起始字节 B" +
+          Math.floor(s.lo / 8) + " · 点看定义";
+        h += '<button type="button" class="dw-blk' + (cont ? " cont" : "") + '" data-k="' + k +
+          '" data-i="' + s.i + '" style="left:' + left + "%;width:" + width + '%" title="' + esc(tip) + '">' +
+          esc(cont ? "↳ " + s.r[0] : s.r[0]) + "</button>";
+      });
+      h += "</div></div>";
+    }
+    h += '<p class="dw-note">每行 32 bit，自左向右 bit 0 → 31；跨 DW 字段在后续行标 ↳「续」，点任一延续块都弹同一份定义。' +
+      "68B flit 里消息头可能被切进不同 header-slot，那属于 §10 的槽格式，不改变这里的头内位序。</p>";
+    wrap.innerHTML = h;
+  }
+
+  function btns() {
+    var chBox = document.getElementById("dwCh"), fmtBox = document.getElementById("dwFmt");
+    if (!chBox || !fmtBox) return;
+    chBox.innerHTML = CHS.map(function (c) {
+      return '<button type="button" class="dwbtn' + (c === curCh ? " on" : "") + '" data-ch="' + c +
+        '" aria-pressed="' + (c === curCh) + '">' + c + "</button>";
+    }).join("");
+    fmtBox.innerHTML = FMT.map(function (f, i) {
+      return '<button type="button" class="dwbtn' + (i + 1 === curFmt ? " on" : "") + '" data-fmt="' + (i + 1) +
+        '" aria-pressed="' + (i + 1 === curFmt) + '">' + f + "</button>";
+    }).join("");
+    chBox.onclick = function (ev) {
+      var b = ev.target.closest("button[data-ch]");
+      if (!b) return;
+      curCh = b.getAttribute("data-ch"); btns(); layout();
+    };
+    fmtBox.onclick = function (ev) {
+      var b = ev.target.closest("button[data-fmt]");
+      if (!b) return;
+      curFmt = parseInt(b.getAttribute("data-fmt"), 10); btns(); layout();
+    };
+  }
+
+  var modal = null, mask = null, lastFocus = null;
+  function closeModal() {
+    if (!modal) return;
+    modal.className = "dwmodal";
+    if (mask) mask.className = "dwmask";
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  function openField(i) {
+    var rows = HDR[curCh], idx = curFmt, r = rows[i];
+    if (!r) return;
+    var lo = 0;
+    for (var j = 0; j < i; j++) { var wj = rows[j][idx]; if (wj > 0) lo += wj; }
+    var w = r[idx], hi = lo + w - 1, by = Math.floor(lo / 8);
+    var h = '<button type="button" class="dwm-x" aria-label="关闭">✕</button>' +
+      '<div class="dwm-k">Field · ' + esc(curCh) + " · " + FMT[idx - 1] + "</div>" +
+      '<h5 id="dwTitle">' + esc(r[0]) + "</h5>" +
+      '<p class="dwm-d">' + esc(descOf(curCh, r[0])) + "</p>" +
+      '<dl class="dwm-g">' +
+      "<div><dt>位域 / 位宽</dt><dd>[" + hi + ":" + lo + "] · " + w + " bit</dd></div>" +
+      "<div><dt>起始字节</dt><dd>B" + by + "（⌊" + lo + " / 8⌋）</dd></div>" +
+      "<div><dt>三档位宽</dt><dd>" + r[1] + " / " + r[2] + " / " + r[3] + " bit<br>68B / 256B HBR / 256B PBR</dd></div>" +
+      "<div><dt>规范出处</dt><dd>Table " + r[4] + " · p." + r[5] + "</dd></div>" +
+      "</dl>";
+    modal.innerHTML = h;
+    modal.className = "dwmodal on";
+    mask.className = "dwmask on";
+    var x = modal.querySelector(".dwm-x");
+    if (x) x.focus();
+  }
+
+  function init() {
+    var wrap = document.getElementById("dwLayout");
+    modal = document.getElementById("dwModal");
+    mask = document.getElementById("dwMask");
+    if (!wrap || !modal || !mask) return;
+    btns(); layout();
+    wrap.addEventListener("click", function (ev) {
+      var b = ev.target.closest("button.dw-blk");
+      if (!b) return;
+      lastFocus = b;
+      openField(parseInt(b.getAttribute("data-i"), 10));
+    });
+    mask.addEventListener("click", closeModal);
+    modal.addEventListener("click", function (ev) {
+      if (ev.target.closest(".dwm-x")) closeModal();
+    });
+    document.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape" && modal.className.indexOf("on") >= 0) closeModal();
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
 </script>
 </body>
 </html>
