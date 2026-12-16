@@ -4,7 +4,7 @@ CXL 3.2 的**模型解剖 + 事务流图谱 + 浏览器内可视化仿真器**�
 
 | 页面 | 内容 |
 |---|---|
-| `cxl32-trace-atlas.html` | 12 章图谱：概念基座 / 分层模型 / 一致性 / 拓扑 / CXL.cache 流 / CXL.mem 流 / 字段解码 / 建模方法 / 消息格式 / 链路打包 / CXL.io / 速查，共 31 幅图 |
+| `cxl32-trace-atlas.html` | 12 章图谱：概念基座 / 分层模型 / 一致性 / 拓扑 / CXL.cache 流 / CXL.mem 流 / 字段解码 / 建模方法 / 消息格式 / 链路打包 / CXL.io / 速查，共 33 幅图 |
 | `cxl32-sim.html` | **CXL Trace · Sim**：15 条事务流、可标定延迟、状态机自检、错误注入、按通道过滤、事务解读 |
 | `cxl_trace_gen.py` | 同一套模型的命令行版：生成 JSONL trace 并独立校验 |
 
@@ -142,7 +142,7 @@ python3 -B test_atlas.py     # CLI + 内嵌 checker + 15 条浏览器流程 + �
 
 ```
 .
-├── cxl32-trace-atlas.html      # 图谱（12 章 / 31 幅图，§9 字段表与 §10 槽图对照规范表号）
+├── cxl32-trace-atlas.html      # 图谱（12 章 / 33 幅图，§9 字段表与 §10 槽图对照规范表号）
 ├── cxl32-sim.html              # CXL Trace · Sim（15 条流程 / 17 条规则）
 ├── cxl_trace_gen.py            # 命令行生成 + 校验
 ├── test_atlas.py               # 回归测试（CLI / 内嵌 checker / 浏览器模型）
