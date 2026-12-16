@@ -56,7 +56,7 @@ CXL 3.2 的**模型解剖 + 事务流图谱 + 浏览器内可视化仿真器**�
 | 事件表 | 全部事件 + 表达式过滤；与时间图、Inspector 三向联动 |
 | Tracker | 选中时刻的在途事务快照：mem / cache / snoop / BI 四类表项的 ID、地址、已收响应与数据、已等待、状态 |
 | 性能 | 事件数、端到端、事务样本、平均 / P50 / P95 / 最大延迟、Outstanding 峰值；设了 A/B 游标则只统计窗口内 |
-| Flit 位图 | 按 68B / 256B HBR / 256B PBR 三种布局画消息头字段位条（位宽来自 `fields.csv`），点字段看规范表号与页码 |
+| Flit 位图 | 按 68B / 256B HBR / 256B PBR 三种布局画消息头字段位条（位宽与偏移来自 `fields.csv`），点字段看位域、起始字节与规范表号 / 页码 |
 | Cacheline | 同一地址的事件序列，点行可选中；只列证据事件，不臆造 MESI 状态 |
 | 对比 / 导入 | 当前参数 vs 默认参数的逐事件 `Δ`；粘贴 JSONL 导入外部 trace 并按同一套规则校验 |
 | 导出 | 事件表 CSV、报告 Markdown、时间图 SVG；书签保存场景 / 注入 / 过滤 / 选中 / A/B |
@@ -147,7 +147,7 @@ python3 -B test_atlas.py     # CLI + 内嵌 checker + 15 条浏览器流程 + �
 ├── cxl_trace_gen.py            # 命令行生成 + 校验
 ├── test_atlas.py               # 回归测试（CLI / 内嵌 checker / 浏览器模型）
 ├── opcodes.csv                 # 85 个操作码（含规范表号、页码）
-├── fields.csv                  # 111 行消息头字段（68B / 256B / PBR 位宽）
+├── fields.csv                  # 111 行消息头字段（68B / 256B / PBR 位宽 + 位域 / 字节偏移）
 ├── encoding_space.csv          # 10 类通道的 168 个码点枚举
 ├── slot_bits.csv               # 57 张槽图的字节 × 位坐标
 ├── exceptions.csv              # 5 处原图标注与格宽冲突的记录

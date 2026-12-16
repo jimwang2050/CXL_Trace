@@ -161,6 +161,7 @@ tbody td{padding:9px 12px;border-bottom:1px solid var(--line2);vertical-align:to
   color:var(--ink2);line-height:1.55}
 tbody tr:last-child td{border-bottom:none}
 tbody tr:hover td{background:var(--hover)}
+.table-wrap td .foff{display:block;font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:0;line-height:1.5;white-space:nowrap}
 td.m,th.m{font-family:var(--mono);font-size:12px;color:var(--cellm);white-space:nowrap}
 td .k-cache{color:var(--cache)} td .k-mem{color:var(--mem)} td .k-bi{color:var(--bi)}
 td .k-io{color:var(--io)} td .k-dim{color:var(--muted)}
@@ -1534,121 +1535,121 @@ $ echo $?
 </ol>
 <figure><svg viewBox="0 0 1000 470" role="img" aria-label="diagram"><defs><marker id="a-cache-bits" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="var(--cache)"/></marker><marker id="a-cache-o-bits" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="none" stroke="var(--cache)" stroke-width="1.4"/></marker><marker id="a-mem-bits" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="var(--mem)"/></marker><marker id="a-mem-o-bits" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="none" stroke="var(--mem)" stroke-width="1.4"/></marker><marker id="a-bi-bits" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="var(--bi)"/></marker><marker id="a-bi-o-bits" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="none" stroke="var(--bi)" stroke-width="1.4"/></marker><marker id="a-io-bits" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="var(--io)"/></marker><marker id="a-io-o-bits" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="none" stroke="var(--io)" stroke-width="1.4"/></marker><marker id="a-dim-bits" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="var(--dim)"/></marker><marker id="a-dim-o-bits" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="none" stroke="var(--dim)" stroke-width="1.4"/></marker><marker id="a-warn-bits" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="var(--warn)"/></marker><marker id="a-warn-o-bits" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="none" stroke="var(--warn)" stroke-width="1.4"/></marker><marker id="a-accent-bits" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="var(--accent)"/></marker><marker id="a-accent-o-bits" viewBox="0 0 10 8" refX="9" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="none" stroke="var(--accent)" stroke-width="1.4"/></marker></defs><text x="20" y="38" class="t-mem" text-anchor="start" style="font-size:10.5px;font-weight:640">M2S Req（CXL.mem · 68B Flit）</text><text x="20" y="53" class="tk" text-anchor="start" style="font-size:9px">87b</text><rect x="150.0" y="64" width="9.1" height="26" rx="2" fill="var(--dim)" fill-opacity=".14" stroke="var(--dim)" stroke-width="1"/><rect x="159.1" y="64" width="36.6" height="26" rx="2" fill="var(--mem)" fill-opacity=".14" stroke="var(--mem)" stroke-width="1"/><rect x="195.7" y="64" width="27.4" height="26" rx="2" fill="var(--bi)" fill-opacity=".14" stroke="var(--bi)" stroke-width="1"/><rect x="223.2" y="64" width="18.3" height="26" rx="2" fill="var(--dim)" fill-opacity=".14" stroke="var(--dim)" stroke-width="1"/><rect x="241.5" y="64" width="18.3" height="26" rx="2" fill="var(--dim)" fill-opacity=".14" stroke="var(--dim)" stroke-width="1"/><rect x="259.8" y="64" width="146.4" height="26" rx="2" fill="var(--cache)" fill-opacity=".14" stroke="var(--cache)" stroke-width="1"/><text x="332.98850574712645" y="80" class="t-cache" text-anchor="middle" style="font-size:8.5px">Tag</text><rect x="406.2" y="64" width="9.1" height="26" rx="2" fill="var(--dim)" fill-opacity=".14" stroke="var(--dim)" stroke-width="1"/><rect x="415.3" y="64" width="420.9" height="26" rx="2" fill="var(--mem)" fill-opacity=".14" stroke="var(--mem)" stroke-width="1"/><text x="625.7701149425288" y="80" class="t-mem" text-anchor="middle" style="font-size:8.5px">Address[51:6]</text><rect x="836.2" y="64" width="36.6" height="26" rx="2" fill="var(--io)" fill-opacity=".14" stroke="var(--io)" stroke-width="1"/><rect x="872.8" y="64" width="54.9" height="26" rx="2" fill="var(--dim)" fill-opacity=".14" stroke="var(--dim)" stroke-width="1"/><rect x="927.7" y="64" width="18.3" height="26" rx="2" fill="var(--dim)" fill-opacity=".14" stroke="var(--dim)" stroke-width="1"/><line x1="150.0" y1="90" x2="946.0" y2="90" stroke="var(--rule)"/><line x1="150.0" y1="90" x2="150.0" y2="95" stroke="var(--rule)"/><text x="150.0" y="105" class="tk" text-anchor="middle" style="font-size:7px">0</text><line x1="223.2" y1="90" x2="223.2" y2="95" stroke="var(--rule)"/><text x="223.19540229885058" y="105" class="tk" text-anchor="middle" style="font-size:7px">8</text><line x1="296.4" y1="90" x2="296.4" y2="95" stroke="var(--rule)"/><text x="296.39080459770116" y="105" class="tk" text-anchor="middle" style="font-size:7px">16</text><line x1="369.6" y1="90" x2="369.6" y2="95" stroke="var(--rule)"/><text x="369.58620689655174" y="105" class="tk" text-anchor="middle" style="font-size:7px">24</text><line x1="442.8" y1="90" x2="442.8" y2="95" stroke="var(--rule)"/><text x="442.7816091954023" y="105" class="tk" text-anchor="middle" style="font-size:7px">32</text><line x1="516.0" y1="90" x2="516.0" y2="95" stroke="var(--rule)"/><text x="515.9770114942529" y="105" class="tk" text-anchor="middle" style="font-size:7px">40</text><line x1="589.2" y1="90" x2="589.2" y2="95" stroke="var(--rule)"/><text x="589.1724137931035" y="105" class="tk" text-anchor="middle" style="font-size:7px">48</text><line x1="662.4" y1="90" x2="662.4" y2="95" stroke="var(--rule)"/><text x="662.3678160919541" y="105" class="tk" text-anchor="middle" style="font-size:7px">56</text><line x1="735.6" y1="90" x2="735.6" y2="95" stroke="var(--rule)"/><text x="735.5632183908046" y="105" class="tk" text-anchor="middle" style="font-size:7px">64</text><line x1="808.8" y1="90" x2="808.8" y2="95" stroke="var(--rule)"/><text x="808.7586206896552" y="105" class="tk" text-anchor="middle" style="font-size:7px">72</text><line x1="882.0" y1="90" x2="882.0" y2="95" stroke="var(--rule)"/><text x="881.9540229885058" y="105" class="tk" text-anchor="middle" style="font-size:7px">80</text><text x="946.0" y="105" class="tk" text-anchor="end" style="font-size:7.5px">bit</text><text x="150.0" y="124" class="tt" text-anchor="start" style="font-size:9px">Valid 1 · MemOpcode 4 · SnpType 3 · MetaField 2 · MetaValue 2 · Tag 16 · Address[5] 1 · Address[51:6] 46 · LD-ID 4 · RSVD 6 · TC 2</text><text x="150.0" y="140" class="tk" text-anchor="start" style="font-size:9px">逻辑字段排列，槽中位置见第 4 章；Tag 16b 是响应配对凭据；Address[51:6] 独占 46b（53%）。</text><text x="20" y="202" class="t-mem" text-anchor="start" style="font-size:10.5px;font-weight:640">D2H Req（CXL.cache · 68B Flit）</text><text x="20" y="217" class="tk" text-anchor="start" style="font-size:9px">79b</text><rect x="150.0" y="228" width="10.1" height="26" rx="2" fill="var(--dim)" fill-opacity=".14" stroke="var(--dim)" stroke-width="1"/><rect x="160.1" y="228" width="50.4" height="26" rx="2" fill="var(--cache)" fill-opacity=".14" stroke="var(--cache)" stroke-width="1"/><rect x="210.5" y="228" width="120.9" height="26" rx="2" fill="var(--cache)" fill-opacity=".14" stroke="var(--cache)" stroke-width="1"/><text x="270.91139240506334" y="244" class="t-cache" text-anchor="middle" style="font-size:8.5px">CQID</text><rect x="331.4" y="228" width="10.1" height="26" rx="2" fill="var(--dim)" fill-opacity=".14" stroke="var(--dim)" stroke-width="1"/><rect x="341.4" y="228" width="463.5" height="26" rx="2" fill="var(--mem)" fill-opacity=".14" stroke="var(--mem)" stroke-width="1"/><text x="573.1898734177215" y="244" class="t-mem" text-anchor="middle" style="font-size:8.5px">Address[51:6]</text><rect x="804.9" y="228" width="141.1" height="26" rx="2" fill="var(--dim)" fill-opacity=".14" stroke="var(--dim)" stroke-width="1"/><text x="875.4683544303798" y="244" class="t-dim" text-anchor="middle" style="font-size:8.5px">RSVD</text><line x1="150.0" y1="254" x2="946.0" y2="254" stroke="var(--rule)"/><line x1="150.0" y1="254" x2="150.0" y2="259" stroke="var(--rule)"/><text x="150.0" y="269" class="tk" text-anchor="middle" style="font-size:7px">0</text><line x1="230.6" y1="254" x2="230.6" y2="259" stroke="var(--rule)"/><text x="230.60759493670886" y="269" class="tk" text-anchor="middle" style="font-size:7px">8</text><line x1="311.2" y1="254" x2="311.2" y2="259" stroke="var(--rule)"/><text x="311.2151898734177" y="269" class="tk" text-anchor="middle" style="font-size:7px">16</text><line x1="391.8" y1="254" x2="391.8" y2="259" stroke="var(--rule)"/><text x="391.82278481012656" y="269" class="tk" text-anchor="middle" style="font-size:7px">24</text><line x1="472.4" y1="254" x2="472.4" y2="259" stroke="var(--rule)"/><text x="472.43037974683546" y="269" class="tk" text-anchor="middle" style="font-size:7px">32</text><line x1="553.0" y1="254" x2="553.0" y2="259" stroke="var(--rule)"/><text x="553.0379746835443" y="269" class="tk" text-anchor="middle" style="font-size:7px">40</text><line x1="633.6" y1="254" x2="633.6" y2="259" stroke="var(--rule)"/><text x="633.6455696202531" y="269" class="tk" text-anchor="middle" style="font-size:7px">48</text><line x1="714.3" y1="254" x2="714.3" y2="259" stroke="var(--rule)"/><text x="714.253164556962" y="269" class="tk" text-anchor="middle" style="font-size:7px">56</text><line x1="794.9" y1="254" x2="794.9" y2="259" stroke="var(--rule)"/><text x="794.8607594936709" y="269" class="tk" text-anchor="middle" style="font-size:7px">64</text><line x1="875.5" y1="254" x2="875.5" y2="259" stroke="var(--rule)"/><text x="875.4683544303798" y="269" class="tk" text-anchor="middle" style="font-size:7px">72</text><text x="946.0" y="269" class="tk" text-anchor="end" style="font-size:7.5px">bit</text><text x="150.0" y="288" class="tt" text-anchor="start" style="font-size:9px">Valid 1 · Opcode 5 · CQID 12 · NT 1 · Address[51:6] 46 · RSVD 14 —— 合计 79b</text><text x="150.0" y="304" class="tk" text-anchor="start" style="font-size:9px">Opcode 5b（表 3-22）；CQID 12b 与 mem 的 Tag 16b 是两套独立空间；68B 下没有 LD-ID。</text><rect x="150" y="330" width="10" height="10" rx="2" fill="var(--dim)" fill-opacity=".35" stroke="var(--dim)"/><text x="165" y="339" class="tk" text-anchor="start" style="font-size:9px">控制 / 元数据</text><rect x="242.0" y="330" width="10" height="10" rx="2" fill="var(--cache)" fill-opacity=".35" stroke="var(--cache)"/><text x="257.0" y="339" class="tk" text-anchor="start" style="font-size:9px">tracker（CQID / Tag）</text><rect x="405.5" y="330" width="10" height="10" rx="2" fill="var(--mem)" fill-opacity=".35" stroke="var(--mem)"/><text x="420.5" y="339" class="tk" text-anchor="start" style="font-size:9px">操作码 / 地址</text><rect x="497.5" y="330" width="10" height="10" rx="2" fill="var(--bi)" fill-opacity=".35" stroke="var(--bi)"/><text x="512.5" y="339" class="tk" text-anchor="start" style="font-size:9px">snoop 类型</text><rect x="589.5" y="330" width="10" height="10" rx="2" fill="var(--io)" fill-opacity=".35" stroke="var(--io)"/><text x="604.5" y="339" class="tk" text-anchor="start" style="font-size:9px">LD 标识</text><text x="20" y="372" class="tt" text-anchor="start" style="font-size:9.5px">两条消息头形状高度相似：1b Valid + 操作码 + 一个 tracker ID + 46b 地址 + 预留。差别在“谁跟踪”——</text><text x="20" y="390" class="tt" text-anchor="start" style="font-size:9.5px">cache 用 12b CQID（设备侧 tracker），mem 用 16b Tag（主机侧 tracker）；MemRdFwd 把前者塞进后者完成跨协议交接。</text><text x="20" y="414" class="tt" text-anchor="start" style="font-size:9.5px">M2S Req 在 256B 两种格式均有 CKID。HBR 保留 LD-ID，PBR 使用 SPID 与 DPID。</text><text x="20" y="432" class="tk" text-anchor="start" style="font-size:9.5px">因此同一条消息在三种 flit 下的位宽不同（M2S Req：87 / 100 / 120），解析器必须先确定 flit 形态再选布局。</text></svg><figcaption><b>图 9-2</b>　两条典型消息的位图：块的宽度就是位宽，条带表示逻辑位宽，物理位序见槽格式</figcaption></figure>
 <h3 id="s9-2"><span class="no">9.2</span>CXL.cache 消息格式</h3>
-<p>单位为 bit。0 表示该格式不携带此字段，N/A 表示该模式不支持整条消息。RSVD 已计入头宽。字段按规范第 3 章列举，线上位置须按第 4 章槽格式解码。</p><div class="table-wrap"><table><thead><tr><th>通道</th><th>字段</th><th>68B</th><th>256B HBR</th><th>256B PBR</th><th>规范表</th><th>页码</th></tr></thead><tbody>
-<tr><td>D2H.Req</td><td>Valid</td><td>1</td><td>1</td><td>1</td><td>3-13</td><td>108</td></tr>
-<tr><td>D2H.Req</td><td>Opcode</td><td>5</td><td>5</td><td>5</td><td>3-13</td><td>108</td></tr>
-<tr><td>D2H.Req</td><td>CQID</td><td>12</td><td>12</td><td>12</td><td>3-13</td><td>108</td></tr>
-<tr><td>D2H.Req</td><td>NT</td><td>1</td><td>1</td><td>1</td><td>3-13</td><td>108</td></tr>
-<tr><td>D2H.Req</td><td>CacheID</td><td>0</td><td>4</td><td>0</td><td>3-13</td><td>109</td></tr>
-<tr><td>D2H.Req</td><td>Address[51:6]</td><td>46</td><td>46</td><td>46</td><td>3-13</td><td>109</td></tr>
-<tr><td>D2H.Req</td><td>SPID</td><td>0</td><td>0</td><td>12</td><td>3-13</td><td>109</td></tr>
-<tr><td>D2H.Req</td><td>DPID</td><td>0</td><td>0</td><td>12</td><td>3-13</td><td>109</td></tr>
-<tr><td>D2H.Req</td><td>RSVD</td><td>14</td><td>7</td><td>7</td><td>3-13</td><td>109</td></tr>
-<tr><td>D2H.Rsp</td><td>Valid</td><td>1</td><td>1</td><td>1</td><td>3-15</td><td>109</td></tr>
-<tr><td>D2H.Rsp</td><td>Opcode</td><td>5</td><td>5</td><td>5</td><td>3-15</td><td>109</td></tr>
-<tr><td>D2H.Rsp</td><td>UQID</td><td>12</td><td>12</td><td>12</td><td>3-15</td><td>109</td></tr>
-<tr><td>D2H.Rsp</td><td>DPID</td><td>0</td><td>0</td><td>12</td><td>3-15</td><td>109</td></tr>
-<tr><td>D2H.Rsp</td><td>RSVD</td><td>2</td><td>6</td><td>6</td><td>3-15</td><td>109</td></tr>
-<tr><td>D2H.Data</td><td>Valid</td><td>1</td><td>1</td><td>1</td><td>3-16</td><td>110</td></tr>
-<tr><td>D2H.Data</td><td>UQID</td><td>12</td><td>12</td><td>12</td><td>3-16</td><td>110</td></tr>
-<tr><td>D2H.Data</td><td>ChunkValid</td><td>1</td><td>0</td><td>0</td><td>3-16</td><td>110</td></tr>
-<tr><td>D2H.Data</td><td>Bogus</td><td>1</td><td>1</td><td>1</td><td>3-16</td><td>110</td></tr>
-<tr><td>D2H.Data</td><td>Poison</td><td>1</td><td>1</td><td>1</td><td>3-16</td><td>110</td></tr>
-<tr><td>D2H.Data</td><td>BEP</td><td>0</td><td>1</td><td>1</td><td>3-16</td><td>110</td></tr>
-<tr><td>D2H.Data</td><td>DPID</td><td>0</td><td>0</td><td>12</td><td>3-16</td><td>110</td></tr>
-<tr><td>D2H.Data</td><td>RSVD</td><td>1</td><td>8</td><td>8</td><td>3-16</td><td>110</td></tr>
-<tr><td>H2D.Req</td><td>Valid</td><td>1</td><td>1</td><td>1</td><td>3-17</td><td>110</td></tr>
-<tr><td>H2D.Req</td><td>Opcode</td><td>3</td><td>3</td><td>3</td><td>3-17</td><td>110</td></tr>
-<tr><td>H2D.Req</td><td>Address[51:6]</td><td>46</td><td>46</td><td>46</td><td>3-17</td><td>110</td></tr>
-<tr><td>H2D.Req</td><td>UQID</td><td>12</td><td>12</td><td>12</td><td>3-17</td><td>111</td></tr>
-<tr><td>H2D.Req</td><td>CacheID</td><td>0</td><td>4</td><td>0</td><td>3-17</td><td>111</td></tr>
-<tr><td>H2D.Req</td><td>SPID</td><td>0</td><td>0</td><td>12</td><td>3-17</td><td>111</td></tr>
-<tr><td>H2D.Req</td><td>DPID</td><td>0</td><td>0</td><td>12</td><td>3-17</td><td>111</td></tr>
-<tr><td>H2D.Req</td><td>RSVD</td><td>2</td><td>6</td><td>6</td><td>3-17</td><td>111</td></tr>
-<tr><td>H2D.Rsp</td><td>Valid</td><td>1</td><td>1</td><td>1</td><td>3-18</td><td>111</td></tr>
-<tr><td>H2D.Rsp</td><td>Opcode</td><td>4</td><td>4</td><td>4</td><td>3-18</td><td>111</td></tr>
-<tr><td>H2D.Rsp</td><td>RspData</td><td>12</td><td>12</td><td>12</td><td>3-18</td><td>111</td></tr>
-<tr><td>H2D.Rsp</td><td>RSP_PRE</td><td>2</td><td>2</td><td>2</td><td>3-18</td><td>111</td></tr>
-<tr><td>H2D.Rsp</td><td>CQID</td><td>12</td><td>12</td><td>12</td><td>3-18</td><td>111</td></tr>
-<tr><td>H2D.Rsp</td><td>CacheID</td><td>0</td><td>4</td><td>0</td><td>3-18</td><td>111</td></tr>
-<tr><td>H2D.Rsp</td><td>DPID</td><td>0</td><td>0</td><td>12</td><td>3-18</td><td>111</td></tr>
-<tr><td>H2D.Rsp</td><td>RSVD</td><td>1</td><td>5</td><td>5</td><td>3-18</td><td>111</td></tr>
-<tr><td>H2D.Data</td><td>Valid</td><td>1</td><td>1</td><td>1</td><td>3-21</td><td>112</td></tr>
-<tr><td>H2D.Data</td><td>CQID</td><td>12</td><td>12</td><td>12</td><td>3-21</td><td>112</td></tr>
-<tr><td>H2D.Data</td><td>ChunkValid</td><td>1</td><td>0</td><td>0</td><td>3-21</td><td>112</td></tr>
-<tr><td>H2D.Data</td><td>Poison</td><td>1</td><td>1</td><td>1</td><td>3-21</td><td>112</td></tr>
-<tr><td>H2D.Data</td><td>GO-Err</td><td>1</td><td>1</td><td>1</td><td>3-21</td><td>112</td></tr>
-<tr><td>H2D.Data</td><td>CacheID</td><td>0</td><td>4</td><td>0</td><td>3-21</td><td>112</td></tr>
-<tr><td>H2D.Data</td><td>DPID</td><td>0</td><td>0</td><td>12</td><td>3-21</td><td>112</td></tr>
-<tr><td>H2D.Data</td><td>RSVD</td><td>8</td><td>9</td><td>9</td><td>3-21</td><td>112</td></tr>
+<p>单位为 bit。0 表示该格式不携带此字段，N/A 表示该模式不支持整条消息。RSVD 已计入头宽。字段按规范第 3 章列举；每个位宽下面一行给出该格式下的位域（<code>[hi:lo]</code>，从 bit 0 起按字段表顺序累加）与起始字节偏移（<code>B</code> = ⌊起始位 / 8⌋，跨字节字段以位域为准）；线上槽位排布仍须按第 4 章槽格式解码。</p><div class="table-wrap"><table><thead><tr><th>通道</th><th>字段</th><th>68B</th><th>256B HBR</th><th>256B PBR</th><th>规范表</th><th>页码</th></tr></thead><tbody>
+<tr><td>D2H.Req</td><td>Valid</td><td>1<span class="foff">[0] · B0</span></td><td>1<span class="foff">[0] · B0</span></td><td>1<span class="foff">[0] · B0</span></td><td>3-13</td><td>108</td></tr>
+<tr><td>D2H.Req</td><td>Opcode</td><td>5<span class="foff">[5:1] · B0</span></td><td>5<span class="foff">[5:1] · B0</span></td><td>5<span class="foff">[5:1] · B0</span></td><td>3-13</td><td>108</td></tr>
+<tr><td>D2H.Req</td><td>CQID</td><td>12<span class="foff">[17:6] · B0</span></td><td>12<span class="foff">[17:6] · B0</span></td><td>12<span class="foff">[17:6] · B0</span></td><td>3-13</td><td>108</td></tr>
+<tr><td>D2H.Req</td><td>NT</td><td>1<span class="foff">[18] · B2</span></td><td>1<span class="foff">[18] · B2</span></td><td>1<span class="foff">[18] · B2</span></td><td>3-13</td><td>108</td></tr>
+<tr><td>D2H.Req</td><td>CacheID</td><td>0</td><td>4<span class="foff">[22:19] · B2</span></td><td>0</td><td>3-13</td><td>109</td></tr>
+<tr><td>D2H.Req</td><td>Address[51:6]</td><td>46<span class="foff">[64:19] · B2</span></td><td>46<span class="foff">[68:23] · B2</span></td><td>46<span class="foff">[64:19] · B2</span></td><td>3-13</td><td>109</td></tr>
+<tr><td>D2H.Req</td><td>SPID</td><td>0</td><td>0</td><td>12<span class="foff">[76:65] · B8</span></td><td>3-13</td><td>109</td></tr>
+<tr><td>D2H.Req</td><td>DPID</td><td>0</td><td>0</td><td>12<span class="foff">[88:77] · B9</span></td><td>3-13</td><td>109</td></tr>
+<tr><td>D2H.Req</td><td>RSVD</td><td>14<span class="foff">[78:65] · B8</span></td><td>7<span class="foff">[75:69] · B8</span></td><td>7<span class="foff">[95:89] · B11</span></td><td>3-13</td><td>109</td></tr>
+<tr><td>D2H.Rsp</td><td>Valid</td><td>1<span class="foff">[0] · B0</span></td><td>1<span class="foff">[0] · B0</span></td><td>1<span class="foff">[0] · B0</span></td><td>3-15</td><td>109</td></tr>
+<tr><td>D2H.Rsp</td><td>Opcode</td><td>5<span class="foff">[5:1] · B0</span></td><td>5<span class="foff">[5:1] · B0</span></td><td>5<span class="foff">[5:1] · B0</span></td><td>3-15</td><td>109</td></tr>
+<tr><td>D2H.Rsp</td><td>UQID</td><td>12<span class="foff">[17:6] · B0</span></td><td>12<span class="foff">[17:6] · B0</span></td><td>12<span class="foff">[17:6] · B0</span></td><td>3-15</td><td>109</td></tr>
+<tr><td>D2H.Rsp</td><td>DPID</td><td>0</td><td>0</td><td>12<span class="foff">[29:18] · B2</span></td><td>3-15</td><td>109</td></tr>
+<tr><td>D2H.Rsp</td><td>RSVD</td><td>2<span class="foff">[19:18] · B2</span></td><td>6<span class="foff">[23:18] · B2</span></td><td>6<span class="foff">[35:30] · B3</span></td><td>3-15</td><td>109</td></tr>
+<tr><td>D2H.Data</td><td>Valid</td><td>1<span class="foff">[0] · B0</span></td><td>1<span class="foff">[0] · B0</span></td><td>1<span class="foff">[0] · B0</span></td><td>3-16</td><td>110</td></tr>
+<tr><td>D2H.Data</td><td>UQID</td><td>12<span class="foff">[12:1] · B0</span></td><td>12<span class="foff">[12:1] · B0</span></td><td>12<span class="foff">[12:1] · B0</span></td><td>3-16</td><td>110</td></tr>
+<tr><td>D2H.Data</td><td>ChunkValid</td><td>1<span class="foff">[13] · B1</span></td><td>0</td><td>0</td><td>3-16</td><td>110</td></tr>
+<tr><td>D2H.Data</td><td>Bogus</td><td>1<span class="foff">[14] · B1</span></td><td>1<span class="foff">[13] · B1</span></td><td>1<span class="foff">[13] · B1</span></td><td>3-16</td><td>110</td></tr>
+<tr><td>D2H.Data</td><td>Poison</td><td>1<span class="foff">[15] · B1</span></td><td>1<span class="foff">[14] · B1</span></td><td>1<span class="foff">[14] · B1</span></td><td>3-16</td><td>110</td></tr>
+<tr><td>D2H.Data</td><td>BEP</td><td>0</td><td>1<span class="foff">[15] · B1</span></td><td>1<span class="foff">[15] · B1</span></td><td>3-16</td><td>110</td></tr>
+<tr><td>D2H.Data</td><td>DPID</td><td>0</td><td>0</td><td>12<span class="foff">[27:16] · B2</span></td><td>3-16</td><td>110</td></tr>
+<tr><td>D2H.Data</td><td>RSVD</td><td>1<span class="foff">[16] · B2</span></td><td>8<span class="foff">[23:16] · B2</span></td><td>8<span class="foff">[35:28] · B3</span></td><td>3-16</td><td>110</td></tr>
+<tr><td>H2D.Req</td><td>Valid</td><td>1<span class="foff">[0] · B0</span></td><td>1<span class="foff">[0] · B0</span></td><td>1<span class="foff">[0] · B0</span></td><td>3-17</td><td>110</td></tr>
+<tr><td>H2D.Req</td><td>Opcode</td><td>3<span class="foff">[3:1] · B0</span></td><td>3<span class="foff">[3:1] · B0</span></td><td>3<span class="foff">[3:1] · B0</span></td><td>3-17</td><td>110</td></tr>
+<tr><td>H2D.Req</td><td>Address[51:6]</td><td>46<span class="foff">[49:4] · B0</span></td><td>46<span class="foff">[49:4] · B0</span></td><td>46<span class="foff">[49:4] · B0</span></td><td>3-17</td><td>110</td></tr>
+<tr><td>H2D.Req</td><td>UQID</td><td>12<span class="foff">[61:50] · B6</span></td><td>12<span class="foff">[61:50] · B6</span></td><td>12<span class="foff">[61:50] · B6</span></td><td>3-17</td><td>111</td></tr>
+<tr><td>H2D.Req</td><td>CacheID</td><td>0</td><td>4<span class="foff">[65:62] · B7</span></td><td>0</td><td>3-17</td><td>111</td></tr>
+<tr><td>H2D.Req</td><td>SPID</td><td>0</td><td>0</td><td>12<span class="foff">[73:62] · B7</span></td><td>3-17</td><td>111</td></tr>
+<tr><td>H2D.Req</td><td>DPID</td><td>0</td><td>0</td><td>12<span class="foff">[85:74] · B9</span></td><td>3-17</td><td>111</td></tr>
+<tr><td>H2D.Req</td><td>RSVD</td><td>2<span class="foff">[63:62] · B7</span></td><td>6<span class="foff">[71:66] · B8</span></td><td>6<span class="foff">[91:86] · B10</span></td><td>3-17</td><td>111</td></tr>
+<tr><td>H2D.Rsp</td><td>Valid</td><td>1<span class="foff">[0] · B0</span></td><td>1<span class="foff">[0] · B0</span></td><td>1<span class="foff">[0] · B0</span></td><td>3-18</td><td>111</td></tr>
+<tr><td>H2D.Rsp</td><td>Opcode</td><td>4<span class="foff">[4:1] · B0</span></td><td>4<span class="foff">[4:1] · B0</span></td><td>4<span class="foff">[4:1] · B0</span></td><td>3-18</td><td>111</td></tr>
+<tr><td>H2D.Rsp</td><td>RspData</td><td>12<span class="foff">[16:5] · B0</span></td><td>12<span class="foff">[16:5] · B0</span></td><td>12<span class="foff">[16:5] · B0</span></td><td>3-18</td><td>111</td></tr>
+<tr><td>H2D.Rsp</td><td>RSP_PRE</td><td>2<span class="foff">[18:17] · B2</span></td><td>2<span class="foff">[18:17] · B2</span></td><td>2<span class="foff">[18:17] · B2</span></td><td>3-18</td><td>111</td></tr>
+<tr><td>H2D.Rsp</td><td>CQID</td><td>12<span class="foff">[30:19] · B2</span></td><td>12<span class="foff">[30:19] · B2</span></td><td>12<span class="foff">[30:19] · B2</span></td><td>3-18</td><td>111</td></tr>
+<tr><td>H2D.Rsp</td><td>CacheID</td><td>0</td><td>4<span class="foff">[34:31] · B3</span></td><td>0</td><td>3-18</td><td>111</td></tr>
+<tr><td>H2D.Rsp</td><td>DPID</td><td>0</td><td>0</td><td>12<span class="foff">[42:31] · B3</span></td><td>3-18</td><td>111</td></tr>
+<tr><td>H2D.Rsp</td><td>RSVD</td><td>1<span class="foff">[31] · B3</span></td><td>5<span class="foff">[39:35] · B4</span></td><td>5<span class="foff">[47:43] · B5</span></td><td>3-18</td><td>111</td></tr>
+<tr><td>H2D.Data</td><td>Valid</td><td>1<span class="foff">[0] · B0</span></td><td>1<span class="foff">[0] · B0</span></td><td>1<span class="foff">[0] · B0</span></td><td>3-21</td><td>112</td></tr>
+<tr><td>H2D.Data</td><td>CQID</td><td>12<span class="foff">[12:1] · B0</span></td><td>12<span class="foff">[12:1] · B0</span></td><td>12<span class="foff">[12:1] · B0</span></td><td>3-21</td><td>112</td></tr>
+<tr><td>H2D.Data</td><td>ChunkValid</td><td>1<span class="foff">[13] · B1</span></td><td>0</td><td>0</td><td>3-21</td><td>112</td></tr>
+<tr><td>H2D.Data</td><td>Poison</td><td>1<span class="foff">[14] · B1</span></td><td>1<span class="foff">[13] · B1</span></td><td>1<span class="foff">[13] · B1</span></td><td>3-21</td><td>112</td></tr>
+<tr><td>H2D.Data</td><td>GO-Err</td><td>1<span class="foff">[15] · B1</span></td><td>1<span class="foff">[14] · B1</span></td><td>1<span class="foff">[14] · B1</span></td><td>3-21</td><td>112</td></tr>
+<tr><td>H2D.Data</td><td>CacheID</td><td>0</td><td>4<span class="foff">[18:15] · B1</span></td><td>0</td><td>3-21</td><td>112</td></tr>
+<tr><td>H2D.Data</td><td>DPID</td><td>0</td><td>0</td><td>12<span class="foff">[26:15] · B1</span></td><td>3-21</td><td>112</td></tr>
+<tr><td>H2D.Data</td><td>RSVD</td><td>8<span class="foff">[23:16] · B2</span></td><td>9<span class="foff">[27:19] · B2</span></td><td>9<span class="foff">[35:27] · B3</span></td><td>3-21</td><td>112</td></tr>
 </tbody></table></div>
 <h3 id="s9-3"><span class="no">9.3</span>CXL.mem 消息格式</h3>
-<p>单位为 bit。0 表示该格式不携带此字段，N/A 表示该模式不支持整条消息。RSVD 已计入头宽。字段按规范第 3 章列举，线上位置须按第 4 章槽格式解码。</p><div class="table-wrap"><table><thead><tr><th>通道</th><th>字段</th><th>68B</th><th>256B HBR</th><th>256B PBR</th><th>规范表</th><th>页码</th></tr></thead><tbody>
-<tr><td>M2S.Req</td><td>Valid</td><td>1</td><td>1</td><td>1</td><td>3-34</td><td>150</td></tr>
-<tr><td>M2S.Req</td><td>MemOpcode</td><td>4</td><td>4</td><td>4</td><td>3-34</td><td>150</td></tr>
-<tr><td>M2S.Req</td><td>SnpType</td><td>3</td><td>3</td><td>3</td><td>3-34</td><td>150</td></tr>
-<tr><td>M2S.Req</td><td>MetaField</td><td>2</td><td>2</td><td>2</td><td>3-34</td><td>150</td></tr>
-<tr><td>M2S.Req</td><td>MetaValue</td><td>2</td><td>2</td><td>2</td><td>3-34</td><td>150</td></tr>
-<tr><td>M2S.Req</td><td>Tag</td><td>16</td><td>16</td><td>16</td><td>3-34</td><td>150</td></tr>
-<tr><td>M2S.Req</td><td>Address[5]</td><td>1</td><td>0</td><td>0</td><td>3-34</td><td>150</td></tr>
-<tr><td>M2S.Req</td><td>Address[51:6]</td><td>46</td><td>46</td><td>46</td><td>3-34</td><td>150</td></tr>
-<tr><td>M2S.Req</td><td>LD-ID[3:0]</td><td>4</td><td>4</td><td>0</td><td>3-34</td><td>150</td></tr>
-<tr><td>M2S.Req</td><td>SPID</td><td>0</td><td>0</td><td>12</td><td>3-34</td><td>150</td></tr>
-<tr><td>M2S.Req</td><td>DPID</td><td>0</td><td>0</td><td>12</td><td>3-34</td><td>150</td></tr>
-<tr><td>M2S.Req</td><td>CKID</td><td>0</td><td>13</td><td>13</td><td>3-34</td><td>150</td></tr>
-<tr><td>M2S.Req</td><td>RSVD</td><td>6</td><td>7</td><td>7</td><td>3-34</td><td>151</td></tr>
-<tr><td>M2S.Req</td><td>TC</td><td>2</td><td>2</td><td>2</td><td>3-34</td><td>151</td></tr>
-<tr><td>M2S.RwD</td><td>Valid</td><td>1</td><td>1</td><td>1</td><td>3-40</td><td>154</td></tr>
-<tr><td>M2S.RwD</td><td>MemOpcode</td><td>4</td><td>4</td><td>4</td><td>3-40</td><td>154</td></tr>
-<tr><td>M2S.RwD</td><td>SnpType</td><td>3</td><td>3</td><td>3</td><td>3-40</td><td>154</td></tr>
-<tr><td>M2S.RwD</td><td>MetaField</td><td>2</td><td>2</td><td>2</td><td>3-40</td><td>154</td></tr>
-<tr><td>M2S.RwD</td><td>MetaValue</td><td>2</td><td>2</td><td>2</td><td>3-40</td><td>154</td></tr>
-<tr><td>M2S.RwD</td><td>Tag</td><td>16</td><td>16</td><td>16</td><td>3-40</td><td>154</td></tr>
-<tr><td>M2S.RwD</td><td>Address[51:6]</td><td>46</td><td>46</td><td>46</td><td>3-40</td><td>154</td></tr>
-<tr><td>M2S.RwD</td><td>Poison</td><td>1</td><td>1</td><td>1</td><td>3-40</td><td>154</td></tr>
-<tr><td>M2S.RwD</td><td>TRP</td><td>0</td><td>1</td><td>1</td><td>3-40</td><td>155</td></tr>
-<tr><td>M2S.RwD</td><td>LD-ID[3:0]</td><td>4</td><td>4</td><td>0</td><td>3-40</td><td>155</td></tr>
-<tr><td>M2S.RwD</td><td>SPID</td><td>0</td><td>0</td><td>12</td><td>3-40</td><td>155</td></tr>
-<tr><td>M2S.RwD</td><td>DPID</td><td>0</td><td>0</td><td>12</td><td>3-40</td><td>155</td></tr>
-<tr><td>M2S.RwD</td><td>CKID</td><td>0</td><td>13</td><td>13</td><td>3-40</td><td>155</td></tr>
-<tr><td>M2S.RwD</td><td>RSVD</td><td>6</td><td>9</td><td>9</td><td>3-40</td><td>155</td></tr>
-<tr><td>M2S.RwD</td><td>TC</td><td>2</td><td>2</td><td>2</td><td>3-40</td><td>155</td></tr>
-<tr><td>M2S.BIRsp</td><td>Valid</td><td>N/A</td><td>1</td><td>1</td><td>3-44</td><td>157</td></tr>
-<tr><td>M2S.BIRsp</td><td>Opcode</td><td>N/A</td><td>4</td><td>4</td><td>3-44</td><td>157</td></tr>
-<tr><td>M2S.BIRsp</td><td>BI-ID</td><td>N/A</td><td>12</td><td>0</td><td>3-44</td><td>157</td></tr>
-<tr><td>M2S.BIRsp</td><td>BITag</td><td>N/A</td><td>12</td><td>12</td><td>3-44</td><td>157</td></tr>
-<tr><td>M2S.BIRsp</td><td>LowAddr</td><td>N/A</td><td>2</td><td>2</td><td>3-44</td><td>157</td></tr>
-<tr><td>M2S.BIRsp</td><td>SPID</td><td>N/A</td><td>0</td><td>12</td><td>3-44</td><td>157</td></tr>
-<tr><td>M2S.BIRsp</td><td>DPID</td><td>N/A</td><td>0</td><td>12</td><td>3-44</td><td>157</td></tr>
-<tr><td>M2S.BIRsp</td><td>RSVD</td><td>N/A</td><td>9</td><td>9</td><td>3-44</td><td>157</td></tr>
-<tr><td>S2M.BISnp</td><td>Valid</td><td>N/A</td><td>1</td><td>1</td><td>3-46</td><td>158</td></tr>
-<tr><td>S2M.BISnp</td><td>Opcode</td><td>N/A</td><td>4</td><td>4</td><td>3-46</td><td>158</td></tr>
-<tr><td>S2M.BISnp</td><td>BI-ID</td><td>N/A</td><td>12</td><td>0</td><td>3-46</td><td>158</td></tr>
-<tr><td>S2M.BISnp</td><td>BITag</td><td>N/A</td><td>12</td><td>12</td><td>3-46</td><td>158</td></tr>
-<tr><td>S2M.BISnp</td><td>Address[51:6]</td><td>N/A</td><td>46</td><td>46</td><td>3-46</td><td>158</td></tr>
-<tr><td>S2M.BISnp</td><td>SPID</td><td>N/A</td><td>0</td><td>12</td><td>3-46</td><td>158</td></tr>
-<tr><td>S2M.BISnp</td><td>DPID</td><td>N/A</td><td>0</td><td>12</td><td>3-46</td><td>158</td></tr>
-<tr><td>S2M.BISnp</td><td>RSVD</td><td>N/A</td><td>9</td><td>9</td><td>3-46</td><td>158</td></tr>
-<tr><td>S2M.NDR</td><td>Valid</td><td>1</td><td>1</td><td>1</td><td>3-49</td><td>160</td></tr>
-<tr><td>S2M.NDR</td><td>Opcode</td><td>3</td><td>3</td><td>3</td><td>3-49</td><td>160</td></tr>
-<tr><td>S2M.NDR</td><td>MetaField</td><td>2</td><td>2</td><td>2</td><td>3-49</td><td>160</td></tr>
-<tr><td>S2M.NDR</td><td>MetaValue</td><td>2</td><td>2</td><td>2</td><td>3-49</td><td>160</td></tr>
-<tr><td>S2M.NDR</td><td>Tag</td><td>16</td><td>16</td><td>16</td><td>3-49</td><td>160</td></tr>
-<tr><td>S2M.NDR</td><td>LD-ID[3:0]</td><td>4</td><td>4</td><td>0</td><td>3-49</td><td>160</td></tr>
-<tr><td>S2M.NDR</td><td>DevLoad</td><td>2</td><td>2</td><td>2</td><td>3-49</td><td>160</td></tr>
-<tr><td>S2M.NDR</td><td>DPID</td><td>0</td><td>0</td><td>12</td><td>3-49</td><td>160</td></tr>
-<tr><td>S2M.NDR</td><td>RSVD</td><td>0</td><td>10</td><td>10</td><td>3-49</td><td>160</td></tr>
-<tr><td>S2M.DRS</td><td>Valid</td><td>1</td><td>1</td><td>1</td><td>3-52</td><td>161</td></tr>
-<tr><td>S2M.DRS</td><td>Opcode</td><td>3</td><td>3</td><td>3</td><td>3-52</td><td>161</td></tr>
-<tr><td>S2M.DRS</td><td>MetaField</td><td>2</td><td>2</td><td>2</td><td>3-52</td><td>161</td></tr>
-<tr><td>S2M.DRS</td><td>MetaValue</td><td>2</td><td>2</td><td>2</td><td>3-52</td><td>161</td></tr>
-<tr><td>S2M.DRS</td><td>Tag</td><td>16</td><td>16</td><td>16</td><td>3-52</td><td>161</td></tr>
-<tr><td>S2M.DRS</td><td>Poison</td><td>1</td><td>1</td><td>1</td><td>3-52</td><td>161</td></tr>
-<tr><td>S2M.DRS</td><td>LD-ID[3:0]</td><td>4</td><td>4</td><td>0</td><td>3-52</td><td>161</td></tr>
-<tr><td>S2M.DRS</td><td>DevLoad</td><td>2</td><td>2</td><td>2</td><td>3-52</td><td>161</td></tr>
-<tr><td>S2M.DRS</td><td>DPID</td><td>0</td><td>0</td><td>12</td><td>3-52</td><td>161</td></tr>
-<tr><td>S2M.DRS</td><td>TRP</td><td>0</td><td>1</td><td>1</td><td>3-52</td><td>161</td></tr>
-<tr><td>S2M.DRS</td><td>RSVD</td><td>9</td><td>8</td><td>8</td><td>3-52</td><td>161</td></tr>
+<p>单位为 bit。0 表示该格式不携带此字段，N/A 表示该模式不支持整条消息。RSVD 已计入头宽。字段按规范第 3 章列举；每个位宽下面一行给出该格式下的位域（<code>[hi:lo]</code>，从 bit 0 起按字段表顺序累加）与起始字节偏移（<code>B</code> = ⌊起始位 / 8⌋，跨字节字段以位域为准）；线上槽位排布仍须按第 4 章槽格式解码。</p><div class="table-wrap"><table><thead><tr><th>通道</th><th>字段</th><th>68B</th><th>256B HBR</th><th>256B PBR</th><th>规范表</th><th>页码</th></tr></thead><tbody>
+<tr><td>M2S.Req</td><td>Valid</td><td>1<span class="foff">[0] · B0</span></td><td>1<span class="foff">[0] · B0</span></td><td>1<span class="foff">[0] · B0</span></td><td>3-34</td><td>150</td></tr>
+<tr><td>M2S.Req</td><td>MemOpcode</td><td>4<span class="foff">[4:1] · B0</span></td><td>4<span class="foff">[4:1] · B0</span></td><td>4<span class="foff">[4:1] · B0</span></td><td>3-34</td><td>150</td></tr>
+<tr><td>M2S.Req</td><td>SnpType</td><td>3<span class="foff">[7:5] · B0</span></td><td>3<span class="foff">[7:5] · B0</span></td><td>3<span class="foff">[7:5] · B0</span></td><td>3-34</td><td>150</td></tr>
+<tr><td>M2S.Req</td><td>MetaField</td><td>2<span class="foff">[9:8] · B1</span></td><td>2<span class="foff">[9:8] · B1</span></td><td>2<span class="foff">[9:8] · B1</span></td><td>3-34</td><td>150</td></tr>
+<tr><td>M2S.Req</td><td>MetaValue</td><td>2<span class="foff">[11:10] · B1</span></td><td>2<span class="foff">[11:10] · B1</span></td><td>2<span class="foff">[11:10] · B1</span></td><td>3-34</td><td>150</td></tr>
+<tr><td>M2S.Req</td><td>Tag</td><td>16<span class="foff">[27:12] · B1</span></td><td>16<span class="foff">[27:12] · B1</span></td><td>16<span class="foff">[27:12] · B1</span></td><td>3-34</td><td>150</td></tr>
+<tr><td>M2S.Req</td><td>Address[5]</td><td>1<span class="foff">[28] · B3</span></td><td>0</td><td>0</td><td>3-34</td><td>150</td></tr>
+<tr><td>M2S.Req</td><td>Address[51:6]</td><td>46<span class="foff">[74:29] · B3</span></td><td>46<span class="foff">[73:28] · B3</span></td><td>46<span class="foff">[73:28] · B3</span></td><td>3-34</td><td>150</td></tr>
+<tr><td>M2S.Req</td><td>LD-ID[3:0]</td><td>4<span class="foff">[78:75] · B9</span></td><td>4<span class="foff">[77:74] · B9</span></td><td>0</td><td>3-34</td><td>150</td></tr>
+<tr><td>M2S.Req</td><td>SPID</td><td>0</td><td>0</td><td>12<span class="foff">[85:74] · B9</span></td><td>3-34</td><td>150</td></tr>
+<tr><td>M2S.Req</td><td>DPID</td><td>0</td><td>0</td><td>12<span class="foff">[97:86] · B10</span></td><td>3-34</td><td>150</td></tr>
+<tr><td>M2S.Req</td><td>CKID</td><td>0</td><td>13<span class="foff">[90:78] · B9</span></td><td>13<span class="foff">[110:98] · B12</span></td><td>3-34</td><td>150</td></tr>
+<tr><td>M2S.Req</td><td>RSVD</td><td>6<span class="foff">[84:79] · B9</span></td><td>7<span class="foff">[97:91] · B11</span></td><td>7<span class="foff">[117:111] · B13</span></td><td>3-34</td><td>151</td></tr>
+<tr><td>M2S.Req</td><td>TC</td><td>2<span class="foff">[86:85] · B10</span></td><td>2<span class="foff">[99:98] · B12</span></td><td>2<span class="foff">[119:118] · B14</span></td><td>3-34</td><td>151</td></tr>
+<tr><td>M2S.RwD</td><td>Valid</td><td>1<span class="foff">[0] · B0</span></td><td>1<span class="foff">[0] · B0</span></td><td>1<span class="foff">[0] · B0</span></td><td>3-40</td><td>154</td></tr>
+<tr><td>M2S.RwD</td><td>MemOpcode</td><td>4<span class="foff">[4:1] · B0</span></td><td>4<span class="foff">[4:1] · B0</span></td><td>4<span class="foff">[4:1] · B0</span></td><td>3-40</td><td>154</td></tr>
+<tr><td>M2S.RwD</td><td>SnpType</td><td>3<span class="foff">[7:5] · B0</span></td><td>3<span class="foff">[7:5] · B0</span></td><td>3<span class="foff">[7:5] · B0</span></td><td>3-40</td><td>154</td></tr>
+<tr><td>M2S.RwD</td><td>MetaField</td><td>2<span class="foff">[9:8] · B1</span></td><td>2<span class="foff">[9:8] · B1</span></td><td>2<span class="foff">[9:8] · B1</span></td><td>3-40</td><td>154</td></tr>
+<tr><td>M2S.RwD</td><td>MetaValue</td><td>2<span class="foff">[11:10] · B1</span></td><td>2<span class="foff">[11:10] · B1</span></td><td>2<span class="foff">[11:10] · B1</span></td><td>3-40</td><td>154</td></tr>
+<tr><td>M2S.RwD</td><td>Tag</td><td>16<span class="foff">[27:12] · B1</span></td><td>16<span class="foff">[27:12] · B1</span></td><td>16<span class="foff">[27:12] · B1</span></td><td>3-40</td><td>154</td></tr>
+<tr><td>M2S.RwD</td><td>Address[51:6]</td><td>46<span class="foff">[73:28] · B3</span></td><td>46<span class="foff">[73:28] · B3</span></td><td>46<span class="foff">[73:28] · B3</span></td><td>3-40</td><td>154</td></tr>
+<tr><td>M2S.RwD</td><td>Poison</td><td>1<span class="foff">[74] · B9</span></td><td>1<span class="foff">[74] · B9</span></td><td>1<span class="foff">[74] · B9</span></td><td>3-40</td><td>154</td></tr>
+<tr><td>M2S.RwD</td><td>TRP</td><td>0</td><td>1<span class="foff">[75] · B9</span></td><td>1<span class="foff">[75] · B9</span></td><td>3-40</td><td>155</td></tr>
+<tr><td>M2S.RwD</td><td>LD-ID[3:0]</td><td>4<span class="foff">[78:75] · B9</span></td><td>4<span class="foff">[79:76] · B9</span></td><td>0</td><td>3-40</td><td>155</td></tr>
+<tr><td>M2S.RwD</td><td>SPID</td><td>0</td><td>0</td><td>12<span class="foff">[87:76] · B9</span></td><td>3-40</td><td>155</td></tr>
+<tr><td>M2S.RwD</td><td>DPID</td><td>0</td><td>0</td><td>12<span class="foff">[99:88] · B11</span></td><td>3-40</td><td>155</td></tr>
+<tr><td>M2S.RwD</td><td>CKID</td><td>0</td><td>13<span class="foff">[92:80] · B10</span></td><td>13<span class="foff">[112:100] · B12</span></td><td>3-40</td><td>155</td></tr>
+<tr><td>M2S.RwD</td><td>RSVD</td><td>6<span class="foff">[84:79] · B9</span></td><td>9<span class="foff">[101:93] · B11</span></td><td>9<span class="foff">[121:113] · B14</span></td><td>3-40</td><td>155</td></tr>
+<tr><td>M2S.RwD</td><td>TC</td><td>2<span class="foff">[86:85] · B10</span></td><td>2<span class="foff">[103:102] · B12</span></td><td>2<span class="foff">[123:122] · B15</span></td><td>3-40</td><td>155</td></tr>
+<tr><td>M2S.BIRsp</td><td>Valid</td><td>N/A</td><td>1<span class="foff">[0] · B0</span></td><td>1<span class="foff">[0] · B0</span></td><td>3-44</td><td>157</td></tr>
+<tr><td>M2S.BIRsp</td><td>Opcode</td><td>N/A</td><td>4<span class="foff">[4:1] · B0</span></td><td>4<span class="foff">[4:1] · B0</span></td><td>3-44</td><td>157</td></tr>
+<tr><td>M2S.BIRsp</td><td>BI-ID</td><td>N/A</td><td>12<span class="foff">[16:5] · B0</span></td><td>0</td><td>3-44</td><td>157</td></tr>
+<tr><td>M2S.BIRsp</td><td>BITag</td><td>N/A</td><td>12<span class="foff">[28:17] · B2</span></td><td>12<span class="foff">[16:5] · B0</span></td><td>3-44</td><td>157</td></tr>
+<tr><td>M2S.BIRsp</td><td>LowAddr</td><td>N/A</td><td>2<span class="foff">[30:29] · B3</span></td><td>2<span class="foff">[18:17] · B2</span></td><td>3-44</td><td>157</td></tr>
+<tr><td>M2S.BIRsp</td><td>SPID</td><td>N/A</td><td>0</td><td>12<span class="foff">[30:19] · B2</span></td><td>3-44</td><td>157</td></tr>
+<tr><td>M2S.BIRsp</td><td>DPID</td><td>N/A</td><td>0</td><td>12<span class="foff">[42:31] · B3</span></td><td>3-44</td><td>157</td></tr>
+<tr><td>M2S.BIRsp</td><td>RSVD</td><td>N/A</td><td>9<span class="foff">[39:31] · B3</span></td><td>9<span class="foff">[51:43] · B5</span></td><td>3-44</td><td>157</td></tr>
+<tr><td>S2M.BISnp</td><td>Valid</td><td>N/A</td><td>1<span class="foff">[0] · B0</span></td><td>1<span class="foff">[0] · B0</span></td><td>3-46</td><td>158</td></tr>
+<tr><td>S2M.BISnp</td><td>Opcode</td><td>N/A</td><td>4<span class="foff">[4:1] · B0</span></td><td>4<span class="foff">[4:1] · B0</span></td><td>3-46</td><td>158</td></tr>
+<tr><td>S2M.BISnp</td><td>BI-ID</td><td>N/A</td><td>12<span class="foff">[16:5] · B0</span></td><td>0</td><td>3-46</td><td>158</td></tr>
+<tr><td>S2M.BISnp</td><td>BITag</td><td>N/A</td><td>12<span class="foff">[28:17] · B2</span></td><td>12<span class="foff">[16:5] · B0</span></td><td>3-46</td><td>158</td></tr>
+<tr><td>S2M.BISnp</td><td>Address[51:6]</td><td>N/A</td><td>46<span class="foff">[74:29] · B3</span></td><td>46<span class="foff">[62:17] · B2</span></td><td>3-46</td><td>158</td></tr>
+<tr><td>S2M.BISnp</td><td>SPID</td><td>N/A</td><td>0</td><td>12<span class="foff">[74:63] · B7</span></td><td>3-46</td><td>158</td></tr>
+<tr><td>S2M.BISnp</td><td>DPID</td><td>N/A</td><td>0</td><td>12<span class="foff">[86:75] · B9</span></td><td>3-46</td><td>158</td></tr>
+<tr><td>S2M.BISnp</td><td>RSVD</td><td>N/A</td><td>9<span class="foff">[83:75] · B9</span></td><td>9<span class="foff">[95:87] · B10</span></td><td>3-46</td><td>158</td></tr>
+<tr><td>S2M.NDR</td><td>Valid</td><td>1<span class="foff">[0] · B0</span></td><td>1<span class="foff">[0] · B0</span></td><td>1<span class="foff">[0] · B0</span></td><td>3-49</td><td>160</td></tr>
+<tr><td>S2M.NDR</td><td>Opcode</td><td>3<span class="foff">[3:1] · B0</span></td><td>3<span class="foff">[3:1] · B0</span></td><td>3<span class="foff">[3:1] · B0</span></td><td>3-49</td><td>160</td></tr>
+<tr><td>S2M.NDR</td><td>MetaField</td><td>2<span class="foff">[5:4] · B0</span></td><td>2<span class="foff">[5:4] · B0</span></td><td>2<span class="foff">[5:4] · B0</span></td><td>3-49</td><td>160</td></tr>
+<tr><td>S2M.NDR</td><td>MetaValue</td><td>2<span class="foff">[7:6] · B0</span></td><td>2<span class="foff">[7:6] · B0</span></td><td>2<span class="foff">[7:6] · B0</span></td><td>3-49</td><td>160</td></tr>
+<tr><td>S2M.NDR</td><td>Tag</td><td>16<span class="foff">[23:8] · B1</span></td><td>16<span class="foff">[23:8] · B1</span></td><td>16<span class="foff">[23:8] · B1</span></td><td>3-49</td><td>160</td></tr>
+<tr><td>S2M.NDR</td><td>LD-ID[3:0]</td><td>4<span class="foff">[27:24] · B3</span></td><td>4<span class="foff">[27:24] · B3</span></td><td>0</td><td>3-49</td><td>160</td></tr>
+<tr><td>S2M.NDR</td><td>DevLoad</td><td>2<span class="foff">[29:28] · B3</span></td><td>2<span class="foff">[29:28] · B3</span></td><td>2<span class="foff">[25:24] · B3</span></td><td>3-49</td><td>160</td></tr>
+<tr><td>S2M.NDR</td><td>DPID</td><td>0</td><td>0</td><td>12<span class="foff">[37:26] · B3</span></td><td>3-49</td><td>160</td></tr>
+<tr><td>S2M.NDR</td><td>RSVD</td><td>0</td><td>10<span class="foff">[39:30] · B3</span></td><td>10<span class="foff">[47:38] · B4</span></td><td>3-49</td><td>160</td></tr>
+<tr><td>S2M.DRS</td><td>Valid</td><td>1<span class="foff">[0] · B0</span></td><td>1<span class="foff">[0] · B0</span></td><td>1<span class="foff">[0] · B0</span></td><td>3-52</td><td>161</td></tr>
+<tr><td>S2M.DRS</td><td>Opcode</td><td>3<span class="foff">[3:1] · B0</span></td><td>3<span class="foff">[3:1] · B0</span></td><td>3<span class="foff">[3:1] · B0</span></td><td>3-52</td><td>161</td></tr>
+<tr><td>S2M.DRS</td><td>MetaField</td><td>2<span class="foff">[5:4] · B0</span></td><td>2<span class="foff">[5:4] · B0</span></td><td>2<span class="foff">[5:4] · B0</span></td><td>3-52</td><td>161</td></tr>
+<tr><td>S2M.DRS</td><td>MetaValue</td><td>2<span class="foff">[7:6] · B0</span></td><td>2<span class="foff">[7:6] · B0</span></td><td>2<span class="foff">[7:6] · B0</span></td><td>3-52</td><td>161</td></tr>
+<tr><td>S2M.DRS</td><td>Tag</td><td>16<span class="foff">[23:8] · B1</span></td><td>16<span class="foff">[23:8] · B1</span></td><td>16<span class="foff">[23:8] · B1</span></td><td>3-52</td><td>161</td></tr>
+<tr><td>S2M.DRS</td><td>Poison</td><td>1<span class="foff">[24] · B3</span></td><td>1<span class="foff">[24] · B3</span></td><td>1<span class="foff">[24] · B3</span></td><td>3-52</td><td>161</td></tr>
+<tr><td>S2M.DRS</td><td>LD-ID[3:0]</td><td>4<span class="foff">[28:25] · B3</span></td><td>4<span class="foff">[28:25] · B3</span></td><td>0</td><td>3-52</td><td>161</td></tr>
+<tr><td>S2M.DRS</td><td>DevLoad</td><td>2<span class="foff">[30:29] · B3</span></td><td>2<span class="foff">[30:29] · B3</span></td><td>2<span class="foff">[26:25] · B3</span></td><td>3-52</td><td>161</td></tr>
+<tr><td>S2M.DRS</td><td>DPID</td><td>0</td><td>0</td><td>12<span class="foff">[38:27] · B3</span></td><td>3-52</td><td>161</td></tr>
+<tr><td>S2M.DRS</td><td>TRP</td><td>0</td><td>1<span class="foff">[31] · B3</span></td><td>1<span class="foff">[39] · B4</span></td><td>3-52</td><td>161</td></tr>
+<tr><td>S2M.DRS</td><td>RSVD</td><td>9<span class="foff">[39:31] · B3</span></td><td>8<span class="foff">[39:32] · B4</span></td><td>8<span class="foff">[47:40] · B5</span></td><td>3-52</td><td>161</td></tr>
 </tbody></table></div>
 <h3 id="s9-4"><span class="no">9.4</span>三种 flit 形态下的位宽变化</h3>
 <p>逐列求和并与规范 Total 行核对。Data 行只统计消息头。</p><div class="table-wrap"><table><thead><tr><th>通道</th><th>68B</th><th>256B HBR</th><th>256B PBR</th><th>规范表</th></tr></thead><tbody>
@@ -3125,7 +3126,7 @@ Commit 之前写进去的 base/size 不生效，Commit 之后 HPA 才真正落�
 
 <div class="callout">
   <span class="t">可机读的核对表</span>
-  <p><a href="opcodes.csv">opcodes.csv</a>（85 个操作码，含规范表号与页码）、<a href="fields.csv">fields.csv</a>（111 行消息头字段，按 68B / 256B / PBR 三档位宽）、<a href="encoding_space.csv">encoding_space.csv</a>（10 类通道的 168 个码点）、<a href="slot_bits.csv">slot_bits.csv</a>（57 张槽图的字节 × 位坐标）、<a href="exceptions.csv">exceptions.csv</a>（5 处原图标注与格宽冲突）。
+  <p><a href="opcodes.csv">opcodes.csv</a>（85 个操作码，含规范表号与页码）、<a href="fields.csv">fields.csv</a>（111 行消息头字段，按 68B / 256B / PBR 三档位宽，含位域与字节偏移）、<a href="encoding_space.csv">encoding_space.csv</a>（10 类通道的 168 个码点）、<a href="slot_bits.csv">slot_bits.csv</a>（57 张槽图的字节 × 位坐标）、<a href="exceptions.csv">exceptions.csv</a>（5 处原图标注与格宽冲突）。
   逐项核对范围与仍未核准的条目见 <a href="CXL32_Encoding_Audit.md">CXL32_Encoding_Audit.md</a>。</p>
 </div>
 

@@ -3399,21 +3399,27 @@ var FIELDS={"D2H.Req":[["Valid",1,1,1,"3-13",108],["Opcode",5,5,5,"3-13",108],["
     var fmts = [["68B Flit", 1], ["256B HBR", 2], ["256B PBR", 3]];
     var h = "<h6>" + e.ch + " · " + e.op + " · 消息头字段位宽</h6>";
     fmts.forEach(function (f) {
-      var idx = f[1], total = 0, segs = [];
-      rows.forEach(function (r) { var w = r[idx]; if (w > 0) { segs.push([r, w]); total += w; } });
+      var idx = f[1], total = 0, segs = [], lo = 0;
+      rows.forEach(function (r) {
+        var w = r[idx];
+        if (w > 0) { segs.push([r, w, lo]); total += w; lo += w; }
+      });
       h += '<div class="flit-lab">' + f[0] + " · 合计 " + total + " bit" + (total ? "（" + (total / 8).toFixed(1) + " B）" : "");
       h += "</div><div class='flit-row'>";
       if (!total) h += '<span class="dock-empty">该格式不适用此消息。</span>';
       segs.forEach(function (s, k) {
-        var r = s[0], w = s[1];
-        h += '<div class="flit-seg" data-info="' + r[0] + " · " + w + " bit · 规范表 " + r[4] + " · p." + r[5] +
-          '" style="flex:' + w + ' 1 0;background:' + pal[k % pal.length] + '" title="' + r[0] + " " + w + 'b">' +
-          (w >= 12 ? r[0] : "") + "</div>";
+        var r = s[0], w = s[1], o = s[2], hi = o + w - 1, by = Math.floor(o / 8);
+        var rng = o === hi ? "[" + o + "]" : "[" + hi + ":" + o + "]";
+        h += '<div class="flit-seg" data-info="' + r[0] + " · " + w + " bit · 位域 " + rng + " · 起始字节 B" + by +
+          " · 规范表 " + r[4] + " · p." + r[5] +
+          '" style="flex:' + w + ' 1 0;background:' + pal[k % pal.length] + '" title="' + r[0] + " " + w + "b " + rng + " @B" + by + '">' +
+          (w >= 40 ? r[0] + " @" + o : (w >= 12 ? r[0] : "")) + "</div>";
       });
       h += "</div>";
     });
-    h += '<div class="flit-legend" id="flit-info">点击任一字段查看规范出处；宽度按字段位宽等比绘制。</div>';
-    h += '<p class="dock-note">位宽取自规范字段表（fields.csv，' + rows.length + " 个字段）；" +
+    h += '<div class="flit-legend" id="flit-info">点击任一字段查看位域（[hi:lo]）、起始字节与规范出处；宽度按字段位宽等比绘制。</div>';
+    h += '<p class="dock-note">位宽与偏移取自规范字段表（fields.csv，' + rows.length + " 个字段，从 bit 0 按字段表顺序累加）：" +
+      "<code>[hi:lo]</code> 是位域、<code>B</code> 是起始字节（⌊起始位 / 8⌋）；" +
       "顺序是字段表顺序，<strong>不是</strong>串行链路位号——真实位序见图谱 §10 的槽图。</p>" +
       '<p class="dock-note"><a href="cxl32-trace-atlas.html#s9-2" target="_blank">在 §9.2 查 CXL.cache 字段表 ↗</a> · ' +
       '<a href="cxl32-trace-atlas.html#s9-3" target="_blank">§9.3 CXL.mem 字段表 ↗</a> · ' +
