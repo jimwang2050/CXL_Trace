@@ -3283,14 +3283,15 @@ CHI 的请求者（RN）与 Home（HN）分别挂在 XP 的<strong>设备端口<
 <tbody>
 <tr><td class="m">XP</td><td>网格交叉点：按 TgtID 路由四类 CHI flit，连接本地节点端口与相邻 XP</td><td>把 CPU 请求送到 HN / CCG，把 CCG 的响应送回 CPU；不参与协议转换</td></tr>
 <tr><td class="m">RN</td><td>Request Node：CPU / 加速器的请求出口</td><td>发出 CHI ReadShared / ReadNoSnp / Write*，接收 CompData / Comp</td></tr>
-<tr><td class="m">HN</td><td>Home Node：地址的 Home，负责一致性仲裁、snoop、响应合并</td><td>CXL 设备的地址在此登记为 HN 管辖，是设备侧请求在主机侧的落点</td></tr>
+<tr><td class="m">RN-I</td><td>Request Node - I/O：外设 / IO 设备的入向请求入口</td><td>Host Bridge Inbound 汇聚到 RN-I 后进入网格；与 CCG 的 RA 出口目标是两条不同路径</td></tr>
+<tr><td class="m">HN</td><td>Home Node：地址的 Home，负责一致性仲裁、snoop、响应合并</td><td>CXL 设备的地址在此登记为 HN 管辖；<strong>CCG 的 RA 把远端来的 CHI 请求送进网格，目标就是 HN</strong></td></tr>
 <tr><td class="m">CCG</td><td>CHI ↔ CXS 网关（内含 HA / RA / LA）</td><td>把 CHI 事务转成 CXL.cache / CXL.mem 消息，经 CXS 收发</td></tr>
 <tr><td class="m">CXS 链路</td><td>AMBA CXS Streaming（IHI 0079D Issue D）</td><td>流式承载 CXL.cache / CXL.mem（PRCLTYPE=1），也兼容多芯片 CML_SMP（PRCLTYPE=0）</td></tr>
 </tbody></table></div>
 
 <h3 id="s13-2"><span class="no">13.2</span>CCG：HA / RA / LA 与协议转换</h3>
 <p>CCG 内部三个代理分工明确：<strong>HA</strong>（Home Agent 代理）处理<strong>本地发起</strong>的方向——把 CHI REQ/SNP 解包、分配跟踪器、构 CML 头，回程再把 CML RSP/DAT 翻译回 CHI；
-<strong>RA</strong>（Request Agent 代理）处理<strong>远端进来</strong>的方向——把 CML 包解包、经 SAM 地址映射生成 CHI，回程把本地 CHI RSP/DAT 构回 CML 包；<strong>LA</strong>（Link Agent）做 CXS 的 flit 打包/解包、信用与激活握手。
+<strong>RA</strong>（Request Agent 代理）处理<strong>远端进来</strong>的方向——把 CML 包解包、经 SAM 地址映射生成 CHI 请求/窥探并<strong>送进本地 Mesh，目标是 HN（Home Node）</strong>，回程把本地 CHI RSP/DAT 构回 CML 包；<strong>LA</strong>（Link Agent）做 CXS 的 flit 打包/解包、信用与激活握手。
 三个代理之间用统一 <strong>CML 包头（256 bit）</strong> 衔接，其中的 <code>proto</code> 字段决定语义域：</p>
 <div class="table-wrap"><table>
 <thead><tr><th class="m" style="width:20%">proto</th><th style="width:24%">语义</th><th>对应的 CXL 消息类</th></tr></thead>
@@ -3323,6 +3324,13 @@ CHI 的请求者（RN）与 Home（HN）分别挂在 XP 的<strong>设备端口<
   落地到 CXL 3.2 时，<code>CXL_CACHE_RD</code> 在请求方向对应 D2H.Req 的 <code>RdShared / RdOwn</code>，<code>CXL_CACHE_WR</code> 对应 <code>ItoMWr / WrInv</code>，
   <code>CXL_CACHE_WR_ACK</code> 对应 H2D.Rsp 的 <code>GO-*</code>。反向（<code>pkt2chi</code>）走一条固定的默认路径：<code>MEM_RD→ReadNoSnp</code>、<code>CACHE_RD→ReadShared</code>、
   <code>MEM_WR→WriteNoSnp</code>、<code>CACHE_WR→WriteUnique</code>、<code>CACHE_SNP→SnpUnique</code>——这是一种合法的、但不是唯一的 CHI 编码选择。</p>
+</div>
+<div class="callout">
+  <span class="t">RA 的目标是 HN，不是 RN-I</span>
+  <p>RA 代理把重组好的 CHI 请求/窥探送进本地 Mesh 时，经 SAM 地址映射得到的 <code>TgtID</code> 指向<strong>该地址的 Home（HN）</strong>——
+  CXL 设备映射进系统地址空间的 HPA 区间就是由 HN 登记并负责一致性仲裁的，因此设备侧转上来的请求天然要交给 HN 去解析、snoop 和回响应。</p>
+  <p>容易和它混淆的是 <strong>RN-I（Request Node − I/O）</strong>：那是外设 / IO 设备的<strong>入向</strong>请求入口，Host Bridge 的 Inbound 路径汇聚到 RN-I 后再进网格。
+  CCG 的 RA 出口（发往 HN）与 Host Bridge 的 RN-I 入口（来自 IO 设备）是两条方向相反、职责不同的路径，不要因为都“进 Mesh”而混为一谈。</p>
 </div>
 
 <h3 id="s13-3"><span class="no">13.3</span>CXS 链路收发（TX / RX）</h3>
