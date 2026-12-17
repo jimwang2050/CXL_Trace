@@ -3233,13 +3233,15 @@ Arm 的 CMN（Coherent Mesh Network）一致性网格里，CPU 发出的 CHI 事
 </defs>
 
 <!-- Lane 1: send -->
-<text x="40" y="34" class="t-cache" text-anchor="start" style="font-size:11.5px;font-weight:640">① 发送路径（主机 → 设备）：CHI REQ/SNP → CML → CXS TX → CXL 请求</text>
+<text x="40" y="34" class="t-cache" text-anchor="start" style="font-size:11.5px;font-weight:640">① 发送路径（主机 → 设备）</text>
+<rect x="222" y="40" width="348" height="72" rx="10" fill="none" stroke="var(--accent)" stroke-width="1.1" stroke-dasharray="5 4"/>
+<text x="226" y="36" class="tk" text-anchor="start" style="font-size:8.5px">CCG（CXS Channel Group）边界：HA + LA（CXS TX / RX 属于 CCG）</text>
 <rect x="40" y="48" width="150" height="58" rx="8" fill="var(--bg2)" stroke="var(--rule)"/>
 <text x="115" y="70" class="hdr" text-anchor="middle">CMN Mesh · XP</text>
 <text x="115" y="87" class="hdrsub" text-anchor="middle">RN 发 CHI REQ/SNP</text>
 <text x="115" y="99" class="hdrsub" text-anchor="middle">XP 按 TgtID 路由</text>
-<line x1="190" y1="77" x2="228" y2="77" class="c-cache" stroke-width="1.6" marker-end="url(#a-13-send)"/>
-<text x="209" y="70" class="tk" text-anchor="middle" style="font-size:8.5px">CHI</text>
+<line x1="190" y1="77" x2="218" y2="77" class="c-cache" stroke-width="1.6" marker-end="url(#a-13-send)"/>
+<text x="204" y="70" class="tk" text-anchor="middle" style="font-size:8.5px">CHI</text>
 
 <rect x="230" y="48" width="150" height="58" rx="8" fill="var(--bg2)" stroke="var(--rule)"/>
 <text x="305" y="70" class="hdr" text-anchor="middle">CCG · HA</text>
@@ -3268,13 +3270,15 @@ Arm 的 CMN（Coherent Mesh Network）一致性网格里，CPU 发出的 CHI 事
 <text x="865" y="99" class="hdrsub" text-anchor="middle">RdShared · RdOwn · MemRd</text>
 
 <!-- Lane 2: receive -->
-<text x="40" y="168" class="t-mem" text-anchor="start" style="font-size:11.5px;font-weight:640">② 接收路径（设备 → 主机）：CXL 响应/数据 → CXS RX → CML → CHI 回送</text>
+<text x="40" y="168" class="t-mem" text-anchor="start" style="font-size:11.5px;font-weight:640">② 接收路径（设备 → 主机）</text>
+<rect x="222" y="174" width="348" height="72" rx="10" fill="none" stroke="var(--accent)" stroke-width="1.1" stroke-dasharray="5 4"/>
+<text x="226" y="170" class="tk" text-anchor="start" style="font-size:8.5px">CCG 边界：LA（CXS RX 属于 CCG）+ HA</text>
 <rect x="40" y="182" width="150" height="58" rx="8" fill="var(--bg2)" stroke="var(--rule)"/>
 <text x="115" y="204" class="hdr" text-anchor="middle">CMN Mesh · XP</text>
 <text x="115" y="221" class="hdrsub" text-anchor="middle">CHI RSP/DAT → RN</text>
 <text x="115" y="233" class="hdrsub" text-anchor="middle">还原原始 TxnID</text>
-<line x1="230" y1="211" x2="192" y2="211" class="c-mem" stroke-width="1.6" marker-end="url(#a-13-recv)"/>
-<text x="211" y="204" class="tk" text-anchor="middle" style="font-size:8.5px">CHI</text>
+<line x1="218" y1="211" x2="190" y2="211" class="c-mem" stroke-width="1.6" marker-end="url(#a-13-recv)"/>
+<text x="204" y="204" class="tk" text-anchor="middle" style="font-size:8.5px">CHI</text>
 
 <rect x="230" y="182" width="150" height="58" rx="8" fill="var(--bg2)" stroke="var(--rule)"/>
 <text x="305" y="204" class="hdr" text-anchor="middle">CCG · HA</text>
@@ -3313,9 +3317,11 @@ Arm 的 CMN（Coherent Mesh Network）一致性网格里，CPU 发出的 CHI 事
 <text x="94" y="376" class="tt" text-anchor="start" style="font-size:9.5px">发送路径（主机 → 设备）</text>
 <line x1="270" y1="372" x2="316" y2="372" class="c-mem" stroke-width="1.6" marker-end="url(#a-13-recv)"/>
 <text x="324" y="376" class="tt" text-anchor="start" style="font-size:9.5px">接收路径（设备 → 主机）</text>
+<rect x="484" y="366" width="24" height="12" rx="3" fill="none" stroke="var(--accent)" stroke-dasharray="3 2"/>
+<text x="516" y="376" class="tt" text-anchor="start" style="font-size:9.5px">CCG 边界（含 LA 的 CXS TX / RX）</text>
 <text x="40" y="400" class="tt" text-anchor="start" style="font-size:9.5px">同一份 CXS 承载三种协议语义：PRCLTYPE=1 表示 CXL，CML 头里的 proto 再细分 CXL.cache(=1) / CXL.mem(=2)。</text>
-<text x="40" y="418" class="tt" text-anchor="start" style="font-size:9.5px">两条路径共用同一对 XP / CCG / CXS / 设备端口，只是方向相反：① 走 HA + TX，② 走 RX + HA，③ 走 RX → RA 与 RA → TX。</text>
-</svg><figcaption><b>图 13-1</b>　CMN 主机侧拓扑：① 发送路径 CPU → XP → CCG(HA) → CXS TX → 设备；② 接收路径 设备 → CXS RX → CCG(HA) → XP → CPU；③ 设备侧请求经 RA 进网格到 HN</figcaption></figure>
+<text x="40" y="418" class="tt" text-anchor="start" style="font-size:9.5px">虚线框内是 CCG：HA/RA 做协议转换，LA 做 CXS TX/RX 包化与信用；虚线框外的 CXS-B 是两端 CCG 之间的物理链路。</text>
+</svg><figcaption><b>图 13-1</b>　CMN 主机侧拓扑：① 发送路径 CPU → XP → CCG(HA) → CXS TX → 设备；② 接收路径 设备 → CXS RX → CCG(HA) → XP → CPU；③ 设备侧请求经 RA 进网格到 HN；虚线框为 CCG 边界（CXS TX / RX 属 CCG 的 LA）</figcaption></figure>
 
 <h3 id="s13-1"><span class="no">13.1</span>CMN XP 交叉点节点</h3>
 <p>CMN 的一致性网格由 <strong>XP（Crosspoint）</strong>节点编织而成。XP 不缓存、不产生事务，只做两件事：按 CHI 头的 <code>TgtID</code> 把 REQ/RSP/DAT/SNP 四类 flit 送到正确的下一跳，并在本地节点端口与四向网格端口之间交换。
