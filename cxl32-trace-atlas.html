@@ -3226,54 +3226,96 @@ Arm 的 CMN（Coherent Mesh Network）一致性网格里，CPU 发出的 CHI 事
     <span class="tag">→ §13.3</span></div>
 </div>
 
-<figure><svg viewBox="0 0 1000 330" role="img" aria-label="CMN XP 节点与 CCG 拓扑">
+<figure><svg viewBox="0 0 1000 470" role="img" aria-label="CMN 主机侧拓扑：发送路径与接收路径">
 <defs>
-<marker id="a-13d" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="none" stroke="var(--dim)" stroke-width="1.4"/></marker>
-<marker id="a-13c" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="none" stroke="var(--cache)" stroke-width="1.4"/></marker>
-<marker id="a-13m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="none" stroke="var(--mem)" stroke-width="1.4"/></marker>
+<marker id="a-13-send" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="none" stroke="var(--cache)" stroke-width="1.4"/></marker>
+<marker id="a-13-recv" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="none" stroke="var(--mem)" stroke-width="1.4"/></marker>
 </defs>
-<rect x="40" y="46" width="300" height="236" rx="10" fill="var(--bg2)" stroke="var(--rule)"/>
-<text x="190" y="70" class="hdr" text-anchor="middle">CMN Mesh（XP 交叉点网格）</text>
-<text x="190" y="86" class="hdrsub" text-anchor="middle">CHI-E 一致性域 · REQ / RSP / DAT / SNP</text>
-<rect x="64" y="102" width="120" height="52" rx="7" fill="var(--bg2)" stroke="var(--rule)"/>
-<text x="124" y="124" class="tk" text-anchor="middle">CPU Core / RN</text>
-<text x="124" y="140" class="hdrsub" text-anchor="middle">请求者（Request Node）</text>
-<rect x="196" y="102" width="120" height="52" rx="7" fill="var(--bg2)" stroke="var(--rule)"/>
-<text x="256" y="124" class="tk" text-anchor="middle">HN</text>
-<text x="256" y="140" class="hdrsub" text-anchor="middle">Home Node · 一致性 Home</text>
-<rect x="64" y="172" width="252" height="42" rx="7" fill="var(--bg2)" stroke="var(--rule)" stroke-dasharray="4 3"/>
-<text x="190" y="190" class="tk" text-anchor="middle">XP 交叉点：按 TgtID 路由到 RN / HN / CCG</text>
-<text x="190" y="205" class="hdrsub" text-anchor="middle">每个 XP 连本地节点端口 + 四向网格端口</text>
-<line x1="124" y1="154" x2="124" y2="172" class="c-dim" stroke-width="1"/>
-<line x1="256" y1="154" x2="256" y2="172" class="c-dim" stroke-width="1"/>
-<line x1="190" y1="214" x2="190" y2="238" class="c-dim" stroke-width="1.4" marker-end="url(#a-13d)"/>
-<text x="196" y="232" class="tk" text-anchor="start" style="font-size:9px">CHI flit（REQ/SNP 出，RSP/DAT 入）</text>
-<line x1="340" y1="164" x2="392" y2="164" class="c-dim" stroke-width="1.4" marker-end="url(#a-13d)"/>
-<rect x="392" y="110" width="228" height="108" rx="9" fill="var(--bg2)" stroke="var(--accent)" stroke-width="1.2"/>
-<text x="506" y="132" class="hdr" text-anchor="middle">CCG（CXS Channel Group）</text>
-<text x="506" y="148" class="hdrsub" text-anchor="middle">CXL Cache Gateway · CHI ↔ CXL 转换</text>
-<rect x="406" y="162" width="62" height="40" rx="5" fill="var(--bg2)" stroke="var(--rule)"/>
-<text x="437" y="187" class="tk" text-anchor="middle">HA</text>
-<rect x="476" y="162" width="62" height="40" rx="5" fill="var(--bg2)" stroke="var(--rule)"/>
-<text x="507" y="187" class="tk" text-anchor="middle">RA</text>
-<rect x="546" y="162" width="62" height="40" rx="5" fill="var(--bg2)" stroke="var(--rule)"/>
-<text x="577" y="187" class="tk" text-anchor="middle">LA</text>
-<line x1="620" y1="164" x2="664" y2="164" class="c-dim" stroke-width="1.4" marker-end="url(#a-13d)"/>
-<text x="662" y="140" class="tk" text-anchor="start" style="font-size:9px">CXS-B 链路</text>
-<rect x="664" y="118" width="76" height="92" rx="8" fill="var(--bg2)" stroke="var(--io)"/>
-<text x="702" y="158" class="t-io" text-anchor="middle" style="font-size:10px;font-weight:640">CXS TX</text>
-<text x="702" y="174" class="t-io" text-anchor="middle" style="font-size:10px;font-weight:640">CXS RX</text>
-<text x="702" y="194" class="hdrsub" text-anchor="middle">credit · 激活</text>
-<line x1="740" y1="164" x2="806" y2="164" class="c-dim" stroke-width="1.4" marker-end="url(#a-13d)"/>
-<text x="742" y="140" class="tk" text-anchor="start" style="font-size:9px">CXL 链路</text>
-<rect x="806" y="110" width="154" height="108" rx="9" fill="var(--bg2)" stroke="var(--cache)"/>
-<text x="883" y="132" class="t-cache" text-anchor="middle" style="font-size:11px;font-weight:640">CXL 设备</text>
-<text x="883" y="148" class="hdrsub" text-anchor="middle">Type 2 · cache + mem</text>
-<text x="883" y="168" class="tk" text-anchor="middle" style="font-size:9px">D2H / H2D（cache）</text>
-<text x="883" y="184" class="tk" text-anchor="middle" style="font-size:9px">M2S / S2M（mem）</text>
-<text x="883" y="202" class="tk" text-anchor="middle" style="font-size:9px">CXL.io（配置 / 中断）</text>
-<text x="60" y="300" class="tt" text-anchor="start" style="font-size:9.5px">同一份 CXS 承载三种协议语义；PRCLTYPE=1 表示 CXL，CML 头里的 proto 再细分 CXL.cache(=1) / CXL.mem(=2)。</text>
-</svg><figcaption><b>图 13-1</b>　CMN 主机侧拓扑：CPU 经 XP 网格到 HN，CCG 把 CHI 转成 CXL.cache / CXL.mem，经 CXS-B 链路上设备</figcaption></figure>
+
+<!-- Lane 1: send -->
+<text x="40" y="34" class="t-cache" text-anchor="start" style="font-size:11.5px;font-weight:640">① 发送路径（主机 → 设备）：CHI REQ/SNP → CML → CXS TX → CXL 请求</text>
+<rect x="40" y="48" width="150" height="58" rx="8" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="115" y="70" class="hdr" text-anchor="middle">CMN Mesh · XP</text>
+<text x="115" y="87" class="hdrsub" text-anchor="middle">RN 发 CHI REQ/SNP</text>
+<text x="115" y="99" class="hdrsub" text-anchor="middle">XP 按 TgtID 路由</text>
+<line x1="190" y1="77" x2="228" y2="77" class="c-cache" stroke-width="1.6" marker-end="url(#a-13-send)"/>
+<text x="209" y="70" class="tk" text-anchor="middle" style="font-size:8.5px">CHI</text>
+
+<rect x="230" y="48" width="150" height="58" rx="8" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="305" y="70" class="hdr" text-anchor="middle">CCG · HA</text>
+<text x="305" y="87" class="hdrsub" text-anchor="middle">CHI → CML 解包 / 跟踪</text>
+<text x="305" y="99" class="hdrsub" text-anchor="middle">填 proto = cache / mem</text>
+<line x1="380" y1="77" x2="418" y2="77" class="c-cache" stroke-width="1.6" marker-end="url(#a-13-send)"/>
+<text x="399" y="70" class="tk" text-anchor="middle" style="font-size:8.5px">CML</text>
+
+<rect x="420" y="48" width="140" height="58" rx="8" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="490" y="70" class="hdr" text-anchor="middle">CXS TX · LA</text>
+<text x="490" y="87" class="hdrsub" text-anchor="middle">包化 / 拆拍 / 信用</text>
+<text x="490" y="99" class="hdrsub" text-anchor="middle">START · END 指针</text>
+<line x1="560" y1="77" x2="598" y2="77" class="c-cache" stroke-width="1.6" marker-end="url(#a-13-send)"/>
+<text x="579" y="70" class="tk" text-anchor="middle" style="font-size:8.5px">flit</text>
+
+<rect x="600" y="48" width="130" height="58" rx="8" fill="var(--bg2)" stroke="var(--io)"/>
+<text x="665" y="70" class="t-io" text-anchor="middle" style="font-size:10.5px;font-weight:640">CXS-B 链路</text>
+<text x="665" y="87" class="hdrsub" text-anchor="middle">PRCLTYPE = 1（CXL）</text>
+<text x="665" y="99" class="hdrsub" text-anchor="middle">显式信用 / 激活握手</text>
+<line x1="730" y1="77" x2="768" y2="77" class="c-cache" stroke-width="1.6" marker-end="url(#a-13-send)"/>
+<text x="749" y="70" class="tk" text-anchor="middle" style="font-size:8.5px">CXL</text>
+
+<rect x="770" y="48" width="190" height="58" rx="8" fill="var(--bg2)" stroke="var(--cache)"/>
+<text x="865" y="70" class="t-cache" text-anchor="middle" style="font-size:10.5px;font-weight:640">CXL 设备</text>
+<text x="865" y="87" class="hdrsub" text-anchor="middle">D2H.Req（cache）/ M2S.Req（mem）</text>
+<text x="865" y="99" class="hdrsub" text-anchor="middle">RdShared · RdOwn · MemRd</text>
+
+<!-- Lane 2: receive -->
+<text x="40" y="168" class="t-mem" text-anchor="start" style="font-size:11.5px;font-weight:640">② 接收路径（设备 → 主机）：CXL 响应/数据 → CXS RX → CML → CHI 回送</text>
+<rect x="40" y="182" width="150" height="58" rx="8" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="115" y="204" class="hdr" text-anchor="middle">CMN Mesh · XP</text>
+<text x="115" y="221" class="hdrsub" text-anchor="middle">CHI RSP/DAT → RN</text>
+<text x="115" y="233" class="hdrsub" text-anchor="middle">还原原始 TxnID</text>
+<line x1="230" y1="211" x2="192" y2="211" class="c-mem" stroke-width="1.6" marker-end="url(#a-13-recv)"/>
+<text x="211" y="204" class="tk" text-anchor="middle" style="font-size:8.5px">CHI</text>
+
+<rect x="230" y="182" width="150" height="58" rx="8" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="305" y="204" class="hdr" text-anchor="middle">CCG · HA</text>
+<text x="305" y="221" class="hdrsub" text-anchor="middle">CML RSP/DAT → CHI</text>
+<text x="305" y="233" class="hdrsub" text-anchor="middle">orig_txnid 匹配跟踪器</text>
+<line x1="420" y1="211" x2="382" y2="211" class="c-mem" stroke-width="1.6" marker-end="url(#a-13-recv)"/>
+<text x="401" y="204" class="tk" text-anchor="middle" style="font-size:8.5px">CML</text>
+
+<rect x="420" y="182" width="140" height="58" rx="8" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="490" y="204" class="hdr" text-anchor="middle">CXS RX · LA</text>
+<text x="490" y="221" class="hdrsub" text-anchor="middle">flit 缓冲 / 包重组</text>
+<text x="490" y="233" class="hdrsub" text-anchor="middle">END 后整包输出</text>
+<line x1="600" y1="211" x2="562" y2="211" class="c-mem" stroke-width="1.6" marker-end="url(#a-13-recv)"/>
+<text x="581" y="204" class="tk" text-anchor="middle" style="font-size:8.5px">flit</text>
+
+<rect x="600" y="182" width="130" height="58" rx="8" fill="var(--bg2)" stroke="var(--io)"/>
+<text x="665" y="204" class="t-io" text-anchor="middle" style="font-size:10.5px;font-weight:640">CXS-B 链路</text>
+<text x="665" y="221" class="hdrsub" text-anchor="middle">PRCLTYPE = 1（CXL）</text>
+<text x="665" y="233" class="hdrsub" text-anchor="middle">信用返还 / 反压</text>
+<line x1="770" y1="211" x2="732" y2="211" class="c-mem" stroke-width="1.6" marker-end="url(#a-13-recv)"/>
+<text x="751" y="204" class="tk" text-anchor="middle" style="font-size:8.5px">CXL</text>
+
+<rect x="770" y="182" width="190" height="58" rx="8" fill="var(--bg2)" stroke="var(--cache)"/>
+<text x="865" y="204" class="t-cache" text-anchor="middle" style="font-size:10.5px;font-weight:640">CXL 设备</text>
+<text x="865" y="221" class="hdrsub" text-anchor="middle">H2D.Rsp/Rsp+Data / S2M.DRS</text>
+<text x="865" y="233" class="hdrsub" text-anchor="middle">GO-* · MemData · Cmp</text>
+
+<!-- Lane 3: note on device-initiated path -->
+<rect x="40" y="272" width="920" height="62" rx="8" fill="var(--bg2)" stroke="var(--rule)" stroke-dasharray="5 4"/>
+<text x="56" y="293" class="tk" text-anchor="start" style="font-size:9.5px">③ 设备侧发起的请求（如 H2D.Req snoop、设备探主机）：CXS RX → CCG · RA → 网格 HN；回程 CHI RSP/DAT → RA → CXS TX → 设备</text>
+<text x="56" y="312" class="hdrsub">RA 经 SAM 查地址得到 TgtID，目标是该地址的 Home（HN）；这与 Host Bridge 的 RN-I 入向（IO 设备 → 网格）是两条不同路径。</text>
+<text x="56" y="326" class="hdrsub">所以同一条 CXS 链路承载两个方向：TX（① 去程 / ③ 回程）与 RX（② 回程 / ③ 去程），分别由 LA 收发、HA/RA 做协议转换。</text>
+
+<!-- Legend -->
+<line x1="40" y1="372" x2="86" y2="372" class="c-cache" stroke-width="1.6" marker-end="url(#a-13-send)"/>
+<text x="94" y="376" class="tt" text-anchor="start" style="font-size:9.5px">发送路径（主机 → 设备）</text>
+<line x1="270" y1="372" x2="316" y2="372" class="c-mem" stroke-width="1.6" marker-end="url(#a-13-recv)"/>
+<text x="324" y="376" class="tt" text-anchor="start" style="font-size:9.5px">接收路径（设备 → 主机）</text>
+<text x="40" y="400" class="tt" text-anchor="start" style="font-size:9.5px">同一份 CXS 承载三种协议语义：PRCLTYPE=1 表示 CXL，CML 头里的 proto 再细分 CXL.cache(=1) / CXL.mem(=2)。</text>
+<text x="40" y="418" class="tt" text-anchor="start" style="font-size:9.5px">两条路径共用同一对 XP / CCG / CXS / 设备端口，只是方向相反：① 走 HA + TX，② 走 RX + HA，③ 走 RX → RA 与 RA → TX。</text>
+</svg><figcaption><b>图 13-1</b>　CMN 主机侧拓扑：① 发送路径 CPU → XP → CCG(HA) → CXS TX → 设备；② 接收路径 设备 → CXS RX → CCG(HA) → XP → CPU；③ 设备侧请求经 RA 进网格到 HN</figcaption></figure>
 
 <h3 id="s13-1"><span class="no">13.1</span>CMN XP 交叉点节点</h3>
 <p>CMN 的一致性网格由 <strong>XP（Crosspoint）</strong>节点编织而成。XP 不缓存、不产生事务，只做两件事：按 CHI 头的 <code>TgtID</code> 把 REQ/RSP/DAT/SNP 四类 flit 送到正确的下一跳，并在本地节点端口与四向网格端口之间交换。
