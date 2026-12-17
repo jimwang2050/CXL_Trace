@@ -3327,7 +3327,7 @@ CHI 的请求者（RN）与 Home（HN）分别挂在 XP 的<strong>设备端口<
 
 <h3 id="s13-3"><span class="no">13.3</span>CXS 链路收发（TX / RX）</h3>
 <p>CXS 是包级流式接口：一条 CXS 上可以一拍放多个包、一个包跨多拍，靠 <code>CXSCNTL</code> 的 START / END 指针切分。
-发送端（<code>ccg_cxs_tx</code>）先过信用与链路状态检查，再把 CML 包按 <code>CXS_DATA_W</code> 拆成 flit；接收端（<code>ccg_cxs_rx</code>）按 CNTL 重组包。链路用四态握手激活，信用采用显式返回。</p>
+发送侧（Link Agent）先过信用与链路状态检查，再把 CML 包按 <code>CXS_DATA_W</code> 拆成 flit；接收侧（Link Agent）按 CNTL 重组包。链路用四态握手激活，信用采用显式返回。</p>
 <div class="table-wrap"><table>
 <thead><tr><th style="width:24%">属性 / 信号</th><th style="width:34%">取值 / 方向</th><th>说明</th></tr></thead>
 <tbody>
@@ -3342,7 +3342,16 @@ CHI 的请求者（RN）与 Home（HN）分别挂在 XP 的<strong>设备端口<
 <tr><td class="m">ACTIVEREQ / ACTIVEACK</td><td>双向</td><td>激活握手；STOP → ACTIVATE → RUN → DEACTIVATE</td></tr>
 </tbody></table></div>
 <p>约束来自 AMBA CXS（IHI 0079D）：START/END 位必须从 bit0 连续、ENDERROR 只能挂在 END 上、指针须按起始对齐、包长 ≥4 且为 4 的倍数、未完成包必须是最后一个段且 <code>LAST=0</code>、跨拍包 <code>PRCLTYPE</code> 不变。
-这些约束由独立的 <code>ccg_cxs_checker</code> 在验证环境逐 flit 检查（10 类错误码）。</p>
+这些约束由独立的协议检查器逐 flit 检查（10 类错误码）。</p>
+
+<div class="callout">
+  <span class="t">按包存储转发，不是 flit 直通</span>
+  <p>CCG 是<strong>按包（packet）存储转发</strong>：接收侧只有看到某个包的 END 指针、确认整包合法后，才把这条完整 CML 包交给 HA/RA 做分流与协议转换；尚未 END 的段只暂存、不产生任何输出。
+  HA/RA 也须等整包到齐，才能还原出完整的 CHI 请求/响应 flit 送进 mesh——因为 opcode、地址、数据可能落在跨拍的后一拍里，END 之前既无法按 <code>ptype</code> 分流，也拼不出完整的 CHI flit。</p>
+  <p>这是由 CXS 的包边界语义决定的：一个包可跨多拍、一拍可装多包（IHI 0079D §4.5 多包/跨拍示例），协议还要求未完成包必须是当前段的最后一个且 <code>LAST=0</code>（§4.4 包大小、§6.1 连续交付）。
+  所以「收齐再转」不是实现取舍，而是这些包位置约束的直接推论。</p>
+  <p>第二个门槛是「目标侧有空位」：HA/RA 的跟踪器或输入缓冲满时会顶住上一级，反压沿 RX 输出缓冲 → flit 缓冲 → 信用授予一路传回发送端，最终停止发 flit。整包 + 有空位，两者齐了才真正送进 CHI mesh。</p>
+</div>
 
 <h3 id="s13-4"><span class="no">13.4</span>cache / mem 请求过程：协议转换闭环</h3>
 <p>下面两张序列图给出一读一写的完整闭环：图 13-2 是 CXL.cache 的共享读（<code>RdShared</code>），图 13-3 是 CXL.mem 的纯读（<code>MemRd</code>）。
