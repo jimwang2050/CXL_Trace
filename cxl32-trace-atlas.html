@@ -573,7 +573,7 @@ footer a{word-break:break-all}
 <body>
 <button id="themeBtn" class="themebtn" role="switch" aria-checked="false" title="切换深色/浅色"><span class="ic light-ic"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.9"/><path d="M8 1.6v1.5M8 12.9v1.5M1.6 8h1.5M12.9 8h1.5M3.5 3.5l1 1M11.5 11.5l1 1M12.5 3.5l-1 1M4.5 11.5l-1 1"/></svg></span><span class="ic dark-ic"><svg viewBox="0 0 16 16" aria-hidden="true" class="moon"><path d="M10.9 2.3a5.9 5.9 0 1 0 2.8 8.2 6.2 6.2 0 0 1-2.8-8.2z"/></svg></span></button>
 <div class="shell">
-<nav class="toc"><div class="brand">CXL Trace</div><div class="brand2">CXL 3.2 模型解剖 · 事务流图谱<br>rev 3.2 / ver 1.0</div><a class="navjet" href="cxl32-sim.html">▶ 在线仿真 ↗</a><a class="navjet studio" href="https://jimwang2050.github.io/CXL_Trace/CXL_Trace_Studio.html">✦ Studio 剧情版 ↗</a><ol><li><a href="#s1">概念基座</a></li><div class="grp"></div><li><a class="sub" href="#s1-1">1.1 术语定义</a></li><li><a class="sub" href="#s1-2">1.2 ID 家族</a></li><li><a href="#s2">分层模型</a></li><div class="grp"></div><li><a class="sub" href="#s2-1">2.1 层与痕迹</a></li><li><a class="sub" href="#s2-2">2.2 三种 flit</a></li><li><a class="sub" href="#s2-3">2.3 通道全景</a></li><li><a href="#s3">一致性模型</a></li><div class="grp"></div><li><a class="sub" href="#s3-1">3.1 状态与 GO</a></li><li><a class="sub" href="#s3-2">3.2 冲突握手</a></li><li><a class="sub" href="#s3-3">3.3 独立性规则</a></li><li><a href="#s4">设备与拓扑</a></li><div class="grp"></div><li><a class="sub" href="#s4-1">4.1 四级拓扑</a></li><li><a class="sub" href="#s4-2">4.2 FAM 两种实现</a></li><li><a href="#s5">CXL.cache 流</a></li><div class="grp"></div><li><a class="sub" href="#s5-1">5.1 六通道</a></li><li><a class="sub" href="#s5-2">5.2 读</a></li><li><a class="sub" href="#s5-3">5.3 写</a></li><li><a class="sub" href="#s5-4">5.4 Evict</a></li><li><a class="sub" href="#s5-5">5.5 请求响应速查</a></li><li><a href="#s6">CXL.mem 流</a></li><div class="grp"></div><li><a class="sub" href="#s6-1">6.1 通道</a></li><li><a class="sub" href="#s6-2">6.2 HDM-H</a></li><li><a class="sub" href="#s6-3">6.3 HDM-D/DB</a></li><li><a class="sub" href="#s6-4">6.4 慢路径</a></li><li><a class="sub" href="#s6-5">6.5 写与偏向</a></li><li><a class="sub" href="#s6-6">6.6 推测读</a></li><li><a class="sub" href="#s6-7">6.7 顺序规则</a></li><li><a class="sub" href="#s6-8">6.8 Bias 模型</a></li><li><a href="#s7">字段级解码</a></li><div class="grp"></div><li><a class="sub" href="#s7-1">7.1 延迟拆分</a></li><li><a class="sub" href="#s7-2">7.2 位宽矩阵</a></li><li><a class="sub" href="#s7-3">7.3 trace 图形化 + 生成器</a></li><li><a class="sub" href="#s7-4">7.4 解码六步</a></li><li><a class="sub" href="#s7-5">7.5 在线仿真</a></li><li><a href="#s8">建模方法</a></li><div class="grp"></div><li><a class="sub" href="#s8-1">8.1 事件模型</a></li><li><a class="sub" href="#s8-2">8.2 状态机</a></li><li><a class="sub" href="#s8-3">8.3 自检清单</a></li><li><a class="sub" href="#s8-4">8.4 必测场景</a></li><li><a href="#s9">事务层消息格式</a></li><div class="grp"></div><li><a class="sub" href="#s9-1">9.1 四条不变量</a></li><li><a class="sub" href="#s9-2">9.2 cache 格式</a></li><li><a class="sub" href="#s9-3">9.3 mem 格式</a></li><li><a class="sub" href="#s9-4">9.4 位宽变化</a></li><li><a class="sub" href="#s9-5">9.5 trace 对应位置</a></li><li><a class="sub" href="#s9-6">9.6 DW 布局</a></li><li><a href="#s10">链路层打包</a></li><div class="grp"></div><li><a class="sub" href="#s10-1">10.1 物理账本</a></li><li><a class="sub" href="#s10-2">10.2 打包规则</a></li><li><a class="sub" href="#s10-3">10.3 消息速率</a></li><li><a class="sub" href="#s10-4">10.4 传输账本</a></li><li><a class="sub" href="#s10-5">10.5 对 trace 的影响</a></li><li><a href="#s11">CXL.io</a></li><div class="grp"></div><li><a class="sub" href="#s11-1">11.1 流量与规则</a></li><li><a class="sub" href="#s11-2">11.2 增补与 PTH</a></li><li><a class="sub" href="#s11-3">11.3 控制面 trace</a></li><li><a class="sub" href="#s11-4">11.4 RCRB / RCEC / 中断</a></li><li><a href="#s12">速查与映射</a></li><div class="grp"></div><li><a class="sub" href="#s12-1">12.1 操作码</a></li><li><a class="sub" href="#s12-2">12.2 章节映射</a></li></ol></nav>
+<nav class="toc"><div class="brand">CXL Trace</div><div class="brand2">CXL 3.2 模型解剖 · 事务流图谱<br>rev 3.2 / ver 1.0</div><a class="navjet" href="cxl32-sim.html">▶ 在线仿真 ↗</a><a class="navjet studio" href="https://jimwang2050.github.io/CXL_Trace/CXL_Trace_Studio.html">✦ Studio 剧情版 ↗</a><ol><li><a href="#s1">概念基座</a></li><div class="grp"></div><li><a class="sub" href="#s1-1">1.1 术语定义</a></li><li><a class="sub" href="#s1-2">1.2 ID 家族</a></li><li><a href="#s2">分层模型</a></li><div class="grp"></div><li><a class="sub" href="#s2-1">2.1 层与痕迹</a></li><li><a class="sub" href="#s2-2">2.2 三种 flit</a></li><li><a class="sub" href="#s2-3">2.3 通道全景</a></li><li><a href="#s3">一致性模型</a></li><div class="grp"></div><li><a class="sub" href="#s3-1">3.1 状态与 GO</a></li><li><a class="sub" href="#s3-2">3.2 冲突握手</a></li><li><a class="sub" href="#s3-3">3.3 独立性规则</a></li><li><a href="#s4">设备与拓扑</a></li><div class="grp"></div><li><a class="sub" href="#s4-1">4.1 四级拓扑</a></li><li><a class="sub" href="#s4-2">4.2 FAM 两种实现</a></li><li><a href="#s5">CXL.cache 流</a></li><div class="grp"></div><li><a class="sub" href="#s5-1">5.1 六通道</a></li><li><a class="sub" href="#s5-2">5.2 读</a></li><li><a class="sub" href="#s5-3">5.3 写</a></li><li><a class="sub" href="#s5-4">5.4 Evict</a></li><li><a class="sub" href="#s5-5">5.5 请求响应速查</a></li><li><a href="#s6">CXL.mem 流</a></li><div class="grp"></div><li><a class="sub" href="#s6-1">6.1 通道</a></li><li><a class="sub" href="#s6-2">6.2 HDM-H</a></li><li><a class="sub" href="#s6-3">6.3 HDM-D/DB</a></li><li><a class="sub" href="#s6-4">6.4 慢路径</a></li><li><a class="sub" href="#s6-5">6.5 写与偏向</a></li><li><a class="sub" href="#s6-6">6.6 推测读</a></li><li><a class="sub" href="#s6-7">6.7 顺序规则</a></li><li><a class="sub" href="#s6-8">6.8 Bias 模型</a></li><li><a href="#s7">字段级解码</a></li><div class="grp"></div><li><a class="sub" href="#s7-1">7.1 延迟拆分</a></li><li><a class="sub" href="#s7-2">7.2 位宽矩阵</a></li><li><a class="sub" href="#s7-3">7.3 trace 图形化 + 生成器</a></li><li><a class="sub" href="#s7-4">7.4 解码六步</a></li><li><a class="sub" href="#s7-5">7.5 在线仿真</a></li><li><a href="#s8">建模方法</a></li><div class="grp"></div><li><a class="sub" href="#s8-1">8.1 事件模型</a></li><li><a class="sub" href="#s8-2">8.2 状态机</a></li><li><a class="sub" href="#s8-3">8.3 自检清单</a></li><li><a class="sub" href="#s8-4">8.4 必测场景</a></li><li><a href="#s9">事务层消息格式</a></li><div class="grp"></div><li><a class="sub" href="#s9-1">9.1 四条不变量</a></li><li><a class="sub" href="#s9-2">9.2 cache 格式</a></li><li><a class="sub" href="#s9-3">9.3 mem 格式</a></li><li><a class="sub" href="#s9-4">9.4 位宽变化</a></li><li><a class="sub" href="#s9-5">9.5 trace 对应位置</a></li><li><a class="sub" href="#s9-6">9.6 DW 布局</a></li><li><a href="#s10">链路层打包</a></li><div class="grp"></div><li><a class="sub" href="#s10-1">10.1 物理账本</a></li><li><a class="sub" href="#s10-2">10.2 打包规则</a></li><li><a class="sub" href="#s10-3">10.3 消息速率</a></li><li><a class="sub" href="#s10-4">10.4 传输账本</a></li><li><a class="sub" href="#s10-5">10.5 对 trace 的影响</a></li><li><a href="#s11">CXL.io</a></li><div class="grp"></div><li><a class="sub" href="#s11-1">11.1 流量与规则</a></li><li><a class="sub" href="#s11-2">11.2 增补与 PTH</a></li><li><a class="sub" href="#s11-3">11.3 控制面 trace</a></li><li><a class="sub" href="#s11-4">11.4 RCRB / RCEC / 中断</a></li><li><a href="#s12">速查与映射</a></li><div class="grp"></div><li><a class="sub" href="#s12-1">12.1 操作码</a></li><li><a class="sub" href="#s12-2">12.2 章节映射</a></li><li><a href="#s13">CMN 主机侧</a></li><div class="grp"></div><li><a class="sub" href="#s13-1">13.1 XP 节点</a></li><li><a class="sub" href="#s13-2">13.2 CCG 与转换</a></li><li><a class="sub" href="#s13-3">13.3 CXS 收发</a></li><li><a class="sub" href="#s13-4">13.4 请求过程</a></li></ol></nav>
 <main>
 
 <div class="hero">
@@ -588,7 +588,7 @@ footer a{word-break:break-all}
     <span class="chip">协议 <b>io / cache / mem</b></span>
     <span class="chip">Flit <b>68B · 256B · PBR</b></span>
     <span class="chip">事务流图谱 <b>10 张</b></span>
-    <span class="chip">图形合计 <b>33 幅</b></span>
+    <span class="chip">图形合计 <b>36 幅</b></span>
     <a class="chip go" href="cxl32-sim.html">在线仿真器 <b>打开 ↗</b></a>
     <a class="chip go studio" href="https://jimwang2050.github.io/CXL_Trace/CXL_Trace_Studio.html">Studio 剧情版 <b>打开 ↗</b></a>
   </div>
@@ -3204,6 +3204,239 @@ Commit 之前写进去的 base/size 不生效，Commit 之后 HPA 才真正落�
   属于“控制面”，与本文聚焦的“数据面 trace”是两套时序。若下一步要做 bring-up 或固件流程，
   建议单独建立一条控制面 trace（枚举 → HDM Decoder 编程 → Commit → 邮箱 → DC 事件）。
   §11.4 只补了 RCH / RCD 的寄存器视图与错误上报链，完整的固件流程仍未展开。</p>
+</div>
+</section>
+
+<section id="s13">
+<h2><span class="no">§13</span>CMN 主机侧：XP 节点、CCG 与 CXS 链路</h2>
+<p class="lead">前面十二章都在讲 CXL 链路的<strong>设备侧</strong>：消息长什么样、事务怎么流。这一节把视角转到<strong>主机侧</strong>——
+Arm 的 CMN（Coherent Mesh Network）一致性网格里，CPU 发出的 CHI 事务要经 <strong>XP 交叉点</strong>、过 <strong>CCG</strong>（CXS Channel Group / CXL Cache Gateway）
+网关、再经 <strong>CXS（CXS-B）</strong> 流式链路，才转换成 CXL.cache / CXL.mem 消息出去。协议转换发生在 CCG：CHI 的 REQ / RSP / DAT / SNP 四通道，
+与 CXL 的请求 / 响应 / 数据 / 窥探四类消息，在这里一一对应。</p>
+
+<div class="grid g3" style="margin:20px 0 6px">
+  <div class="card"><h4>① CHI-E 一致性域<span>XP 交叉点</span></h4>
+    <p>CMN 是 2D 网格，<strong>XP（Crosspoint）</strong>是每个格点的路由节点，把 CHI 的 REQ / RSP / DAT / SNP flit 在 RN（请求者）、HN（Home）、CCG 之间转发。</p>
+    <span class="tag">→ §13.1 · 图 13-1</span></div>
+  <div class="card"><h4>② CCG 网关<span>HA / RA / LA</span></h4>
+    <p>把 CHI 语义翻译成 CML 包、填上 <code>proto</code>（CXL.cache / CXL.mem），再交给 CXS；反向再翻译回 CHI。这是<strong>协议转换的核心</strong>。</p>
+    <span class="tag">→ §13.2 · 图 13-2 / 13-3</span></div>
+  <div class="card"><h4>③ CXS 流式链路<span>CXS-B</span></h4>
+    <p>flit 级收发：包化 / 拆拍、显式信用、激活握手。<code>PRCLTYPE</code> 区分 CML_SMP(=0) 与 CXL(=1)，CXL.cache 与 CXL.mem 共用一条 CXS。</p>
+    <span class="tag">→ §13.3</span></div>
+</div>
+
+<figure><svg viewBox="0 0 1000 330" role="img" aria-label="CMN XP 节点与 CCG 拓扑">
+<defs>
+<marker id="a-13d" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="none" stroke="var(--dim)" stroke-width="1.4"/></marker>
+<marker id="a-13c" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="none" stroke="var(--cache)" stroke-width="1.4"/></marker>
+<marker id="a-13m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="none" stroke="var(--mem)" stroke-width="1.4"/></marker>
+</defs>
+<rect x="40" y="46" width="300" height="236" rx="10" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="190" y="70" class="hdr" text-anchor="middle">CMN Mesh（XP 交叉点网格）</text>
+<text x="190" y="86" class="hdrsub" text-anchor="middle">CHI-E 一致性域 · REQ / RSP / DAT / SNP</text>
+<rect x="64" y="102" width="120" height="52" rx="7" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="124" y="124" class="tk" text-anchor="middle">CPU Core / RN</text>
+<text x="124" y="140" class="hdrsub" text-anchor="middle">请求者（Request Node）</text>
+<rect x="196" y="102" width="120" height="52" rx="7" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="256" y="124" class="tk" text-anchor="middle">HN</text>
+<text x="256" y="140" class="hdrsub" text-anchor="middle">Home Node · 一致性 Home</text>
+<rect x="64" y="172" width="252" height="42" rx="7" fill="var(--bg2)" stroke="var(--rule)" stroke-dasharray="4 3"/>
+<text x="190" y="190" class="tk" text-anchor="middle">XP 交叉点：按 TgtID 路由到 RN / HN / CCG</text>
+<text x="190" y="205" class="hdrsub" text-anchor="middle">每个 XP 连本地节点端口 + 四向网格端口</text>
+<line x1="124" y1="154" x2="124" y2="172" class="c-dim" stroke-width="1"/>
+<line x1="256" y1="154" x2="256" y2="172" class="c-dim" stroke-width="1"/>
+<line x1="190" y1="214" x2="190" y2="238" class="c-dim" stroke-width="1.4" marker-end="url(#a-13d)"/>
+<text x="196" y="232" class="tk" text-anchor="start" style="font-size:9px">CHI flit（REQ/SNP 出，RSP/DAT 入）</text>
+<line x1="340" y1="164" x2="392" y2="164" class="c-dim" stroke-width="1.4" marker-end="url(#a-13d)"/>
+<rect x="392" y="110" width="228" height="108" rx="9" fill="var(--bg2)" stroke="var(--accent)" stroke-width="1.2"/>
+<text x="506" y="132" class="hdr" text-anchor="middle">CCG（CXS Channel Group）</text>
+<text x="506" y="148" class="hdrsub" text-anchor="middle">CXL Cache Gateway · CHI ↔ CXL 转换</text>
+<rect x="406" y="162" width="62" height="40" rx="5" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="437" y="187" class="tk" text-anchor="middle">HA</text>
+<rect x="476" y="162" width="62" height="40" rx="5" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="507" y="187" class="tk" text-anchor="middle">RA</text>
+<rect x="546" y="162" width="62" height="40" rx="5" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="577" y="187" class="tk" text-anchor="middle">LA</text>
+<line x1="620" y1="164" x2="664" y2="164" class="c-dim" stroke-width="1.4" marker-end="url(#a-13d)"/>
+<text x="662" y="140" class="tk" text-anchor="start" style="font-size:9px">CXS-B 链路</text>
+<rect x="664" y="118" width="76" height="92" rx="8" fill="var(--bg2)" stroke="var(--io)"/>
+<text x="702" y="158" class="t-io" text-anchor="middle" style="font-size:10px;font-weight:640">CXS TX</text>
+<text x="702" y="174" class="t-io" text-anchor="middle" style="font-size:10px;font-weight:640">CXS RX</text>
+<text x="702" y="194" class="hdrsub" text-anchor="middle">credit · 激活</text>
+<line x1="740" y1="164" x2="806" y2="164" class="c-dim" stroke-width="1.4" marker-end="url(#a-13d)"/>
+<text x="742" y="140" class="tk" text-anchor="start" style="font-size:9px">CXL 链路</text>
+<rect x="806" y="110" width="154" height="108" rx="9" fill="var(--bg2)" stroke="var(--cache)"/>
+<text x="883" y="132" class="t-cache" text-anchor="middle" style="font-size:11px;font-weight:640">CXL 设备</text>
+<text x="883" y="148" class="hdrsub" text-anchor="middle">Type 2 · cache + mem</text>
+<text x="883" y="168" class="tk" text-anchor="middle" style="font-size:9px">D2H / H2D（cache）</text>
+<text x="883" y="184" class="tk" text-anchor="middle" style="font-size:9px">M2S / S2M（mem）</text>
+<text x="883" y="202" class="tk" text-anchor="middle" style="font-size:9px">CXL.io（配置 / 中断）</text>
+<text x="60" y="300" class="tt" text-anchor="start" style="font-size:9.5px">同一份 CXS 承载三种协议语义；PRCLTYPE=1 表示 CXL，CML 头里的 proto 再细分 CXL.cache(=1) / CXL.mem(=2)。</text>
+</svg><figcaption><b>图 13-1</b>　CMN 主机侧拓扑：CPU 经 XP 网格到 HN，CCG 把 CHI 转成 CXL.cache / CXL.mem，经 CXS-B 链路上设备</figcaption></figure>
+
+<h3 id="s13-1"><span class="no">13.1</span>CMN XP 交叉点节点</h3>
+<p>CMN 的一致性网格由 <strong>XP（Crosspoint）</strong>节点编织而成。XP 不缓存、不产生事务，只做两件事：按 CHI 头的 <code>TgtID</code> 把 REQ/RSP/DAT/SNP 四类 flit 送到正确的下一跳，并在本地节点端口与四向网格端口之间交换。
+CHI 的请求者（RN）与 Home（HN）分别挂在 XP 的<strong>设备端口</strong>上；CCG 也作为一种“设备”挂到 XP，从网格看它就是一个发 CHI 请求/响应、收 CHI 请求/响应的节点。</p>
+<div class="table-wrap"><table>
+<thead><tr><th style="width:18%">节点</th><th style="width:34%">角色</th><th>在 CXL 主机侧的作用</th></tr></thead>
+<tbody>
+<tr><td class="m">XP</td><td>网格交叉点：按 TgtID 路由四类 CHI flit，连接本地节点端口与相邻 XP</td><td>把 CPU 请求送到 HN / CCG，把 CCG 的响应送回 CPU；不参与协议转换</td></tr>
+<tr><td class="m">RN</td><td>Request Node：CPU / 加速器的请求出口</td><td>发出 CHI ReadShared / ReadNoSnp / Write*，接收 CompData / Comp</td></tr>
+<tr><td class="m">HN</td><td>Home Node：地址的 Home，负责一致性仲裁、snoop、响应合并</td><td>CXL 设备的地址在此登记为 HN 管辖，是设备侧请求在主机侧的落点</td></tr>
+<tr><td class="m">CCG</td><td>CHI ↔ CXS 网关（内含 HA / RA / LA）</td><td>把 CHI 事务转成 CXL.cache / CXL.mem 消息，经 CXS 收发</td></tr>
+<tr><td class="m">CXS 链路</td><td>AMBA CXS Streaming（IHI 0079D Issue D）</td><td>流式承载 CXL.cache / CXL.mem（PRCLTYPE=1），也兼容多芯片 CML_SMP（PRCLTYPE=0）</td></tr>
+</tbody></table></div>
+
+<h3 id="s13-2"><span class="no">13.2</span>CCG：HA / RA / LA 与协议转换</h3>
+<p>CCG 内部三个代理分工明确：<strong>HA</strong>（Home Agent 代理）处理<strong>本地发起</strong>的方向——把 CHI REQ/SNP 解包、分配跟踪器、构 CML 头，回程再把 CML RSP/DAT 翻译回 CHI；
+<strong>RA</strong>（Request Agent 代理）处理<strong>远端进来</strong>的方向——把 CML 包解包、经 SAM 地址映射生成 CHI，回程把本地 CHI RSP/DAT 构回 CML 包；<strong>LA</strong>（Link Agent）做 CXS 的 flit 打包/解包、信用与激活握手。
+三个代理之间用统一 <strong>CML 包头（256 bit）</strong> 衔接，其中的 <code>proto</code> 字段决定语义域：</p>
+<div class="table-wrap"><table>
+<thead><tr><th class="m" style="width:20%">proto</th><th style="width:24%">语义</th><th>对应的 CXL 消息类</th></tr></thead>
+<tbody>
+<tr><td class="m">0</td><td>CML_SMP</td><td>CHI 语义原样透传（多芯片 SMP，PRCLTYPE=0）</td></tr>
+<tr><td class="m">1</td><td>CXL.cache</td><td>D2H / H2D 的 Req / Rsp / Data（缓存一致性与窥探）</td></tr>
+<tr><td class="m">2</td><td>CXL.mem</td><td>M2S / S2M 的 Req / RwD / NDR / DRS / BISnp / BIRsp</td></tr>
+</tbody></table></div>
+<p>协议转换的入口是 CHI 的四个通道，与 CXL 的四类消息一一对应。下表是 CCG 模型的完整映射（左列 CHI opcode 见 AMBA CHI IHI 0050，右列抽象 token 见 CCG 模型，再右列落到 CXL 3.2 规范消息）：</p>
+<div class="table-wrap"><table>
+<thead><tr><th style="width:15%">CHI 通道</th><th class="m" style="width:26%">CHI opcode（IHI 0050）</th><th class="m" style="width:24%">CCG 抽象 token</th><th class="m" style="width:22%">CXL 3.2 消息</th><th>proto</th></tr></thead>
+<tbody>
+<tr><td rowspan="4">REQ（请求）</td><td>ReadNoSnp / ReadOnce</td><td>CXL_MEM_RD</td><td>M2S.Req <code>MemRd</code></td><td>mem</td></tr>
+<tr><td>ReadShared / ReadUnique</td><td>CXL_CACHE_RD</td><td>D2H.Req <code>RdShared</code> / <code>RdOwn</code></td><td>cache</td></tr>
+<tr><td>WriteNoSnp</td><td>CXL_MEM_WR</td><td>M2S.RwD <code>MemWr</code></td><td>mem</td></tr>
+<tr><td>WriteUnique / WriteEvict</td><td>CXL_CACHE_WR</td><td>D2H.Req <code>ItoMWr</code> / <code>WrInv</code></td><td>cache</td></tr>
+<tr><td rowspan="4">RSP（响应）</td><td>Comp</td><td>CXL_MEM_WR_ACK</td><td>S2M.NDR <code>Cmp</code>（写完成）</td><td>mem</td></tr>
+<tr><td>CompData</td><td>CXL_MEM_RD_DATA</td><td>S2M.DRS <code>MemData</code>（读数据）</td><td>mem</td></tr>
+<tr><td>SnpResp</td><td>CXL_CACHE_SNP_RESP</td><td>D2H.Rsp <code>RspI / RspS / RspFwdM</code></td><td>cache</td></tr>
+<tr><td>CompAck</td><td>CXL_CACHE_WR_ACK</td><td>H2D.Rsp <code>GO-E / GO-S / GO-M / GO-I</code></td><td>cache</td></tr>
+<tr><td rowspan="4">DAT（数据）</td><td>CompData</td><td>CXL_MEM_RD_DATA</td><td>S2M.DRS <code>MemData</code></td><td>mem</td></tr>
+<tr><td>WriteData</td><td>CXL_MEM_WR</td><td>M2S.RwD <code>MemWr</code></td><td>mem</td></tr>
+<tr><td>CopyBack</td><td>CXL_CACHE_WR</td><td>D2H.Req（脏行回写数据）</td><td>cache</td></tr>
+<tr><td>SnpRespData</td><td>CXL_CACHE_SNP_RESP</td><td>D2H.Rsp（带数据的窥探响应）</td><td>cache</td></tr>
+<tr><td>SNP（窥探）</td><td>SnpUnique / SnpShared / SnpClean / SnpOnce</td><td>CXL_CACHE_SNP</td><td>H2D.Req <code>SnpInv / SnpData / SnpCur</code></td><td>cache</td></tr>
+</tbody></table></div>
+<div class="callout">
+  <span class="t">抽象 token 与 CXL 3.2 规范名的对应</span>
+  <p>CCG 模型用一组可逆的抽象 token（<code>CXL_MEM_RD</code>、<code>CXL_CACHE_RD</code>…）做映射，保证“两个 CCG 背靠背能闭环”。
+  落地到 CXL 3.2 时，<code>CXL_CACHE_RD</code> 在请求方向对应 D2H.Req 的 <code>RdShared / RdOwn</code>，<code>CXL_CACHE_WR</code> 对应 <code>ItoMWr / WrInv</code>，
+  <code>CXL_CACHE_WR_ACK</code> 对应 H2D.Rsp 的 <code>GO-*</code>。反向（<code>pkt2chi</code>）走一条固定的默认路径：<code>MEM_RD→ReadNoSnp</code>、<code>CACHE_RD→ReadShared</code>、
+  <code>MEM_WR→WriteNoSnp</code>、<code>CACHE_WR→WriteUnique</code>、<code>CACHE_SNP→SnpUnique</code>——这是一种合法的、但不是唯一的 CHI 编码选择。</p>
+</div>
+
+<h3 id="s13-3"><span class="no">13.3</span>CXS 链路收发（TX / RX）</h3>
+<p>CXS 是包级流式接口：一条 CXS 上可以一拍放多个包、一个包跨多拍，靠 <code>CXSCNTL</code> 的 START / END 指针切分。
+发送端（<code>ccg_cxs_tx</code>）先过信用与链路状态检查，再把 CML 包按 <code>CXS_DATA_W</code> 拆成 flit；接收端（<code>ccg_cxs_rx</code>）按 CNTL 重组包。链路用四态握手激活，信用采用显式返回。</p>
+<div class="table-wrap"><table>
+<thead><tr><th style="width:24%">属性 / 信号</th><th style="width:34%">取值 / 方向</th><th>说明</th></tr></thead>
+<tbody>
+<tr><td class="m">CXSDATAFLITWIDTH</td><td>256 / 512 / 1024 / 2048</td><td>flit 数据位宽</td></tr>
+<tr><td class="m">CXSMAXPKTPERFLIT</td><td>2 / 3 / 4</td><td>每 flit 最多包数（1 = CXS-Lite，模型不支持）</td></tr>
+<tr><td class="m">CXSSTARTALIGNMENT</td><td>16B / 4B</td><td>包起始对齐粒度</td></tr>
+<tr><td class="m">CXSMAXCREDIT</td><td>1..63</td><td>信用上限</td></tr>
+<tr><td class="m">CXSPRCLTYPE</td><td>0 = CML_SMP · 1 = CXL</td><td>协议类型；CXL.cache 与 CXL.mem 均为 1</td></tr>
+<tr><td class="m">CXSTXDATA / CNTL / VALID / LAST</td><td>TX → 对端</td><td>数据、START/END 指针、有效、连续包指示</td></tr>
+<tr><td class="m">CXSRXDATA / CNTL / VALID / LAST</td><td>对端 → RX</td><td>同上，接收方向</td></tr>
+<tr><td class="m">CRDGNT / CRDRTN</td><td>双向</td><td>信用授予 / 返还（显式信用返回）</td></tr>
+<tr><td class="m">ACTIVEREQ / ACTIVEACK</td><td>双向</td><td>激活握手；STOP → ACTIVATE → RUN → DEACTIVATE</td></tr>
+</tbody></table></div>
+<p>约束来自 AMBA CXS（IHI 0079D）：START/END 位必须从 bit0 连续、ENDERROR 只能挂在 END 上、指针须按起始对齐、包长 ≥4 且为 4 的倍数、未完成包必须是最后一个段且 <code>LAST=0</code>、跨拍包 <code>PRCLTYPE</code> 不变。
+这些约束由独立的 <code>ccg_cxs_checker</code> 在验证环境逐 flit 检查（10 类错误码）。</p>
+
+<h3 id="s13-4"><span class="no">13.4</span>cache / mem 请求过程：协议转换闭环</h3>
+<p>下面两张序列图给出一读一写的完整闭环：图 13-2 是 CXL.cache 的共享读（<code>RdShared</code>），图 13-3 是 CXL.mem 的纯读（<code>MemRd</code>）。
+两者都从 CHI 请求出发，经 CCG 翻译成 CML 包、走 CXS，落到设备后按原 ID 把响应/数据送回。</p>
+
+<figure><svg viewBox="0 0 1000 560" role="img" aria-label="cache 读协议转换序列">
+<defs>
+<marker id="a-13-2c" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="none" stroke="var(--cache)" stroke-width="1.4"/></marker>
+<marker id="a-13-2d" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="none" stroke="var(--dim)" stroke-width="1.4"/></marker>
+</defs>
+<rect class="box" x="40" y="20" width="190" height="46" rx="7"/>
+<text class="hdr" x="135" y="41" text-anchor="middle">CHI（RN → HN）</text>
+<text class="hdrsub" x="135" y="57" text-anchor="middle">CPU 请求侧</text>
+<line class="lifeline" x1="135" y1="66" x2="135" y2="540"/>
+<rect class="box" x="390" y="20" width="220" height="46" rx="7"/>
+<text class="hdr" x="500" y="41" text-anchor="middle">CCG（HA / RA / LA）</text>
+<text class="hdrsub" x="500" y="57" text-anchor="middle">协议转换 + CXS 收发</text>
+<line class="lifeline" x1="500" y1="66" x2="500" y2="540"/>
+<rect class="box" x="760" y="20" width="200" height="46" rx="7"/>
+<text class="hdr" x="860" y="41" text-anchor="middle">CXL 设备</text>
+<text class="hdrsub" x="860" y="57" text-anchor="middle">cache / mem</text>
+<line class="lifeline" x1="860" y1="66" x2="860" y2="540"/>
+<line class="ar c-dim" x1="138" y1="100" x2="497" y2="100" marker-end="url(#a-13-2d)"/>
+<text x="317" y="88" text-anchor="middle" class="tk" style="font-size:9.5px">CHI REQ · ReadShared（TgtID=HN · TxnID）</text>
+<rect class="nbox" x="400" y="112" width="200" height="34" rx="6"/>
+<text x="500" y="126" text-anchor="middle" class="tt" style="font-size:9px">HA：解包 → CML REQ</text>
+<text x="500" y="139" text-anchor="middle" class="tt" style="font-size:9px">proto=1(CXL.cache) · op=CXL_CACHE_RD</text>
+<line class="ar c-cache" x1="503" y1="176" x2="857" y2="176" marker-end="url(#a-13-2c)"/>
+<text x="680" y="164" text-anchor="middle" class="t-cache" style="font-size:9.5px">D2H.Req RdShared（CQID）</text>
+<text x="680" y="177" text-anchor="middle" class="tk" style="font-size:8.5px">经 CXS flit（PRCLTYPE=1）</text>
+<line class="ar c-cache" x1="857" y1="238" x2="503" y2="238" marker-end="url(#a-13-2c)"/>
+<text x="680" y="226" text-anchor="middle" class="t-cache" style="font-size:9.5px">H2D.Rsp GO-S（回显 CQID）</text>
+<line class="ar c-cache" x1="857" y1="276" x2="503" y2="276" marker-end="url(#a-13-2c)"/>
+<text x="680" y="264" text-anchor="middle" class="t-cache" style="font-size:9.5px">H2D.Data（64B · 回显 CQID）</text>
+<rect class="nbox" x="400" y="296" width="200" height="34" rx="6"/>
+<text x="500" y="310" text-anchor="middle" class="tt" style="font-size:9px">HA：按 orig_txnid 匹配跟踪器</text>
+<text x="500" y="323" text-anchor="middle" class="tt" style="font-size:9px">CML RSP → CHI CompData</text>
+<line class="ar c-dim" x1="497" y1="360" x2="138" y2="360" marker-end="url(#a-13-2d)"/>
+<text x="317" y="348" text-anchor="middle" class="tk" style="font-size:9.5px">CHI RSP CompData（原 TxnID）</text>
+<line class="ar c-dim" x1="497" y1="394" x2="138" y2="394" marker-end="url(#a-13-2d)"/>
+<text x="317" y="382" text-anchor="middle" class="tk" style="font-size:9.5px">CHI DAT（读数据 64B）</text>
+<text x="60" y="466" class="tt" text-anchor="start" style="font-size:9.5px">cache 读的关键：请求 CQID 回显进 GO 与 Data；CCG 用 orig_srcid/orig_txnid 还原 CHI 原始事务 ID。</text>
+<text x="60" y="486" class="tk" text-anchor="start" style="font-size:9px">GO 与 Data 顺序不保证（§5.2）；HA 用 dat_pending 等齐两者再回 CompData。</text>
+</svg><figcaption><b>图 13-2</b>　CXL.cache 共享读（RdShared）：CHI ReadShared → CML(CXL.cache) → D2H.Req，GO + Data 回程还原 CHI CompData</figcaption></figure>
+
+<figure><svg viewBox="0 0 1000 500" role="img" aria-label="mem 读协议转换序列">
+<defs>
+<marker id="a-13-3m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="none" stroke="var(--mem)" stroke-width="1.4"/></marker>
+<marker id="a-13-3d" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="none" stroke="var(--dim)" stroke-width="1.4"/></marker>
+</defs>
+<rect class="box" x="40" y="20" width="190" height="46" rx="7"/>
+<text class="hdr" x="135" y="41" text-anchor="middle">CHI（RN → HN）</text>
+<text class="hdrsub" x="135" y="57" text-anchor="middle">CPU 请求侧</text>
+<line class="lifeline" x1="135" y1="66" x2="135" y2="482"/>
+<rect class="box" x="390" y="20" width="220" height="46" rx="7"/>
+<text class="hdr" x="500" y="41" text-anchor="middle">CCG（HA / RA / LA）</text>
+<text class="hdrsub" x="500" y="57" text-anchor="middle">协议转换 + CXS 收发</text>
+<line class="lifeline" x1="500" y1="66" x2="500" y2="482"/>
+<rect class="box" x="760" y="20" width="200" height="46" rx="7"/>
+<text class="hdr" x="860" y="41" text-anchor="middle">CXL 设备</text>
+<text class="hdrsub" x="860" y="57" text-anchor="middle">HDM-H / HDM-D 内存</text>
+<line class="lifeline" x1="860" y1="66" x2="860" y2="482"/>
+<line class="ar c-dim" x1="138" y1="100" x2="497" y2="100" marker-end="url(#a-13-3d)"/>
+<text x="317" y="88" text-anchor="middle" class="tk" style="font-size:9.5px">CHI REQ · ReadNoSnp（TgtID=HN · TxnID）</text>
+<rect class="nbox" x="400" y="112" width="200" height="34" rx="6"/>
+<text x="500" y="126" text-anchor="middle" class="tt" style="font-size:9px">HA：解包 → CML REQ</text>
+<text x="500" y="139" text-anchor="middle" class="tt" style="font-size:9px">proto=2(CXL.mem) · op=CXL_MEM_RD</text>
+<line class="ar c-mem" x1="503" y1="176" x2="857" y2="176" marker-end="url(#a-13-3m)"/>
+<text x="680" y="164" text-anchor="middle" class="t-mem" style="font-size:9.5px">M2S.Req MemRd（Tag · HPA）</text>
+<text x="680" y="177" text-anchor="middle" class="tk" style="font-size:8.5px">经 CXS flit（PRCLTYPE=1）</text>
+<line class="ar c-mem" x1="857" y1="238" x2="503" y2="238" marker-end="url(#a-13-3m)"/>
+<text x="680" y="226" text-anchor="middle" class="t-mem" style="font-size:9.5px">S2M.DRS MemData（回显 Tag · 64B）</text>
+<rect class="nbox" x="400" y="258" width="200" height="34" rx="6"/>
+<text x="500" y="272" text-anchor="middle" class="tt" style="font-size:9px">HA：按 orig_txnid 匹配跟踪器</text>
+<text x="500" y="285" text-anchor="middle" class="tt" style="font-size:9px">CML RSP → CHI CompData</text>
+<line class="ar c-dim" x1="497" y1="322" x2="138" y2="322" marker-end="url(#a-13-3d)"/>
+<text x="317" y="310" text-anchor="middle" class="tk" style="font-size:9.5px">CHI RSP CompData（原 TxnID）</text>
+<line class="ar c-dim" x1="497" y1="356" x2="138" y2="356" marker-end="url(#a-13-3d)"/>
+<text x="317" y="344" text-anchor="middle" class="tk" style="font-size:9.5px">CHI DAT（读数据 64B）</text>
+<text x="60" y="426" class="tt" text-anchor="start" style="font-size:9.5px">mem 读的关键：Tag 回显进 DRS，纯读只回数据没有 Cmp（§6.2 HDM-H）；MemRdFwd 时 Tag = 在途 CQID（§6.3）。</text>
+<text x="60" y="446" class="tk" text-anchor="start" style="font-size:9px">写路径同构：WriteNoSnp → CML(CXL.mem) → M2S.RwD MemWr，回程 S2M.NDR Cmp → CHI Comp。</text>
+</svg><figcaption><b>图 13-3</b>　CXL.mem 纯读（MemRd）：CHI ReadNoSnp → CML(CXL.mem) → M2S.Req，DRS 回程还原 CHI CompData</figcaption></figure>
+
+<div class="callout warn">
+  <span class="t">模型边界（对应 CCG 设计说明 §10.2）</span>
+  <p>本节协议转换取自 CCG 行为级模型：写数据随 CHI REQ 一起携带（未建模独立写 DAT 通道）；读数据用单个抽象 token 表示，
+  未逐拍区分 CXL.cache 的 GO 与 Data 两条消息；不支持链路重传 / CRC / 奇偶校验、CXS-Lite 与多时钟域 CXSDB。
+  因此它讲的是“CHI ↔ CXL 语义怎么对应”，不是 CXL PHY 的 bit 级行为——bit 级请看 §10 的 flit / 槽图。</p>
+</div>
+<div class="callout">
+  <span class="t">为什么这条链路重要</span>
+  <p>它解释了主机侧 trace 的<strong>源头</strong>：一条 <code>D2H.Req RdOwn</code> 往往对应一条 CHI <code>ReadUnique</code>，
+  一条 <code>M2S.Req MemRd</code> 对应 CHI <code>ReadNoSnp</code>。把这条转换链补上后，图谱前面 §5/§6 的设备侧消息就有了主机侧的“来龙”，
+  与 §11.4 的 RCRB/RCEC 一起，构成从 CPU 到设备的完整闭环。</p>
 </div>
 </section>
 
