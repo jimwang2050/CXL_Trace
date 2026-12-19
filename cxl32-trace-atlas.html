@@ -573,7 +573,7 @@ footer a{word-break:break-all}
 <body>
 <button id="themeBtn" class="themebtn" role="switch" aria-checked="false" title="切换深色/浅色"><span class="ic light-ic"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.9"/><path d="M8 1.6v1.5M8 12.9v1.5M1.6 8h1.5M12.9 8h1.5M3.5 3.5l1 1M11.5 11.5l1 1M12.5 3.5l-1 1M4.5 11.5l-1 1"/></svg></span><span class="ic dark-ic"><svg viewBox="0 0 16 16" aria-hidden="true" class="moon"><path d="M10.9 2.3a5.9 5.9 0 1 0 2.8 8.2 6.2 6.2 0 0 1-2.8-8.2z"/></svg></span></button>
 <div class="shell">
-<nav class="toc"><div class="brand">CXL Trace</div><div class="brand2">CXL 3.2 模型解剖 · 事务流图谱<br>rev 3.2 / ver 1.0</div><a class="navjet" href="cxl32-sim.html">▶ 在线仿真 ↗</a><a class="navjet studio" href="https://jimwang2050.github.io/CXL_Trace/CXL_Trace_Studio.html">✦ Studio 剧情版 ↗</a><ol><li><a href="#s1">概念基座</a></li><div class="grp"></div><li><a class="sub" href="#s1-1">1.1 术语定义</a></li><li><a class="sub" href="#s1-2">1.2 ID 家族</a></li><li><a href="#s2">分层模型</a></li><div class="grp"></div><li><a class="sub" href="#s2-1">2.1 层与痕迹</a></li><li><a class="sub" href="#s2-2">2.2 三种 flit</a></li><li><a class="sub" href="#s2-3">2.3 通道全景</a></li><li><a href="#s3">一致性模型</a></li><div class="grp"></div><li><a class="sub" href="#s3-1">3.1 状态与 GO</a></li><li><a class="sub" href="#s3-2">3.2 冲突握手</a></li><li><a class="sub" href="#s3-3">3.3 独立性规则</a></li><li><a href="#s4">设备与拓扑</a></li><div class="grp"></div><li><a class="sub" href="#s4-1">4.1 四级拓扑</a></li><li><a class="sub" href="#s4-2">4.2 FAM 两种实现</a></li><li><a href="#s5">CXL.cache 流</a></li><div class="grp"></div><li><a class="sub" href="#s5-1">5.1 六通道</a></li><li><a class="sub" href="#s5-2">5.2 读</a></li><li><a class="sub" href="#s5-3">5.3 写</a></li><li><a class="sub" href="#s5-4">5.4 Evict</a></li><li><a class="sub" href="#s5-5">5.5 请求响应速查</a></li><li><a href="#s6">CXL.mem 流</a></li><div class="grp"></div><li><a class="sub" href="#s6-1">6.1 通道</a></li><li><a class="sub" href="#s6-2">6.2 HDM-H</a></li><li><a class="sub" href="#s6-3">6.3 HDM-D/DB</a></li><li><a class="sub" href="#s6-4">6.4 慢路径</a></li><li><a class="sub" href="#s6-5">6.5 写与偏向</a></li><li><a class="sub" href="#s6-6">6.6 推测读</a></li><li><a class="sub" href="#s6-7">6.7 顺序规则</a></li><li><a class="sub" href="#s6-8">6.8 Bias 模型</a></li><li><a href="#s7">字段级解码</a></li><div class="grp"></div><li><a class="sub" href="#s7-1">7.1 延迟拆分</a></li><li><a class="sub" href="#s7-2">7.2 位宽矩阵</a></li><li><a class="sub" href="#s7-3">7.3 trace 图形化 + 生成器</a></li><li><a class="sub" href="#s7-4">7.4 解码六步</a></li><li><a class="sub" href="#s7-5">7.5 在线仿真</a></li><li><a href="#s8">建模方法</a></li><div class="grp"></div><li><a class="sub" href="#s8-1">8.1 事件模型</a></li><li><a class="sub" href="#s8-2">8.2 状态机</a></li><li><a class="sub" href="#s8-3">8.3 自检清单</a></li><li><a class="sub" href="#s8-4">8.4 必测场景</a></li><li><a href="#s9">事务层消息格式</a></li><div class="grp"></div><li><a class="sub" href="#s9-1">9.1 四条不变量</a></li><li><a class="sub" href="#s9-2">9.2 cache 格式</a></li><li><a class="sub" href="#s9-3">9.3 mem 格式</a></li><li><a class="sub" href="#s9-4">9.4 位宽变化</a></li><li><a class="sub" href="#s9-5">9.5 trace 对应位置</a></li><li><a class="sub" href="#s9-6">9.6 DW 布局</a></li><li><a href="#s10">链路层打包</a></li><div class="grp"></div><li><a class="sub" href="#s10-1">10.1 物理账本</a></li><li><a class="sub" href="#s10-2">10.2 打包规则</a></li><li><a class="sub" href="#s10-3">10.3 消息速率</a></li><li><a class="sub" href="#s10-4">10.4 传输账本</a></li><li><a class="sub" href="#s10-5">10.5 对 trace 的影响</a></li><li><a href="#s11">CXL.io</a></li><div class="grp"></div><li><a class="sub" href="#s11-1">11.1 流量与规则</a></li><li><a class="sub" href="#s11-2">11.2 增补与 PTH</a></li><li><a class="sub" href="#s11-3">11.3 控制面 trace</a></li><li><a class="sub" href="#s11-4">11.4 RCRB / RCEC / 中断</a></li><li><a href="#s12">速查与映射</a></li><div class="grp"></div><li><a class="sub" href="#s12-1">12.1 操作码</a></li><li><a class="sub" href="#s12-2">12.2 章节映射</a></li><li><a href="#s13">CMN 主机侧</a></li><div class="grp"></div><li><a class="sub" href="#s13-1">13.1 XP 节点</a></li><li><a class="sub" href="#s13-2">13.2 CCG 与转换</a></li><li><a class="sub" href="#s13-3">13.3 CXS 收发</a></li><li><a class="sub" href="#s13-4">13.4 请求过程</a></li><li><a class="sub" href="#s13-5">13.5 CXS-B ↔ CXL 互转</a></li></ol></nav>
+<nav class="toc"><div class="brand">CXL Trace</div><div class="brand2">CXL 3.2 模型解剖 · 事务流图谱<br>rev 3.2 / ver 1.0</div><a class="navjet" href="cxl32-sim.html">▶ 在线仿真 ↗</a><a class="navjet studio" href="https://jimwang2050.github.io/CXL_Trace/CXL_Trace_Studio.html">✦ Studio 剧情版 ↗</a><ol><li><a href="#s1">概念基座</a></li><div class="grp"></div><li><a class="sub" href="#s1-1">1.1 术语定义</a></li><li><a class="sub" href="#s1-2">1.2 ID 家族</a></li><li><a href="#s2">分层模型</a></li><div class="grp"></div><li><a class="sub" href="#s2-1">2.1 层与痕迹</a></li><li><a class="sub" href="#s2-2">2.2 三种 flit</a></li><li><a class="sub" href="#s2-3">2.3 通道全景</a></li><li><a href="#s3">一致性模型</a></li><div class="grp"></div><li><a class="sub" href="#s3-1">3.1 状态与 GO</a></li><li><a class="sub" href="#s3-2">3.2 冲突握手</a></li><li><a class="sub" href="#s3-3">3.3 独立性规则</a></li><li><a href="#s4">设备与拓扑</a></li><div class="grp"></div><li><a class="sub" href="#s4-1">4.1 四级拓扑</a></li><li><a class="sub" href="#s4-2">4.2 FAM 两种实现</a></li><li><a href="#s5">CXL.cache 流</a></li><div class="grp"></div><li><a class="sub" href="#s5-1">5.1 六通道</a></li><li><a class="sub" href="#s5-2">5.2 读</a></li><li><a class="sub" href="#s5-3">5.3 写</a></li><li><a class="sub" href="#s5-4">5.4 Evict</a></li><li><a class="sub" href="#s5-5">5.5 请求响应速查</a></li><li><a href="#s6">CXL.mem 流</a></li><div class="grp"></div><li><a class="sub" href="#s6-1">6.1 通道</a></li><li><a class="sub" href="#s6-2">6.2 HDM-H</a></li><li><a class="sub" href="#s6-3">6.3 HDM-D/DB</a></li><li><a class="sub" href="#s6-4">6.4 慢路径</a></li><li><a class="sub" href="#s6-5">6.5 写与偏向</a></li><li><a class="sub" href="#s6-6">6.6 推测读</a></li><li><a class="sub" href="#s6-7">6.7 顺序规则</a></li><li><a class="sub" href="#s6-8">6.8 Bias 模型</a></li><li><a href="#s7">字段级解码</a></li><div class="grp"></div><li><a class="sub" href="#s7-1">7.1 延迟拆分</a></li><li><a class="sub" href="#s7-2">7.2 位宽矩阵</a></li><li><a class="sub" href="#s7-3">7.3 trace 图形化 + 生成器</a></li><li><a class="sub" href="#s7-4">7.4 解码六步</a></li><li><a class="sub" href="#s7-5">7.5 在线仿真</a></li><li><a href="#s8">建模方法</a></li><div class="grp"></div><li><a class="sub" href="#s8-1">8.1 事件模型</a></li><li><a class="sub" href="#s8-2">8.2 状态机</a></li><li><a class="sub" href="#s8-3">8.3 自检清单</a></li><li><a class="sub" href="#s8-4">8.4 必测场景</a></li><li><a href="#s9">事务层消息格式</a></li><div class="grp"></div><li><a class="sub" href="#s9-1">9.1 四条不变量</a></li><li><a class="sub" href="#s9-2">9.2 cache 格式</a></li><li><a class="sub" href="#s9-3">9.3 mem 格式</a></li><li><a class="sub" href="#s9-4">9.4 位宽变化</a></li><li><a class="sub" href="#s9-5">9.5 trace 对应位置</a></li><li><a class="sub" href="#s9-6">9.6 DW 布局</a></li><li><a href="#s10">链路层打包</a></li><div class="grp"></div><li><a class="sub" href="#s10-1">10.1 物理账本</a></li><li><a class="sub" href="#s10-2">10.2 打包规则</a></li><li><a class="sub" href="#s10-3">10.3 消息速率</a></li><li><a class="sub" href="#s10-4">10.4 传输账本</a></li><li><a class="sub" href="#s10-5">10.5 对 trace 的影响</a></li><li><a href="#s11">CXL.io</a></li><div class="grp"></div><li><a class="sub" href="#s11-1">11.1 流量与规则</a></li><li><a class="sub" href="#s11-2">11.2 增补与 PTH</a></li><li><a class="sub" href="#s11-3">11.3 控制面 trace</a></li><li><a class="sub" href="#s11-4">11.4 RCRB / RCEC / 中断</a></li><li><a href="#s12">速查与映射</a></li><div class="grp"></div><li><a class="sub" href="#s12-1">12.1 操作码</a></li><li><a class="sub" href="#s12-2">12.2 章节映射</a></li><li><a href="#s13">CMN 主机侧</a></li><div class="grp"></div><li><a class="sub" href="#s13-1">13.1 XP 节点</a></li><li><a class="sub" href="#s13-2">13.2 CCG 与转换</a></li><li><a class="sub" href="#s13-3">13.3 CXS 收发</a></li><li><a class="sub" href="#s13-4">13.4 请求过程</a></li><li><a class="sub" href="#s13-5">13.5 CXS-B ↔ CXL 互转</a></li><li><a class="sub" href="#s13-6">13.6 packet 收发架构</a></li></ol></nav>
 <main>
 
 <div class="hero">
@@ -588,7 +588,7 @@ footer a{word-break:break-all}
     <span class="chip">协议 <b>io / cache / mem</b></span>
     <span class="chip">Flit <b>68B · 256B · PBR</b></span>
     <span class="chip">事务流图谱 <b>10 张</b></span>
-    <span class="chip">图形合计 <b>37 幅</b></span>
+    <span class="chip">图形合计 <b>38 幅</b></span>
     <a class="chip go" href="cxl32-sim.html">在线仿真器 <b>打开 ↗</b></a>
     <a class="chip go studio" href="https://jimwang2050.github.io/CXL_Trace/CXL_Trace_Studio.html">Studio 剧情版 <b>打开 ↗</b></a>
   </div>
@@ -3621,6 +3621,178 @@ CHI 的请求者（RN）与 Home（HN）分别挂在 XP 的<strong>设备端口<
   <p>① <strong>协议桥属 CCG</strong>：CHI Protocol Bridge 在 Arm CMN 的 CCG 内，负责 CHI ↔ CXL 的语义转换；CXS.B 在 CCG（ULL）与 CXL Controller（LLL）之间，是接口而不是协议层。
   ② <strong>CXS.B 不改变 CHI 语义</strong>：只把并行 CHI 包换成流式包，排序、PoC / PoS、snoop 语义原样传递，不路由、不产生 snoop、不定义 cache 状态。
   ③ <strong>链路层下半与 PHY 在 CXL 控制器</strong>：LLL / ARB-MUX / Logical PHY / SerDes 都在 CXS.B 之下，这一段正好与 §10 的 flit / 槽图衔接。</p>
+</div>
+<h3 id="s13-6"><span class="no">13.6</span>packet 收发架构：CHI Mesh → CCG → CXS.B → CXL Controller → 设备</h3>
+<p>把上一节的分层再往下拆一层，就是 packet 的收发实现架构（参考 Synopsys CXL Controller 框图）：
+<strong>Arm CMN / CCG</strong> 内是 Transaction Layer → Flit Packing / Unpacking → Protocol Credit Management → RX Buffer，经 <strong>AMBA CXS.B Interface</strong> 进入
+<strong>CXL Controller</strong>；控制器里由 <strong>Lower Link Layer / DLL Cut-Off Logic</strong>（Link Initialization FSM、ULL Control Flit Generator、CXS Interface Controller、
+TX / RX Flit Processing、CRC Generation / Check、Retry / Replay Buffer、ACK Management、Viral / Error Handling）配合 PCIe / CXL.io Controller、CXL ARB / MUX、
+Logical PHY / SerDes，最终到达 Remote CXL Device。图中连接全部为双向；橙色 TX 为去程（主机 → 设备），青色 RX 为回程（设备 → 主机）。</p>
+
+<figure><svg viewBox="0 0 1000 745" role="img" aria-label="packet 收发架构：CHI Mesh、CCG、CXS.B、CXL Controller 与 PHY">
+<defs>
+<marker id="a-13p-bi" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="none" stroke="var(--dim)" stroke-width="1.4"/></marker>
+<marker id="a-13p-tx" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="none" stroke="var(--cache)" stroke-width="1.4"/></marker>
+<marker id="a-13p-rx" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="none" stroke="var(--mem)" stroke-width="1.4"/></marker>
+</defs>
+
+<!-- TX / RX side lanes -->
+<line x1="20" y1="64" x2="20" y2="726" class="c-cache" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#a-13p-tx)"/>
+<text x="16" y="350" class="t-cache" text-anchor="middle" transform="rotate(-90 16 350)" style="font-size:9.5px;font-weight:640">TX 去程：主机 → 设备</text>
+<line x1="490" y1="726" x2="490" y2="64" class="c-mem" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#a-13p-rx)"/>
+<text x="494" y="380" class="t-mem" text-anchor="middle" transform="rotate(-90 494 380)" style="font-size:9.5px;font-weight:640">RX 回程：设备 → 主机</text>
+
+<!-- top -->
+<rect x="140" y="8" width="260" height="28" rx="7" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="270" y="27" class="hdr" text-anchor="middle" style="font-size:10.5px">CPU Cluster</text>
+<line x1="270" y1="36" x2="270" y2="46" class="c-dim" stroke-width="1.6" marker-start="url(#a-13p-bi)" marker-end="url(#a-13p-bi)"/>
+<rect x="130" y="46" width="280" height="28" rx="7" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="270" y="65" class="hdr" text-anchor="middle" style="font-size:10.5px">CHI Coherent Mesh</text>
+<line x1="270" y1="74" x2="270" y2="86" class="c-dim" stroke-width="1.6" marker-start="url(#a-13p-bi)" marker-end="url(#a-13p-bi)"/>
+
+<!-- CCG -->
+<rect x="86" y="86" width="368" height="172" rx="10" fill="var(--bg2)" stroke="var(--accent)" stroke-width="1.2"/>
+<text x="100" y="102" class="tk" text-anchor="start" style="font-size:9.6px">Arm CMN / CCG</text>
+<rect x="126" y="108" width="288" height="26" rx="6" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="270" y="126" class="hdr" text-anchor="middle" style="font-size:9.8px">Transaction Layer</text>
+<line x1="270" y1="134" x2="270" y2="146" class="c-dim" stroke-width="1.6" marker-start="url(#a-13p-bi)" marker-end="url(#a-13p-bi)"/>
+<rect x="126" y="146" width="288" height="26" rx="6" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="270" y="164" class="hdr" text-anchor="middle" style="font-size:9.8px">Flit Packing / Unpacking</text>
+<line x1="270" y1="172" x2="270" y2="184" class="c-dim" stroke-width="1.6" marker-start="url(#a-13p-bi)" marker-end="url(#a-13p-bi)"/>
+<rect x="126" y="184" width="288" height="26" rx="6" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="270" y="202" class="hdr" text-anchor="middle" style="font-size:9.8px">Protocol Credit Management</text>
+<line x1="270" y1="210" x2="270" y2="222" class="c-dim" stroke-width="1.6" marker-start="url(#a-13p-bi)" marker-end="url(#a-13p-bi)"/>
+<rect x="126" y="222" width="288" height="26" rx="6" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="270" y="240" class="hdr" text-anchor="middle" style="font-size:9.8px">RX Buffer</text>
+
+<line x1="270" y1="258" x2="270" y2="272" class="c-dim" stroke-width="1.6" marker-start="url(#a-13p-bi)" marker-end="url(#a-13p-bi)"/>
+<rect x="140" y="272" width="260" height="32" rx="8" fill="var(--warn)" fill-opacity=".14" stroke="var(--warn)" stroke-width="1.3"/>
+<text x="270" y="293" class="tk" text-anchor="middle" style="font-size:10px;font-weight:640;fill:var(--warn)">AMBA CXS.B Interface</text>
+<line x1="270" y1="304" x2="270" y2="318" class="c-dim" stroke-width="1.6" marker-start="url(#a-13p-bi)" marker-end="url(#a-13p-bi)"/>
+
+<!-- CXL Controller -->
+<rect x="30" y="318" width="440" height="368" rx="10" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="44" y="335" class="hdr" text-anchor="start" style="font-size:10.5px">CXL Controller</text>
+
+<!-- DLL cut-off logic -->
+<rect x="60" y="344" width="380" height="204" rx="9" fill="none" stroke="var(--cache)" stroke-width="1.1" stroke-dasharray="5 4"/>
+<text x="70" y="360" class="tk" text-anchor="start" style="font-size:9px">Lower Link Layer / DLL Cut-Off Logic</text>
+
+<rect x="70" y="368" width="176" height="26" rx="6" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="158" y="386" class="hdr" text-anchor="middle" style="font-size:9.2px">Link Initialization FSM</text>
+<rect x="254" y="368" width="176" height="26" rx="6" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="342" y="386" class="hdr" text-anchor="middle" style="font-size:9.2px">ULL Control Flit Generator</text>
+
+<rect x="70" y="400" width="360" height="26" rx="6" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="250" y="418" class="hdr" text-anchor="middle" style="font-size:9.4px">CXS Interface Controller</text>
+
+<rect x="70" y="432" width="176" height="26" rx="6" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="158" y="450" class="hdr" text-anchor="middle" style="font-size:9.2px">TX Flit Processing</text>
+<rect x="254" y="432" width="176" height="26" rx="6" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="342" y="450" class="hdr" text-anchor="middle" style="font-size:9.2px">RX Flit Processing</text>
+
+<rect x="70" y="464" width="176" height="26" rx="6" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="158" y="482" class="hdr" text-anchor="middle" style="font-size:9.2px">CRC Generation / Check</text>
+<rect x="254" y="464" width="176" height="26" rx="6" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="342" y="482" class="hdr" text-anchor="middle" style="font-size:9.2px">Retry / Replay Buffer</text>
+
+<rect x="70" y="496" width="176" height="26" rx="6" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="158" y="514" class="hdr" text-anchor="middle" style="font-size:9.2px">ACK Management</text>
+<rect x="254" y="496" width="176" height="26" rx="6" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="342" y="514" class="hdr" text-anchor="middle" style="font-size:9.2px">Viral / Error Handling</text>
+
+<line x1="250" y1="394" x2="250" y2="400" class="c-dim" stroke-width="1.2"/>
+<line x1="250" y1="426" x2="250" y2="432" class="c-dim" stroke-width="1.2"/>
+<line x1="250" y1="458" x2="250" y2="464" class="c-dim" stroke-width="1.2"/>
+<line x1="250" y1="490" x2="250" y2="496" class="c-dim" stroke-width="1.2"/>
+
+<!-- below DLL inside controller -->
+<rect x="60" y="560" width="180" height="28" rx="6" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="150" y="579" class="hdr" text-anchor="middle" style="font-size:9.4px">PCIe / CXL.io Controller</text>
+<line x1="150" y1="588" x2="150" y2="600" class="c-dim" stroke-width="1.6" marker-start="url(#a-13p-bi)" marker-end="url(#a-13p-bi)"/>
+<rect x="60" y="600" width="180" height="28" rx="6" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="150" y="619" class="hdr" text-anchor="middle" style="font-size:9.4px">CXL ARB / MUX</text>
+<line x1="150" y1="628" x2="150" y2="640" class="c-dim" stroke-width="1.6" marker-start="url(#a-13p-bi)" marker-end="url(#a-13p-bi)"/>
+<rect x="60" y="640" width="180" height="28" rx="6" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="150" y="659" class="hdr" text-anchor="middle" style="font-size:9.4px">Logical PHY / SerDes</text>
+
+<!-- DLL -> ARB/MUX -->
+<path d="M250,548 V614 H244" fill="none" class="c-dim" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#a-13p-bi)"/>
+
+<line x1="150" y1="668" x2="150" y2="700" class="c-dim" stroke-width="1.6" marker-start="url(#a-13p-bi)" marker-end="url(#a-13p-bi)"/>
+<rect x="60" y="702" width="360" height="30" rx="7" fill="var(--bg2)" stroke="var(--cache)"/>
+<text x="240" y="722" class="t-cache" text-anchor="middle" style="font-size:10px;font-weight:640">Remote CXL Device</text>
+
+<!-- right notes -->
+<text x="540" y="24" class="hdr" text-anchor="start" style="font-size:12px">packet 收发要点</text>
+<text x="540" y="48" class="t-cache" text-anchor="start" style="font-size:9.5px;font-weight:640">TX（去程，橙）：</text>
+<text x="540" y="66" class="tt" text-anchor="start" style="font-size:9.2px">CPU → CHI Mesh → CCG：Transaction Layer</text>
+<text x="540" y="83" class="tt" text-anchor="start" style="font-size:9.2px">→ Flit Packing → Protocol Credit 检查 → CXS.B</text>
+<text x="540" y="100" class="tt" text-anchor="start" style="font-size:9.2px">→ Controller：CXS Interface Controller</text>
+<text x="540" y="117" class="tt" text-anchor="start" style="font-size:9.2px">→ TX Flit Processing → CRC 生成 / Retry 缓冲</text>
+<text x="540" y="134" class="tt" text-anchor="start" style="font-size:9.2px">→ CXL ARB/MUX → Logical PHY / SerDes → 设备</text>
+
+<text x="540" y="164" class="t-mem" text-anchor="start" style="font-size:9.5px;font-weight:640">RX（回程，青）：</text>
+<text x="540" y="182" class="tt" text-anchor="start" style="font-size:9.2px">设备 → Logical PHY / SerDes → RX Flit Processing</text>
+<text x="540" y="199" class="tt" text-anchor="start" style="font-size:9.2px">→ CRC 校验 / ACK（失败进 Retry）→ CXS.B</text>
+<text x="540" y="216" class="tt" text-anchor="start" style="font-size:9.2px">→ CCG：RX Buffer → Flit Unpacking → Transaction</text>
+<text x="540" y="233" class="tt" text-anchor="start" style="font-size:9.2px">→ CHI Mesh → CPU</text>
+
+<text x="540" y="264" class="tk" text-anchor="start" style="font-size:9.4px">CCG 内四个功能块</text>
+<text x="540" y="282" class="tt" text-anchor="start" style="font-size:9.2px">· Transaction Layer：cache / mem 事务；io 为 TLP</text>
+<text x="540" y="299" class="tt" text-anchor="start" style="font-size:9.2px">· Flit Packing / Unpacking：68B / 256B flit 打包/解包</text>
+<text x="540" y="316" class="tt" text-anchor="start" style="font-size:9.2px">· Protocol Credit Management：credit 检查 / 归还</text>
+<text x="540" y="333" class="tt" text-anchor="start" style="font-size:9.2px">· RX Buffer：接收缓冲，报文重组后向上交付</text>
+
+<text x="540" y="364" class="tk" text-anchor="start" style="font-size:9.4px">CXL Controller · DLL Cut-Off Logic</text>
+<text x="540" y="382" class="tt" text-anchor="start" style="font-size:9.2px">· Link Initialization FSM：链路初始化状态机</text>
+<text x="540" y="399" class="tt" text-anchor="start" style="font-size:9.2px">· ULL Control Flit Generator：ULL 控制 flit 生成</text>
+<text x="540" y="416" class="tt" text-anchor="start" style="font-size:9.2px">· CXS Interface Controller：对接 CXS.B 的收发控制</text>
+<text x="540" y="433" class="tt" text-anchor="start" style="font-size:9.2px">· TX / RX Flit Processing：上下行 flit 处理</text>
+<text x="540" y="450" class="tt" text-anchor="start" style="font-size:9.2px">· CRC Generation / Check：CRC 生成与校验</text>
+<text x="540" y="467" class="tt" text-anchor="start" style="font-size:9.2px">· Retry / Replay Buffer：超时或出错时的重传回放</text>
+<text x="540" y="484" class="tt" text-anchor="start" style="font-size:9.2px">· ACK Management：ACK 的发送与记录</text>
+<text x="540" y="501" class="tt" text-anchor="start" style="font-size:9.2px">· Viral / Error Handling：Viral / 错误处理</text>
+
+<text x="540" y="532" class="tk" text-anchor="start" style="font-size:9.4px">控制器其余部分</text>
+<text x="540" y="550" class="tt" text-anchor="start" style="font-size:9.2px">· PCIe / CXL.io Controller：CXL.io 配置 / MMIO</text>
+<text x="540" y="567" class="tt" text-anchor="start" style="font-size:9.2px">· CXL ARB / MUX：cache / mem 与 io 复用同一 PHY</text>
+<text x="540" y="584" class="tt" text-anchor="start" style="font-size:9.2px">· Logical PHY / SerDes：LTSSM / 均衡 / 差分链路</text>
+
+<text x="540" y="620" class="tk" text-anchor="start" style="font-size:9.4px">边界</text>
+<text x="540" y="638" class="tt" text-anchor="start" style="font-size:9.2px">· 层间全部双向：TX 与 RX 走对向通道；灰线为双向连接</text>
+<text x="540" y="655" class="tt" text-anchor="start" style="font-size:9.2px">· CXS.B 只是 CCG 与控制器之间的接口，不含协议翻译</text>
+<text x="540" y="672" class="tt" text-anchor="start" style="font-size:9.2px">· 协议转换在 CCG（Transaction Layer）；重传 / CRC 在控制器</text>
+</svg><figcaption><b>图 13-5</b>　packet 收发架构（参考 Synopsys CXL Controller 框图）：CPU → CHI Mesh → Arm CMN/CCG（Transaction / Flit Packing / Credit / RX Buffer）→ AMBA CXS.B → CXL Controller（DLL Cut-Off Logic）→ CXL ARB/MUX → Logical PHY/SerDes → Remote CXL Device；橙 TX 去程、青 RX 回程，全部双向</figcaption>
+<div class="seqlgnd"><span style="color:var(--cache)"><i style="color:var(--cache);background:none;border-top:2px dashed var(--cache)"></i>TX 去程（主机 → 设备）</span><span style="color:var(--mem)"><i style="color:var(--mem);background:none;border-top:2px dashed var(--mem)"></i>RX 回程（设备 → 主机）</span><span style="color:var(--dim)"><i style="color:var(--dim);background:none;border-top:2px dashed var(--dim)"></i>双向连接（↕）</span></div></figure>
+
+<div class="table-wrap"><table>
+<thead><tr><th style="width:22%">块</th><th style="width:16%">归属 / 层</th><th>packet 收发中的职责</th></tr></thead>
+<tbody>
+<tr><td class="m">Transaction Layer</td><td>CCG</td><td>CXL.cache / CXL.mem 事务层：组包 / 解包请求、响应与数据；CXL.io 在此对应 PCIe TLP</td></tr>
+<tr><td class="m">Flit Packing / Unpacking</td><td>CCG</td><td>按协商格式（68B / 256B / PBR）把消息装进 / 拆出 flit；TX 打包、RX 解包</td></tr>
+<tr><td class="m">Protocol Credit Management</td><td>CCG</td><td>发送前检查 credit，接收方归还后恢复；credit 用尽即停发并反压上游</td></tr>
+<tr><td class="m">RX Buffer</td><td>CCG</td><td>接收缓冲：整包重组后向上交付，缓冲满时反压 CXS.B / 控制器</td></tr>
+<tr><td class="m">AMBA CXS.B Interface</td><td>接口边界</td><td>CCG（ULL）↔ CXL Controller（LLL）的点对点流式接口：REQ / SNP / RSP / DAT + CREDIT，protocol ID 区分 io / cache / mem</td></tr>
+<tr><td class="m">Link Initialization FSM</td><td>CXL Controller · DLL</td><td>链路初始化状态机：训练 / 激活过程中的状态迁移与握手</td></tr>
+<tr><td class="m">ULL Control Flit Generator</td><td>CXL Controller · DLL</td><td>生成 ULL 控制 flit（链路控制信息）</td></tr>
+<tr><td class="m">CXS Interface Controller</td><td>CXL Controller · DLL</td><td>对接 CXS.B 的收发控制：把 CXS.B 包分流到 TX / RX Flit Processing</td></tr>
+<tr><td class="m">TX Flit Processing</td><td>CXL Controller · DLL</td><td>发送 flit 处理：把 CXS.B 包配上链路层头，交给 PHY</td></tr>
+<tr><td class="m">RX Flit Processing</td><td>CXL Controller · DLL</td><td>接收 flit 处理：校验、去头、重组后交给 CXS.B</td></tr>
+<tr><td class="m">CRC Generation / Check</td><td>CXL Controller · DLL</td><td>TX 生成 CRC；RX 校验 CRC，出错触发重传</td></tr>
+<tr><td class="m">Retry / Replay Buffer</td><td>CXL Controller · DLL</td><td>保存已发 flit，超时或收到 NAK 时回放重传</td></tr>
+<tr><td class="m">ACK Management</td><td>CXL Controller · DLL</td><td>生成 / 记录 ACK，作为释放 Retry 缓冲的依据</td></tr>
+<tr><td class="m">Viral / Error Handling</td><td>CXL Controller · DLL</td><td>Viral 与链路错误处理，上报并隔离受影响事务</td></tr>
+<tr><td class="m">PCIe / CXL.io Controller</td><td>CXL Controller</td><td>CXL.io 侧：配置、MMIO、枚举与控制面流量</td></tr>
+<tr><td class="m">CXL ARB / MUX</td><td>CXL Controller</td><td>仲裁并复用 CXL.cache / CXL.mem 与 CXL.io 到同一 Logical PHY；对应 §2 的 ARB/MUX</td></tr>
+<tr><td class="m">Logical PHY / SerDes</td><td>CXL Controller / PHY</td><td>逻辑 PHY（PCS / LTSSM）与 SerDes（PMA / 差分链路）</td></tr>
+</tbody></table></div>
+
+<div class="callout">
+  <span class="t">与图 13-4 的对应关系</span>
+  <p>图 13-4 给的是「谁在哪一层、归属谁」，图 13-5 给的是「packet 怎么走」：CCG 内 Transaction Layer 做协议转换（CHI↔CXL），
+  Flit Packing 处理 flit，Protocol Credit 管流控，RX Buffer 缓冲接收；CXS.B 是接口边界；CXL Controller 的 DLL Cut-Off Logic 承担链路层下半（TX / RX flit、CRC、重传、ACK、Viral）与初始化；
+  ARB/MUX、Logical PHY、SerDes 负责把流量送上物理链路到设备。两图的分层与归属完全一致，只是详略有别。</p>
 </div>
 </section>
 
