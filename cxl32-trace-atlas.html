@@ -3210,7 +3210,7 @@ Commit 之前写进去的 base/size 不生效，Commit 之后 HPA 才真正落�
 <section id="s13">
 <h2><span class="no">§13</span>CMN 主机侧：XP 节点、CCG 与 CXS 链路</h2>
 <p class="lead">前面十二章都在讲 CXL 链路的<strong>设备侧</strong>：消息长什么样、事务怎么流。这一节把视角转到<strong>主机侧</strong>——
-Arm 的 CMN（Coherent Mesh Network）一致性网格里，CPU 发出的 CHI 事务要经 <strong>XP 交叉点</strong>、过 <strong>CCG</strong>（CXS Channel Group / CXL Cache Gateway）
+Arm 的 CMN（Coherent Mesh Network）一致性网格里，CPU 发出的 CHI 事务要经 <strong>XP 交叉点</strong>、过 <strong>CCG</strong>（Coherent Gateway）
 网关、再经 <strong>CXS（CXS-B）</strong> 流式链路，才转换成 CXL.cache / CXL.mem 消息出去。协议转换发生在 CCG：CHI 的 REQ / RSP / DAT / SNP 四通道，
 与 CXL 的请求 / 响应 / 数据 / 窥探四类消息，在这里一一对应。</p>
 
@@ -3235,7 +3235,7 @@ Arm 的 CMN（Coherent Mesh Network）一致性网格里，CPU 发出的 CHI 事
 <!-- Lane 1: send -->
 <text x="40" y="34" class="t-cache" text-anchor="start" style="font-size:11.5px;font-weight:640">① 发送路径（主机 → 设备）</text>
 <rect x="222" y="40" width="348" height="72" rx="10" fill="none" stroke="var(--accent)" stroke-width="1.1" stroke-dasharray="5 4"/>
-<text x="226" y="36" class="tk" text-anchor="start" style="font-size:8.5px">CCG（CXS Channel Group）边界：HA + LA（CXS TX / RX 属于 CCG）</text>
+<text x="222" y="36" class="tk" text-anchor="start" style="font-size:8.5px">CCG（Coherent Gateway）边界：HA + LA（CXS TX / RX 属于 CCG）</text>
 <rect x="40" y="48" width="150" height="58" rx="8" fill="var(--bg2)" stroke="var(--rule)"/>
 <text x="115" y="70" class="hdr" text-anchor="middle">CMN Mesh · XP</text>
 <text x="115" y="87" class="hdrsub" text-anchor="middle">RN 发 CHI REQ/SNP</text>
@@ -3265,7 +3265,7 @@ Arm 的 CMN（Coherent Mesh Network）一致性网格里，CPU 发出的 CHI 事
 <text x="749" y="70" class="tk" text-anchor="middle" style="font-size:8.5px">CXL</text>
 
 <rect x="770" y="48" width="190" height="58" rx="8" fill="var(--bg2)" stroke="var(--cache)"/>
-<text x="865" y="70" class="t-cache" text-anchor="middle" style="font-size:10.5px;font-weight:640">CXL 设备</text>
+<text x="865" y="70" class="t-cache" text-anchor="middle" style="font-size:10px;font-weight:640">CXL 控制器 → PHY → 设备</text>
 <text x="865" y="87" class="hdrsub" text-anchor="middle">D2H.Req（cache）/ M2S.Req（mem）</text>
 <text x="865" y="99" class="hdrsub" text-anchor="middle">RdShared · RdOwn · MemRd</text>
 
@@ -3302,7 +3302,7 @@ Arm 的 CMN（Coherent Mesh Network）一致性网格里，CPU 发出的 CHI 事
 <text x="751" y="204" class="tk" text-anchor="middle" style="font-size:8.5px">CXL</text>
 
 <rect x="770" y="182" width="190" height="58" rx="8" fill="var(--bg2)" stroke="var(--cache)"/>
-<text x="865" y="204" class="t-cache" text-anchor="middle" style="font-size:10.5px;font-weight:640">CXL 设备</text>
+<text x="865" y="204" class="t-cache" text-anchor="middle" style="font-size:10px;font-weight:640">CXL 控制器 → PHY → 设备</text>
 <text x="865" y="221" class="hdrsub" text-anchor="middle">H2D.Rsp/Rsp+Data / S2M.DRS</text>
 <text x="865" y="233" class="hdrsub" text-anchor="middle">GO-* · MemData · Cmp</text>
 
@@ -3321,7 +3321,7 @@ Arm 的 CMN（Coherent Mesh Network）一致性网格里，CPU 发出的 CHI 事
 <text x="516" y="376" class="tt" text-anchor="start" style="font-size:9.5px">CCG 边界（含 LA 的 CXS TX / RX）</text>
 <text x="40" y="400" class="tt" text-anchor="start" style="font-size:9.5px">同一份 CXS 承载三种协议语义：PRCLTYPE=1 表示 CXL，CML 头里的 proto 再细分 CXL.cache(=1) / CXL.mem(=2)。</text>
 <text x="40" y="418" class="tt" text-anchor="start" style="font-size:9.5px">虚线框内是 CCG：HA/RA 做协议转换，LA 做 CXS TX/RX 包化与信用；虚线框外的 CXS-B 是两端 CCG 之间的物理链路。</text>
-</svg><figcaption><b>图 13-1</b>　CMN 主机侧拓扑：① 发送路径 CPU → XP → CCG(HA) → CXS TX → 设备；② 接收路径 设备 → CXS RX → CCG(HA) → XP → CPU；③ 设备侧请求经 RA 进网格到 HN；虚线框为 CCG 边界（CXS TX / RX 属 CCG 的 LA）</figcaption></figure>
+</svg><figcaption><b>图 13-1</b>　CMN 主机侧拓扑：① 发送路径 CPU → XP → CCG(HA) → CXS TX → CXS.B → CXL 控制器/PHY → 设备；② 接收路径反向同链；③ 设备侧请求经 RA 进网格到 HN；虚线框为 CCG 边界（CXS TX / RX 属 CCG 的 LA，分层细节见图 13-4）</figcaption></figure>
 
 <h3 id="s13-1"><span class="no">13.1</span>CMN XP 交叉点节点</h3>
 <p>CMN 的一致性网格由 <strong>XP（Crosspoint）</strong>节点编织而成。XP 不缓存、不产生事务，只做两件事：按 CHI 头的 <code>TgtID</code> 把 REQ/RSP/DAT/SNP 四类 flit 送到正确的下一跳，并在本地节点端口与四向网格端口之间交换。
@@ -3333,13 +3333,13 @@ CHI 的请求者（RN）与 Home（HN）分别挂在 XP 的<strong>设备端口<
 <tr><td class="m">RN</td><td>Request Node：CPU / 加速器的请求出口</td><td>发出 CHI ReadShared / ReadNoSnp / Write*，接收 CompData / Comp</td></tr>
 <tr><td class="m">RN-I</td><td>Request Node - I/O：外设 / IO 设备的入向请求入口</td><td>Host Bridge Inbound 汇聚到 RN-I 后进入网格；与 CCG 的 RA 出口目标是两条不同路径</td></tr>
 <tr><td class="m">HN</td><td>Home Node：地址的 Home，负责一致性仲裁、snoop、响应合并</td><td>CXL 设备的地址在此登记为 HN 管辖；<strong>CCG 的 RA 把远端来的 CHI 请求送进网格，目标就是 HN</strong></td></tr>
-<tr><td class="m">CCG</td><td>CHI ↔ CXS 网关（内含 HA / RA / LA）</td><td>把 CHI 事务转成 CXL.cache / CXL.mem 消息，经 CXS 收发</td></tr>
+<tr><td class="m">CCG</td><td>Coherent Gateway：CHI Protocol Bridge + Transaction Layer + ULL（代理角色 HA / RA / LA）</td><td>把 CHI 事务转成 CXL.cache / CXL.mem 消息，经 CXS.B 发往 CXL 控制器（§13.5）</td></tr>
 <tr><td class="m">CXS 链路</td><td>AMBA CXS Streaming（IHI 0079D Issue D）</td><td>流式承载 CXL.cache / CXL.mem（PRCLTYPE=1），也兼容多芯片 CML_SMP（PRCLTYPE=0）</td></tr>
 </tbody></table></div>
 
 <h3 id="s13-2"><span class="no">13.2</span>CCG：HA / RA / LA 与协议转换</h3>
 <p>CCG 内部三个代理分工明确：<strong>HA</strong>（Home Agent 代理）处理<strong>本地发起</strong>的方向——把 CHI REQ/SNP 解包、分配跟踪器、构 CML 头，回程再把 CML RSP/DAT 翻译回 CHI；
-<strong>RA</strong>（Request Agent 代理）处理<strong>远端进来</strong>的方向——把 CML 包解包、经 SAM 地址映射生成 CHI 请求/窥探并<strong>送进本地 Mesh，目标是 HN（Home Node）</strong>，回程把本地 CHI RSP/DAT 构回 CML 包；<strong>LA</strong>（Link Agent）做 CXS 的 flit 打包/解包、信用与激活握手。
+<strong>RA</strong>（Request Agent 代理）处理<strong>远端进来</strong>的方向——把 CML 包解包、经 SAM 地址映射生成 CHI 请求/窥探并<strong>送进本地 Mesh，目标是 HN（Home Node）</strong>，回程把本地 CHI RSP/DAT 构回 CML 包；<strong>LA</strong>（Link Agent）对应 CCG 的上半链路层（ULL），负责 CXS 的包化、信用与激活握手；链路层下半（LLL）、ARB/MUX 与 Logical PHY 在 CXS.B 之下的 CXL 控制器里（§13.5）。
 三个代理之间用统一 <strong>CML 包头（256 bit）</strong> 衔接，其中的 <code>proto</code> 字段决定语义域：</p>
 <div class="table-wrap"><table>
 <thead><tr><th class="m" style="width:20%">proto</th><th style="width:24%">语义</th><th>对应的 CXL 消息类</th></tr></thead>
@@ -3503,110 +3503,104 @@ CHI 的请求者（RN）与 Home（HN）分别挂在 XP 的<strong>设备端口<
   一条 <code>M2S.Req MemRd</code> 对应 CHI <code>ReadNoSnp</code>。把这条转换链补上后，图谱前面 §5/§6 的设备侧消息就有了主机侧的“来龙”，
   与 §11.4 的 RCRB/RCEC 一起，构成从 CPU 到设备的完整闭环。</p>
 </div>
-<h3 id="s13-5"><span class="no">13.5</span>CXS-B ↔ CXL 互转：细节组件与边界</h3>
-<p>图 13-1 把 CXS-B 画成了 CCG 与设备之间的一段链路。落到实现，这段「CXS-B ↔ CXL」的互转是由一组组件串起来的：
-<strong>CXS.B 端口（LA）→ 协议桥 → CXL / PCIe 控制器 → PHY → CXL 设备</strong>，协议桥周围还挂着 <strong>DCOH、HDM Decoder、信用/缓冲、DVSEC</strong>。
-CXS-B 只负责把 CHI 的四类包搬成流式包并做信用流控；真正的包格式翻译发生在协议桥，链路层 flit 与 PHY 训练在 CXL 控制器与 PHY。</p>
+<h3 id="s13-5"><span class="no">13.5</span>CXS-B ↔ CXL 互转：分层组件与归属</h3>
+<p>按参考架构，CCG 与 CXL 侧的互转不是「一串只走一个方向的盒子」，而是<strong>自上而下的分层堆叠</strong>，每一层之间都是<strong>双向</strong>（发送 TX 与接收 RX 分走对向通道）：
+<strong>Arm CMN 内</strong>的 CHI Mesh → <strong>CCG / Coherent Gateway</strong>（CHI Protocol Bridge → Transaction Layer → Upper Data Link Layer · ULL）→ <strong>AMBA CXS.B Interface</strong> →
+<strong>CXL Controller</strong>（Lower Data Link Layer · LLL → ARB/MUX → Logical PHY）→ <strong>SerDes</strong> → CXL 设备。
+两个容易画错的归属：<strong>协议桥（CHI Protocol Bridge）在 CCG 内</strong>，不在 CXL 控制器；<strong>CXS.B 位于 CCG 的 ULL 与 CXL Controller 的 LLL 之间</strong>，是接口边界而不是某个内部模块。</p>
 
-<figure><svg viewBox="0 0 1000 420" role="img" aria-label="CXS-B 与 CXL 互转的组件链">
+<figure><svg viewBox="0 0 1000 672" role="img" aria-label="CXS-B 与 CXL 互转的分层组件（双向）">
 <defs>
-<marker id="a-13-cxs" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="none" stroke="var(--io)" stroke-width="1.4"/></marker>
-<marker id="a-13-cxl" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="none" stroke="var(--cache)" stroke-width="1.4"/></marker>
+<marker id="a-13-bi" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" fill="none" stroke="var(--dim)" stroke-width="1.4"/></marker>
 </defs>
 
-<!-- auxiliary components above -->
-<rect x="292" y="34" width="96" height="44" rx="7" fill="var(--bg2)" stroke="var(--bi)" stroke-dasharray="4 3"/>
-<text x="340" y="53" class="t-bi" text-anchor="middle" style="font-size:9.2px;font-weight:640">DCOH</text>
-<text x="340" y="67" class="hdrsub" text-anchor="middle">设备缓存一致性</text>
-<rect x="396" y="34" width="110" height="44" rx="7" fill="var(--bg2)" stroke="var(--bi)" stroke-dasharray="4 3"/>
-<text x="451" y="53" class="t-bi" text-anchor="middle" style="font-size:9.2px;font-weight:640">HDM Decoder</text>
-<text x="451" y="67" class="hdrsub" text-anchor="middle">设备内存窗口</text>
-<rect x="514" y="34" width="104" height="44" rx="7" fill="var(--bg2)" stroke="var(--warn)" stroke-dasharray="4 3"/>
-<text x="566" y="53" class="tk" text-anchor="middle" style="font-size:9.2px;font-weight:640">信用 / 缓冲</text>
-<text x="566" y="67" class="hdrsub" text-anchor="middle">按流隔离</text>
-<rect x="626" y="34" width="150" height="44" rx="7" fill="var(--bg2)" stroke="var(--rule)" stroke-dasharray="4 3"/>
-<text x="701" y="53" class="hdr" text-anchor="middle" style="font-size:9.2px">DVSEC / Sideband</text>
-<text x="701" y="67" class="hdrsub" text-anchor="middle">枚举 · Link Cap · AER</text>
+<!-- Arm CMN -->
+<rect x="70" y="8" width="400" height="256" rx="12" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="270" y="26" class="hdr" text-anchor="middle" style="font-size:11.5px">Arm CMN</text>
+<rect x="140" y="34" width="260" height="32" rx="7" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="270" y="54" class="hdr" text-anchor="middle" style="font-size:10.5px">CHI Mesh</text>
+<line x1="270" y1="68" x2="270" y2="80" class="c-dim" stroke-width="1.6" marker-start="url(#a-13-bi)" marker-end="url(#a-13-bi)"/>
 
-<line x1="340" y1="78" x2="340" y2="108" class="c-dim" stroke-width="1" stroke-dasharray="3 3"/>
-<line x1="451" y1="78" x2="451" y2="108" class="c-dim" stroke-width="1" stroke-dasharray="3 3"/>
-<line x1="566" y1="78" x2="566" y2="108" class="c-dim" stroke-width="1" stroke-dasharray="3 3"/>
-<path d="M701,78 V90 H604 V108" class="c-dim" fill="none" stroke-width="1" stroke-dasharray="3 3"/>
+<rect x="96" y="84" width="348" height="168" rx="10" fill="none" stroke="var(--accent)" stroke-width="1.1" stroke-dasharray="5 4"/>
+<text x="270" y="100" class="tk" text-anchor="middle" style="font-size:10px">CCG / Coherent Gateway（在 Arm CMN 内）</text>
+<rect x="130" y="108" width="280" height="32" rx="7" fill="var(--bg2)" stroke="var(--accent)" stroke-width="1.2"/>
+<text x="270" y="128" class="hdr" text-anchor="middle" style="font-size:10.5px">CHI Protocol Bridge</text>
+<line x1="270" y1="142" x2="270" y2="154" class="c-dim" stroke-width="1.6" marker-start="url(#a-13-bi)" marker-end="url(#a-13-bi)"/>
+<rect x="130" y="156" width="280" height="32" rx="7" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="270" y="176" class="hdr" text-anchor="middle" style="font-size:10.5px">Transaction Layer</text>
+<line x1="270" y1="190" x2="270" y2="202" class="c-dim" stroke-width="1.6" marker-start="url(#a-13-bi)" marker-end="url(#a-13-bi)"/>
+<rect x="130" y="204" width="280" height="36" rx="7" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="270" y="226" class="hdr" text-anchor="middle" style="font-size:10.5px">Upper Data Link Layer · ULL</text>
 
-<!-- main chain -->
-<rect x="20" y="108" width="120" height="64" rx="8" fill="var(--bg2)" stroke="var(--rule)"/>
-<text x="80" y="132" class="hdr" text-anchor="middle">CMN · XP</text>
-<text x="80" y="147" class="hdrsub" text-anchor="middle">CHI 四类包</text>
-<text x="80" y="160" class="hdrsub" text-anchor="middle">REQ/SNP/RSP/DAT</text>
-<line x1="140" y1="140" x2="172" y2="140" class="c-io" stroke-width="1.6" marker-end="url(#a-13-cxs)"/>
-<text x="156" y="133" class="tk" text-anchor="middle" style="font-size:8px">CHI</text>
+<line x1="270" y1="266" x2="270" y2="288" class="c-dim" stroke-width="1.6" marker-start="url(#a-13-bi)" marker-end="url(#a-13-bi)"/>
+<rect x="130" y="290" width="280" height="38" rx="8" fill="var(--warn)" fill-opacity=".14" stroke="var(--warn)" stroke-width="1.3"/>
+<text x="270" y="314" class="tk" text-anchor="middle" style="font-size:10.5px;font-weight:640;fill:var(--warn)">AMBA CXS.B Interface</text>
+<line x1="270" y1="330" x2="270" y2="354" class="c-dim" stroke-width="1.6" marker-start="url(#a-13-bi)" marker-end="url(#a-13-bi)"/>
 
-<rect x="174" y="108" width="120" height="64" rx="8" fill="var(--bg2)" stroke="var(--io)"/>
-<text x="234" y="130" class="t-io" text-anchor="middle" style="font-size:9.8px;font-weight:640">CXS.B 端口（LA）</text>
-<text x="234" y="146" class="hdrsub" text-anchor="middle">valid/ready · credit</text>
-<text x="234" y="160" class="hdrsub" text-anchor="middle">protocol ID · 包合并</text>
-<line x1="294" y1="140" x2="326" y2="140" class="c-io" stroke-width="1.6" marker-end="url(#a-13-cxs)"/>
-<text x="310" y="133" class="tk" text-anchor="middle" style="font-size:8px">包</text>
+<!-- CXL Controller -->
+<rect x="96" y="356" width="348" height="168" rx="10" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="270" y="374" class="hdr" text-anchor="middle" style="font-size:11.5px">CXL Controller</text>
+<rect x="130" y="382" width="280" height="32" rx="7" fill="var(--bg2)" stroke="var(--cache)" stroke-width="1.2"/>
+<text x="270" y="402" class="hdr" text-anchor="middle" style="font-size:10.5px">Lower Data Link Layer · LLL</text>
+<line x1="270" y1="416" x2="270" y2="428" class="c-dim" stroke-width="1.6" marker-start="url(#a-13-bi)" marker-end="url(#a-13-bi)"/>
+<rect x="130" y="430" width="280" height="32" rx="7" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="270" y="450" class="hdr" text-anchor="middle" style="font-size:10.5px">ARB / MUX</text>
+<line x1="270" y1="464" x2="270" y2="476" class="c-dim" stroke-width="1.6" marker-start="url(#a-13-bi)" marker-end="url(#a-13-bi)"/>
+<rect x="130" y="478" width="280" height="32" rx="7" fill="var(--bg2)" stroke="var(--rule)"/>
+<text x="270" y="498" class="hdr" text-anchor="middle" style="font-size:10.5px">Logical PHY</text>
 
-<rect x="328" y="108" width="128" height="64" rx="8" fill="var(--bg2)" stroke="var(--accent)"/>
-<text x="392" y="130" class="hdr" text-anchor="middle">协议桥</text>
-<text x="392" y="146" class="hdrsub" text-anchor="middle">CHI ↔ CXL 翻译</text>
-<text x="392" y="160" class="hdrsub" text-anchor="middle">地址 / 排序 / 跟踪</text>
-<line x1="456" y1="140" x2="488" y2="140" class="c-io" stroke-width="1.6" marker-end="url(#a-13-cxs)"/>
-<text x="472" y="133" class="tk" text-anchor="middle" style="font-size:8px">CXL</text>
+<line x1="270" y1="526" x2="270" y2="550" class="c-dim" stroke-width="1.6" marker-start="url(#a-13-bi)" marker-end="url(#a-13-bi)"/>
+<rect x="170" y="552" width="200" height="38" rx="8" fill="var(--bg2)" stroke="var(--io)"/>
+<text x="270" y="576" class="t-io" text-anchor="middle" style="font-size:10.5px;font-weight:640">SerDes</text>
+<line x1="270" y1="592" x2="270" y2="614" class="c-dim" stroke-width="1.6" marker-start="url(#a-13-bi)" marker-end="url(#a-13-bi)"/>
+<rect x="150" y="616" width="240" height="40" rx="8" fill="var(--bg2)" stroke="var(--cache)"/>
+<text x="270" y="641" class="t-cache" text-anchor="middle" style="font-size:10.5px;font-weight:640">CXL 设备 · CXL 链路</text>
 
-<rect x="490" y="108" width="140" height="64" rx="8" fill="var(--bg2)" stroke="var(--cache)"/>
-<text x="560" y="130" class="t-cache" text-anchor="middle" style="font-size:9.8px;font-weight:640">CXL / PCIe 控制器</text>
-<text x="560" y="146" class="hdrsub" text-anchor="middle">事务层 → 链路层</text>
-<text x="560" y="160" class="hdrsub" text-anchor="middle">68B/256B flit · 重传</text>
-<line x1="630" y1="140" x2="662" y2="140" class="c-cache" stroke-width="1.6" marker-end="url(#a-13-cxl)"/>
-<text x="646" y="133" class="tk" text-anchor="middle" style="font-size:8px">PIPE</text>
+<!-- right column notes -->
+<text x="560" y="28" class="hdr" text-anchor="start" style="font-size:12px">读图要点</text>
+<line x1="560" y1="46" x2="604" y2="46" class="c-dim" stroke-width="1.6" marker-start="url(#a-13-bi)" marker-end="url(#a-13-bi)"/>
+<text x="614" y="50" class="tt" text-anchor="start" style="font-size:9.8px">双向：发送（TX）与接收（RX）分走对向通道</text>
 
-<rect x="664" y="108" width="86" height="64" rx="8" fill="var(--bg2)" stroke="var(--rule)"/>
-<text x="707" y="130" class="hdr" text-anchor="middle">PHY</text>
-<text x="707" y="146" class="hdrsub" text-anchor="middle">SerDes</text>
-<text x="707" y="160" class="hdrsub" text-anchor="middle">LTSSM · 均衡</text>
-<line x1="750" y1="140" x2="782" y2="140" class="c-cache" stroke-width="1.6" marker-end="url(#a-13-cxl)"/>
-<text x="766" y="133" class="tk" text-anchor="middle" style="font-size:8px">CXL</text>
+<text x="560" y="86" class="tk" text-anchor="start" style="font-size:9.8px;fill:var(--accent)">① 协议桥在 CCG 内，不在 CXL 控制器</text>
+<text x="560" y="106" class="tt" text-anchor="start" style="font-size:9.5px">· CCG = Coherent Gateway，位于 Arm CMN 内部</text>
+<text x="560" y="124" class="tt" text-anchor="start" style="font-size:9.5px">· CHI Protocol Bridge：CHI ↔ CXL 协议转换主体</text>
+<text x="560" y="142" class="tt" text-anchor="start" style="font-size:9.5px">· Transaction Layer：cache / mem 事务；io 走 PCIe TLP</text>
+<text x="560" y="160" class="tt" text-anchor="start" style="font-size:9.5px">· ULL：链路层上半，面向 CXS.B 的包化与信用</text>
 
-<rect x="784" y="108" width="190" height="64" rx="8" fill="var(--bg2)" stroke="var(--cache)"/>
-<text x="879" y="130" class="t-cache" text-anchor="middle" style="font-size:9.8px;font-weight:640">CXL 设备</text>
-<text x="879" y="146" class="hdrsub" text-anchor="middle">CXL.cache · CXL.mem</text>
-<text x="879" y="160" class="hdrsub" text-anchor="middle">CXL.io（配置 / 中断）</text>
+<text x="560" y="200" class="tk" text-anchor="start" style="font-size:9.8px;fill:var(--warn)">② CXS.B 是 CCG ↔ CXL Controller 的接口边界</text>
+<text x="560" y="220" class="tt" text-anchor="start" style="font-size:9.5px">· 位于 CCG 的 ULL 与 CXL Controller 的 LLL 之间</text>
+<text x="560" y="238" class="tt" text-anchor="start" style="font-size:9.5px">· 只搬包 + credit，protocol ID 区分 io / cache / mem</text>
+<text x="560" y="256" class="tt" text-anchor="start" style="font-size:9.5px">· 不路由、不产生 snoop、不定义 cache 状态</text>
 
-<!-- protocol id strip under CXS.B port -->
-<rect x="174" y="184" width="120" height="30" rx="6" fill="none" stroke="var(--io)" stroke-dasharray="4 3"/>
-<text x="234" y="197" class="t-io" text-anchor="middle" style="font-size:8.3px">protocol ID 分流：</text>
-<text x="234" y="209" class="hdrsub" text-anchor="middle">CXL.io / cache / mem</text>
+<text x="560" y="296" class="tk" text-anchor="start" style="font-size:9.8px;fill:var(--cache)">③ CXL Controller 在 CXS.B 之下</text>
+<text x="560" y="316" class="tt" text-anchor="start" style="font-size:9.5px">· LLL：链路层下半（flit / 重传 / CRC）</text>
+<text x="560" y="334" class="tt" text-anchor="start" style="font-size:9.5px">· ARB/MUX：CXL.cache/mem 与 CXL.io 复用同一 PHY</text>
+<text x="560" y="352" class="tt" text-anchor="start" style="font-size:9.5px">· Logical PHY：PCS / 逻辑 PHY、LTSSM；SerDes：PMA</text>
 
-<!-- notes -->
-<text x="40" y="252" class="tt" text-anchor="start" style="font-size:9.8px;font-weight:640">互转的两个方向</text>
-<text x="40" y="272" class="tt" text-anchor="start" style="font-size:9.3px">CXS.B → CXL：mesh 请求 → CXS.B REQ / SNP（protocol ID 区分 mem/cache/io）→ 协议桥翻成 CXL 消息或 PCIe TLP → 控制器 → 链路 → 设备</text>
-<text x="40" y="290" class="tt" text-anchor="start" style="font-size:9.3px">CXL → CXS.B：设备返回 DRS / Cmp / Rsp / Data，或设备发起 D2H.Req、H2D.Req → 控制器 → 协议桥 → CXS.B RSP / DAT / REQ → mesh 与 HN</text>
-<text x="40" y="314" class="tk" text-anchor="start" style="font-size:8.8px">CXS.B 只管搬包与 credit：不路由、不产生 snoop、不定义 cache 状态；一致性点仍是 HN-F。</text>
-<text x="40" y="330" class="tk" text-anchor="start" style="font-size:8.8px">协议桥 = CHI↔CXL 翻译；DCOH 跟踪设备缓存行（CXL.cache）；HDM Decoder 划设备内存窗口（CXL.mem）；信用/缓冲按流隔离队头阻塞。</text>
-<text x="40" y="346" class="tk" text-anchor="start" style="font-size:8.8px">链路层（68B / 256B flit、credit、重传）与 PHY（PIPE、SerDes、LTSSM）都在 CXL 控制器与 PHY 侧，CXS.B 不参与。</text>
+<text x="560" y="392" class="tk" text-anchor="start" style="font-size:9.8px">④ 两边对称</text>
+<text x="560" y="412" class="tt" text-anchor="start" style="font-size:9.5px">· 去程（主机→设备）沿堆叠向下：</text>
+<text x="560" y="430" class="tt" text-anchor="start" style="font-size:9.5px">   CHI → CCG → CXS.B → CXL Controller → SerDes → 设备</text>
+<text x="560" y="454" class="tt" text-anchor="start" style="font-size:9.5px">· 回程（设备→主机）沿同一堆叠向上，</text>
+<text x="560" y="472" class="tt" text-anchor="start" style="font-size:9.5px">   所以每层之间的箭头必须是双向，不能画成单向</text>
 
-<!-- legend -->
-<line x1="40" y1="382" x2="86" y2="382" class="c-io" stroke-width="1.6" marker-end="url(#a-13-cxs)"/>
-<text x="94" y="386" class="tt" text-anchor="start" style="font-size:9.3px">CXS.B 流式包（CHI 四类包）</text>
-<line x1="318" y1="382" x2="364" y2="382" class="c-cache" stroke-width="1.6" marker-end="url(#a-13-cxl)"/>
-<text x="372" y="386" class="tt" text-anchor="start" style="font-size:9.3px">CXL 链路 / TLP</text>
-<line x1="520" y1="382" x2="566" y2="382" class="c-dim" stroke-width="1.2" stroke-dasharray="3 3"/>
-<text x="574" y="386" class="tt" text-anchor="start" style="font-size:9.3px">挂在协议桥 / 控制器上的辅助组件</text>
-</svg><figcaption><b>图 13-4</b>　CXS-B ↔ CXL 互转的组件链：CXS.B 端口（LA）→ 协议桥（+ DCOH / HDM / 信用 / DVSEC）→ CXL/PCIe 控制器 → PHY → 设备</figcaption></figure>
+<text x="560" y="512" class="tk" text-anchor="start" style="font-size:9.8px">⑤ 不是「协议桥 → CXS.B → 控制器」的单向串联</text>
+<text x="560" y="532" class="tt" text-anchor="start" style="font-size:9.5px">· 协议桥属于 CCG；CXS.B 在 CCG(ULL) 与控制器(LLL) 之间</text>
+<text x="560" y="550" class="tt" text-anchor="start" style="font-size:9.5px">· CXL 侧的 DCOH / HDM Decoder / DVSEC 属配套，</text>
+<text x="560" y="568" class="tt" text-anchor="start" style="font-size:9.5px">   不在这条互转分层链里（见 §6.3、§11.4）</text>
+</svg><figcaption><b>图 13-4</b>　CXS-B ↔ CXL 互转的分层组件（双向）：Arm CMN 内 CHI Mesh → CCG（Protocol Bridge / Transaction Layer / ULL）→ CXS.B → CXL Controller（LLL / ARB-MUX / Logical PHY）→ SerDes → 设备</figcaption></figure>
 
 <div class="table-wrap"><table>
-<thead><tr><th style="width:18%">组件</th><th style="width:34%">职责</th><th>在互转里的位置 / 注意点</th></tr></thead>
+<thead><tr><th style="width:22%">组件</th><th style="width:14%">归属</th><th>职责 / 注意点</th></tr></thead>
 <tbody>
-<tr><td class="m">CXS.B 端口（LA）</td><td>把 CHI 的 REQ / SNP / RSP / DAT 四类包搬上 CXS.B 五通道（四数据 + CREDIT），valid / ready 握手，带 protocol ID 与 NodeID</td><td>只做包化 / 拆拍 / 信用，不做协议翻译；protocol ID 区分 CXL.io / CXL.cache / CXL.mem，配错会让流走错通道</td></tr>
-<tr><td class="m">协议桥</td><td>把 CXS.B 包翻成 CXL 事务，反向把 CXL 事务翻回 CHI 包；地址翻译、排序、在途跟踪</td><td>互转核心：CXL.io → PCIe TLP；CXL.cache → D2H / H2D；CXL.mem → M2S / S2M</td></tr>
-<tr><td class="m">DCOH</td><td>设备一致性代理：跟踪设备缓存行，向 HN-F 发起 / 接收 snoop</td><td>CXL.cache 方向的核心，保证设备缓存与主机一致</td></tr>
-<tr><td class="m">HDM Decoder</td><td>把设备内存按窗口映射进主机物理地址空间，支持 interleave</td><td>CXL.mem 方向：主机访问设备内存的地址边界</td></tr>
-<tr><td class="m">信用 / 缓冲</td><td>按协议流独立 credit、缓冲与反压</td><td>某条流拥塞不阻塞其它流（隔离队头阻塞）</td></tr>
-<tr><td class="m">CXL / PCIe 控制器</td><td>事务层 → 链路层（68B / 256B flit、credit、重传）→ 与 PHY 的 PIPE 接口；也负责 CXL.io 枚举</td><td>转换后的 CXL 消息在这里变成 bit 级 flit——§10 的槽图在此落地</td></tr>
-<tr><td class="m">PHY</td><td>SerDes、LTSSM 训练与均衡，建链到 L0；宽度可配（x16 等）</td><td>CXL 模式建立在 LTSSM 进入 L0 之上；训练失败只能退回 PCIe 功能</td></tr>
-<tr><td class="m">DVSEC / Sideband</td><td>CXL Link Capability / Control、AER / DPC、管理</td><td>枚举与使能 CXL.cache / CXL.mem 的入口</td></tr>
+<tr><td class="m">CHI Protocol Bridge</td><td>CCG（Arm CMN 内）</td><td>协议转换主体：把 CHI 事务翻译成 CXL（CXL.io → PCIe TLP；CXL.cache → D2H / H2D；CXL.mem → M2S / S2M），反向再翻回 CHI</td></tr>
+<tr><td class="m">Transaction Layer</td><td>CCG</td><td>CXL.cache / CXL.mem 事务层：请求 / 响应 / 数据 / 完成，含地址翻译、排序与在途跟踪</td></tr>
+<tr><td class="m">Upper Data Link Layer（ULL）</td><td>CCG</td><td>链路层上半：面向 CXS.B 的包化、credit 与包合并；与对端 LLL 配合完成一条 CXS.B 链路</td></tr>
+<tr><td class="m">AMBA CXS.B Interface</td><td>接口边界</td><td>CCG（ULL）与 CXL Controller（LLL）之间的点对点流式接口：REQ / SNP / RSP / DAT + CREDIT，protocol ID 区分 io / cache / mem；只搬包与流控，不路由、不产生 snoop、不定义 cache 状态</td></tr>
+<tr><td class="m">Lower Data Link Layer（LLL）</td><td>CXL Controller</td><td>链路层下半：flit 组织 / 重传 / CRC / credit（68B、256B）；CXS.B 的包在这里落成 flit</td></tr>
+<tr><td class="m">ARB / MUX</td><td>CXL Controller</td><td>在同一 PHY 上仲裁并复用 CXL.cache / CXL.mem 与 CXL.io（PCIe）流量；对应 §2 的 ARB/MUX</td></tr>
+<tr><td class="m">Logical PHY</td><td>CXL Controller</td><td>PCS / 逻辑 PHY：编码、lane 对齐、LTSSM 训练与均衡</td></tr>
+<tr><td class="m">SerDes</td><td>PHY 侧（控制器之下）</td><td>PMA / 差分链路；CXL 模式建立在 LTSSM 进入 L0 之上，训练失败只能退回 PCIe 功能</td></tr>
+<tr><td class="m">DCOH · HDM Decoder · DVSEC</td><td class="dim">配套（不在互转链里）</td><td class="dim">DCOH 代理设备缓存一致性（CXL.cache）；HDM Decoder 划设备内存窗口（CXL.mem）；DVSEC / AER 负责枚举与管理</td></tr>
 </tbody></table></div>
 
 <h4 class="gl-h">CXS.B 通道 ↔ CXL 路径<span>CXS.B channels · CXL paths</span></h4>
@@ -3623,10 +3617,10 @@ CXS-B 只负责把 CHI 的四类包搬成流式包并做信用流控；真正的
 </tbody></table></div>
 
 <div class="callout">
-  <span class="t">互转的三条边界</span>
-  <p>① <strong>CXS.B 不改变 CHI 语义</strong>：它只把并行 CHI 包换成流式包，排序、PoC / PoS、snoop 语义原样传递，不路由、不产生 snoop、不定义 cache 状态。
-  ② <strong>协议桥不新增一致性点</strong>：Home 仍是 HN-F，DCOH 只是代理设备侧一致性，不改变一致性归属。
-  ③ <strong>CXS.B 不替代 CXL 链路层</strong>：flit 打包 / 重传 / PHY 训练都在 CXL 控制器与 PHY 侧，这一段正好与 §10 的 flit / 槽图衔接。</p>
+  <span class="t">三条边界</span>
+  <p>① <strong>协议桥属 CCG</strong>：CHI Protocol Bridge 在 Arm CMN 的 CCG 内，负责 CHI ↔ CXL 的语义转换；CXS.B 在 CCG（ULL）与 CXL Controller（LLL）之间，是接口而不是协议层。
+  ② <strong>CXS.B 不改变 CHI 语义</strong>：只把并行 CHI 包换成流式包，排序、PoC / PoS、snoop 语义原样传递，不路由、不产生 snoop、不定义 cache 状态。
+  ③ <strong>链路层下半与 PHY 在 CXL 控制器</strong>：LLL / ARB-MUX / Logical PHY / SerDes 都在 CXS.B 之下，这一段正好与 §10 的 flit / 槽图衔接。</p>
 </div>
 </section>
 
