@@ -3624,11 +3624,10 @@ CHI 的请求者（RN）与 Home（HN）分别挂在 XP 的<strong>设备端口<
 </div>
 <h3 id="s13-6"><span class="no">13.6</span>packet 收发架构：CHI Mesh → CCG → CXS.B → CXL Controller → 设备</h3>
 
-<p>把上一节的分层再往下拆一层，就是 packet 的收发实现架构，按参考框图逐块复刻：
-<strong>CPU Cluster → CHI Coherent Mesh → Arm CMN / CCG</strong>（Transaction Layer → Flit Packing / Unpacking → Protocol Credit Management → RX Buffer）→
-<strong>AMBA CXS.B Interface</strong> → <strong>Synopsys CXL Controller</strong>（Lower Link Layer / DLL Cut-Off Logic：Link Initialization FSM、ULL Control Flit Generator、CXS Interface Controller、
-TX / RX Flit Processing、CRC Generation / Check、Retry / Replay Buffer、ACK Management、Viral / Error Handling；另有 PCIe / CXL.io Controller、CXL ARB / MUX、Logical PHY / SerDes）→
-<strong>Remote CXL Device</strong>。模块位置、连线方向与旁路（Flit Packing / Unpacking ↔ CXS.B、DLL → CXL ARB / MUX）均与参考图一致；连接线用 ↕ 双向 / ↓ 单方向区分，箭头间留足间距避免挤压。</p>
+<p>把上一节的分层再往下拆一层，就是 packet 的收发实现架构，按参考框图的连线拓扑复刻：
+<strong>CPU Cluster ↔ CHI Coherent Mesh ↔ Arm CMN / CCG</strong>（Transaction Layer ↔ Flit Packing / Unpacking ↔ Protocol Credit Management ↔ RX Buffer）→
+<strong>AMBA CXS.B Interface</strong> ↔ <strong>Synopsys CXL Controller</strong>（Lower Link Layer / DLL Cut-Off Logic：Link Initialization FSM → ULL Control Flit Generator → CXS Interface Controller ↔ TX / RX Flit Processing、TX ↔ Retry / Replay Buffer ↔ ACK Management、TX → CRC Generation / Check → RX Flit Processing → Viral / Error Handling；CRC ↔ CXL ARB / MUX ↔ PCIe / CXL.io Controller、Logical PHY / SerDes ↔ Remote CXL Device）。
+Flit Packing / Unpacking 经 CXS.B 与 CXS Interface Controller 双向相连；连接线用 ↔ 双向 / → 单向区分，行距与箭头留足空白避免挤压。</p>
 
 <figure><svg viewBox="0 0 1000 1150" role="img" aria-label="packet 收发架构：CHI Mesh、CCG、CXS.B、Synopsys CXL Controller 与 PHY">
 <defs>
@@ -3654,11 +3653,10 @@ TX / RX Flit Processing、CRC Generation / Check、Retry / Replay Buffer、ACK M
 <line x1="475" y1="312" x2="475" y2="332" class="c-dim" stroke-width="1.4" marker-start="url(#a-13p-bi)" marker-end="url(#a-13p-bi)"/>
 <rect x="360" y="336" width="230" height="30" rx="8" fill="var(--bg2)" stroke="var(--rule)" />
 <text x="475.0" y="354.3" class="hdr" text-anchor="middle" style="font-size:9.8px">RX Buffer</text>
-<path d="M605,410 V264 H560 V254" fill="none" class="c-dim" stroke-width="1.4" marker-end="url(#a-13p-arr)"/>
-<line x1="475" y1="370" x2="475" y2="406" class="c-dim" stroke-width="1.4" marker-start="url(#a-13p-bi)" marker-end="url(#a-13p-bi)"/>
+<path d="M590,235 H605 V406" fill="none" class="c-dim" stroke-width="1.4" marker-start="url(#a-13p-bi)" marker-end="url(#a-13p-bi)"/>
 <rect x="340" y="410" width="280" height="36" rx="9" fill="var(--warn)" stroke="var(--warn)" fill-opacity=".14" stroke-width="1.3"/>
 <text x="480" y="433" class="tk" text-anchor="middle" style="font-size:10.4px;font-weight:640;fill:var(--warn)">AMBA CXS.B Interface</text>
-<path d="M560,446 V462 H820 V642" fill="none" class="c-dim" stroke-width="1.4" marker-end="url(#a-13p-arr)"/>
+<path d="M560,446 V462 H820 V642" fill="none" class="c-dim" stroke-width="1.4" marker-start="url(#a-13p-bi)" marker-end="url(#a-13p-bi)"/>
 <rect x="70" y="474" width="880" height="612" rx="10" fill="var(--bg3)" stroke="var(--rule)" />
 <text x="505" y="493" class="hdr" text-anchor="middle" style="font-size:10.8px">Synopsys CXL Controller</text>
 <rect x="360" y="502" width="580" height="422" rx="9" fill="var(--cache)" stroke="var(--cache)" fill-opacity=".06" stroke-width="1.1"/>
@@ -3669,8 +3667,8 @@ TX / RX Flit Processing、CRC Generation / Check、Retry / Replay Buffer、ACK M
 <rect x="520" y="588" width="260" height="30" rx="8" fill="var(--bg2)" stroke="var(--rule)" />
 <text x="650.0" y="606.2" class="hdr" text-anchor="middle" style="font-size:9.5px">ULL Control Flit Generator</text>
 <line x1="700" y1="622" x2="700" y2="642" class="c-dim" stroke-width="1.4" marker-end="url(#a-13p-arr)"/>
-<rect x="560" y="646" width="300" height="30" rx="8" fill="var(--bg2)" stroke="var(--rule)" />
-<text x="710.0" y="664.3" class="hdr" text-anchor="middle" style="font-size:9.8px">CXS Interface Controller</text>
+<rect x="540" y="646" width="300" height="30" rx="8" fill="var(--bg2)" stroke="var(--rule)" />
+<text x="690.0" y="664.3" class="hdr" text-anchor="middle" style="font-size:9.8px">CXS Interface Controller</text>
 <line x1="785" y1="680" x2="785" y2="700" class="c-dim" stroke-width="1.4" marker-start="url(#a-13p-bi)" marker-end="url(#a-13p-bi)"/>
 <rect x="680" y="704" width="210" height="30" rx="8" fill="var(--bg2)" stroke="var(--rule)" />
 <text x="785.0" y="722.2" class="hdr" text-anchor="middle" style="font-size:9.5px">TX Flit Processing</text>
@@ -3689,8 +3687,8 @@ TX / RX Flit Processing、CRC Generation / Check、Retry / Replay Buffer、ACK M
 <path d="M520,792 V806 H480 V816" fill="none" class="c-dim" stroke-width="1.4" marker-end="url(#a-13p-arr)"/>
 <line x1="805" y1="796" x2="805" y2="816" class="c-dim" stroke-width="1.4" marker-start="url(#a-13p-bi)" marker-end="url(#a-13p-bi)"/>
 <line x1="495" y1="854" x2="495" y2="874" class="c-dim" stroke-width="1.4" marker-end="url(#a-13p-arr)"/>
-<path d="M560,661 H430 V816" fill="none" class="c-dim" stroke-width="1.4" marker-end="url(#a-13p-arr)"/>
-<path d="M630,792 V952 H250 V962" fill="none" class="c-dim" stroke-width="1.4" marker-end="url(#a-13p-arr)"/>
+<path d="M540,661 H430 V816" fill="none" class="c-dim" stroke-width="1.4" marker-start="url(#a-13p-bi)" marker-end="url(#a-13p-bi)"/>
+<path d="M630,792 V952 H250 V962" fill="none" class="c-dim" stroke-width="1.4" marker-start="url(#a-13p-bi)" marker-end="url(#a-13p-bi)"/>
 <rect x="90" y="900" width="240" height="36" rx="8" fill="var(--bg2)" stroke="var(--rule)" />
 <text x="210.0" y="921.4" class="hdr" text-anchor="middle" style="font-size:10px">PCIe / CXL.io Controller</text>
 <line x1="210" y1="940" x2="210" y2="962" class="c-dim" stroke-width="1.4" marker-start="url(#a-13p-bi)" marker-end="url(#a-13p-bi)"/>
@@ -3702,8 +3700,8 @@ TX / RX Flit Processing、CRC Generation / Check、Retry / Replay Buffer、ACK M
 <line x1="210" y1="1068" x2="210" y2="1092" class="c-dim" stroke-width="1.4" marker-start="url(#a-13p-bi)" marker-end="url(#a-13p-bi)"/>
 <rect x="110" y="1096" width="200" height="34" rx="8" fill="var(--bg2)" stroke="var(--rule)" />
 <text x="210.0" y="1116.5" class="hdr" text-anchor="middle" style="font-size:10.2px;fill:var(--cache);font-weight:640">Remote CXL Device</text>
-</svg><figcaption><b>图 13-5</b>　packet 收发架构（按参考框图复刻）：CPU Cluster → CHI Coherent Mesh → Arm CMN / CCG（Transaction Layer → Flit Packing / Unpacking → Protocol Credit Management → RX Buffer）→ AMBA CXS.B Interface → Synopsys CXL Controller（Lower Link Layer / DLL Cut-Off Logic）→ CXL ARB / MUX → Logical PHY / SerDes → Remote CXL Device</figcaption>
-<div class="seqlgnd"><span style="color:var(--dim)"><i style="color:var(--dim);background:none;border-top:2px dashed var(--dim)"></i>↕ 双向连接（收发共用同一组模块的两条对向通道）</span><span style="color:var(--dim)"><i style="color:var(--dim);background:none;border-top:2px dashed var(--dim)"></i>↓ 单方向连接（按参考图保留方向）</span></div></figure>
+</svg><figcaption><b>图 13-5</b>　packet 收发架构（按参考框图复刻）：CPU ↔ CHI ↔ Arm CMN / CCG（TL ↔ Flit Packing ↔ Credit ↔ RX Buffer）→ AMBA CXS.B ↔ CXS Interface Controller（DLL Cut-Off Logic）↔ TX / RX Flit Processing、CRC ↔ CXL ARB / MUX ↔ PCIe / CXL.io Controller、Logical PHY / SerDes ↔ Remote CXL Device</figcaption>
+<div class="seqlgnd"><span style="color:var(--dim)"><i style="color:var(--dim);background:none;border-top:2px dashed var(--dim)"></i>↔ 双向连接（收发共用同一组模块的两条对向通道）</span><span style="color:var(--dim)"><i style="color:var(--dim);background:none;border-top:2px dashed var(--dim)"></i>→ 单方向连接（初始化 / TX→CRC→RX→RAS）</span></div></figure>
 
 <div class="table-wrap"><table>
 <thead><tr><th style="width:22%">块</th><th style="width:16%">归属 / 层</th><th>packet 收发中的职责</th></tr></thead>
