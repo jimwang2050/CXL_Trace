@@ -3656,7 +3656,6 @@ Flit Packing / Unpacking 经 CXS.B 与 CXS Interface Controller 双向相连；�
 <path d="M590,235 H605 V406" fill="none" class="c-dim" stroke-width="1.4" marker-start="url(#a-13p-bi)" marker-end="url(#a-13p-bi)"/>
 <rect x="340" y="410" width="280" height="36" rx="9" fill="var(--warn)" stroke="var(--warn)" fill-opacity=".14" stroke-width="1.3"/>
 <text x="480" y="433" class="tk" text-anchor="middle" style="font-size:10.4px;font-weight:640;fill:var(--warn)">AMBA CXS.B Interface</text>
-<path d="M560,446 V462 H820 V642" fill="none" class="c-dim" stroke-width="1.4" marker-start="url(#a-13p-bi)" marker-end="url(#a-13p-bi)"/>
 <rect x="70" y="474" width="880" height="612" rx="10" fill="var(--bg3)" stroke="var(--rule)" />
 <text x="505" y="493" class="hdr" text-anchor="middle" style="font-size:10.8px">Synopsys CXL Controller</text>
 <rect x="360" y="502" width="580" height="422" rx="9" fill="var(--cache)" stroke="var(--cache)" fill-opacity=".06" stroke-width="1.1"/>
@@ -3700,6 +3699,7 @@ Flit Packing / Unpacking 经 CXS.B 与 CXS Interface Controller 双向相连；�
 <line x1="210" y1="1068" x2="210" y2="1092" class="c-dim" stroke-width="1.4" marker-start="url(#a-13p-bi)" marker-end="url(#a-13p-bi)"/>
 <rect x="110" y="1096" width="200" height="34" rx="8" fill="var(--bg2)" stroke="var(--rule)" />
 <text x="210.0" y="1116.5" class="hdr" text-anchor="middle" style="font-size:10.2px;fill:var(--cache);font-weight:640">Remote CXL Device</text>
+<path d="M560,446 V462 H820 V642" fill="none" class="c-dim" stroke-width="1.4" marker-start="url(#a-13p-bi)" marker-end="url(#a-13p-bi)"/>
 </svg><figcaption><b>图 13-5</b>　packet 收发架构（按参考框图复刻）：CPU ↔ CHI ↔ Arm CMN / CCG（TL ↔ Flit Packing ↔ Credit ↔ RX Buffer）→ AMBA CXS.B ↔ CXS Interface Controller（DLL Cut-Off Logic）↔ TX / RX Flit Processing、CRC ↔ CXL ARB / MUX ↔ PCIe / CXL.io Controller、Logical PHY / SerDes ↔ Remote CXL Device</figcaption>
 <div class="seqlgnd"><span style="color:var(--dim)"><i style="color:var(--dim);background:none;border-top:2px dashed var(--dim)"></i>↔ 双向连接（收发共用同一组模块的两条对向通道）</span><span style="color:var(--dim)"><i style="color:var(--dim);background:none;border-top:2px dashed var(--dim)"></i>→ 单方向连接（初始化 / TX→CRC→RX→RAS）</span></div></figure>
 
