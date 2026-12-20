@@ -321,6 +321,8 @@ nav.toc .navjet.studio:hover{border-color:var(--accent);color:var(--accent);back
 .hero .meta a.chip.go.studio{border-color:var(--accent2);color:var(--accent2)}
 .hero .meta a.chip.go.studio b{color:var(--accent2)}
 .hero .meta a.chip.go.studio:hover{background:rgba(242,166,90,.14)}
+nav.toc .navjet.clogbtn{border-color:var(--rule);border-style:dotted;color:var(--inknav)}
+nav.toc .navjet.clogbtn:hover{border-color:var(--accent);color:var(--accent);background:rgba(78,201,176,.08)}
 /* 独立仿真页 */
 .simpg-hd{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;
   max-width:1560px;margin:0 auto;padding:40px clamp(24px,2.7vw,48px) 16px}
@@ -573,7 +575,7 @@ footer a{word-break:break-all}
 <body>
 <button id="themeBtn" class="themebtn" role="switch" aria-checked="false" title="切换深色/浅色"><span class="ic light-ic"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="2.9"/><path d="M8 1.6v1.5M8 12.9v1.5M1.6 8h1.5M12.9 8h1.5M3.5 3.5l1 1M11.5 11.5l1 1M12.5 3.5l-1 1M4.5 11.5l-1 1"/></svg></span><span class="ic dark-ic"><svg viewBox="0 0 16 16" aria-hidden="true" class="moon"><path d="M10.9 2.3a5.9 5.9 0 1 0 2.8 8.2 6.2 6.2 0 0 1-2.8-8.2z"/></svg></span></button>
 <div class="shell">
-<nav class="toc"><div class="brand">CXL Trace</div><div class="brand2">CXL 3.2 模型解剖 · 事务流图谱<br>rev 3.2 / ver 1.0</div><a class="navjet" href="cxl32-sim.html">▶ 在线仿真 ↗</a><a class="navjet studio" href="https://jimwang2050.github.io/CXL_Trace/CXL_Trace_Studio.html">✦ Studio 剧情版 ↗</a><ol><li><a href="#s1">概念基座</a></li><div class="grp"></div><li><a class="sub" href="#s1-1">1.1 术语定义</a></li><li><a class="sub" href="#s1-2">1.2 ID 家族</a></li><li><a href="#s2">分层模型</a></li><div class="grp"></div><li><a class="sub" href="#s2-1">2.1 层与痕迹</a></li><li><a class="sub" href="#s2-2">2.2 三种 flit</a></li><li><a class="sub" href="#s2-3">2.3 通道全景</a></li><li><a href="#s3">一致性模型</a></li><div class="grp"></div><li><a class="sub" href="#s3-1">3.1 状态与 GO</a></li><li><a class="sub" href="#s3-2">3.2 冲突握手</a></li><li><a class="sub" href="#s3-3">3.3 独立性规则</a></li><li><a href="#s4">设备与拓扑</a></li><div class="grp"></div><li><a class="sub" href="#s4-1">4.1 四级拓扑</a></li><li><a class="sub" href="#s4-2">4.2 FAM 两种实现</a></li><li><a href="#s5">CXL.cache 流</a></li><div class="grp"></div><li><a class="sub" href="#s5-1">5.1 六通道</a></li><li><a class="sub" href="#s5-2">5.2 读</a></li><li><a class="sub" href="#s5-3">5.3 写</a></li><li><a class="sub" href="#s5-4">5.4 Evict</a></li><li><a class="sub" href="#s5-5">5.5 请求响应速查</a></li><li><a href="#s6">CXL.mem 流</a></li><div class="grp"></div><li><a class="sub" href="#s6-1">6.1 通道</a></li><li><a class="sub" href="#s6-2">6.2 HDM-H</a></li><li><a class="sub" href="#s6-3">6.3 HDM-D/DB</a></li><li><a class="sub" href="#s6-4">6.4 慢路径</a></li><li><a class="sub" href="#s6-5">6.5 写与偏向</a></li><li><a class="sub" href="#s6-6">6.6 推测读</a></li><li><a class="sub" href="#s6-7">6.7 顺序规则</a></li><li><a class="sub" href="#s6-8">6.8 Bias 模型</a></li><li><a href="#s7">字段级解码</a></li><div class="grp"></div><li><a class="sub" href="#s7-1">7.1 延迟拆分</a></li><li><a class="sub" href="#s7-2">7.2 位宽矩阵</a></li><li><a class="sub" href="#s7-3">7.3 trace 图形化 + 生成器</a></li><li><a class="sub" href="#s7-4">7.4 解码六步</a></li><li><a class="sub" href="#s7-5">7.5 在线仿真</a></li><li><a href="#s8">建模方法</a></li><div class="grp"></div><li><a class="sub" href="#s8-1">8.1 事件模型</a></li><li><a class="sub" href="#s8-2">8.2 状态机</a></li><li><a class="sub" href="#s8-3">8.3 自检清单</a></li><li><a class="sub" href="#s8-4">8.4 必测场景</a></li><li><a href="#s9">事务层消息格式</a></li><div class="grp"></div><li><a class="sub" href="#s9-1">9.1 四条不变量</a></li><li><a class="sub" href="#s9-2">9.2 cache 格式</a></li><li><a class="sub" href="#s9-3">9.3 mem 格式</a></li><li><a class="sub" href="#s9-4">9.4 位宽变化</a></li><li><a class="sub" href="#s9-5">9.5 trace 对应位置</a></li><li><a class="sub" href="#s9-6">9.6 DW 布局</a></li><li><a href="#s10">链路层打包</a></li><div class="grp"></div><li><a class="sub" href="#s10-1">10.1 物理账本</a></li><li><a class="sub" href="#s10-2">10.2 打包规则</a></li><li><a class="sub" href="#s10-3">10.3 消息速率</a></li><li><a class="sub" href="#s10-4">10.4 传输账本</a></li><li><a class="sub" href="#s10-5">10.5 对 trace 的影响</a></li><li><a href="#s11">CXL.io</a></li><div class="grp"></div><li><a class="sub" href="#s11-1">11.1 流量与规则</a></li><li><a class="sub" href="#s11-2">11.2 增补与 PTH</a></li><li><a class="sub" href="#s11-3">11.3 控制面 trace</a></li><li><a class="sub" href="#s11-4">11.4 RCRB / RCEC / 中断</a></li><li><a href="#s12">速查与映射</a></li><div class="grp"></div><li><a class="sub" href="#s12-1">12.1 操作码</a></li><li><a class="sub" href="#s12-2">12.2 章节映射</a></li><li><a href="#s13">CMN 主机侧</a></li><div class="grp"></div><li><a class="sub" href="#s13-1">13.1 XP 节点</a></li><li><a class="sub" href="#s13-2">13.2 CCG 与转换</a></li><li><a class="sub" href="#s13-3">13.3 CXS 收发</a></li><li><a class="sub" href="#s13-4">13.4 请求过程</a></li><li><a class="sub" href="#s13-5">13.5 CXS-B ↔ CXL 互转</a></li><li><a class="sub" href="#s13-6">13.6 packet 收发架构</a></li></ol></nav>
+<nav class="toc"><div class="brand">CXL Trace</div><div class="brand2">CXL 3.2 模型解剖 · 事务流图谱<br>rev 3.2 / ver 1.0</div><a class="navjet" href="cxl32-sim.html">▶ 在线仿真 ↗</a><a class="navjet studio" href="https://jimwang2050.github.io/CXL_Trace/CXL_Trace_Studio.html">✦ Studio 剧情版 ↗</a><a class="navjet clogbtn" href="#changelog" data-clog="1">≡ 更新日志</a><ol><li><a href="#s1">概念基座</a></li><div class="grp"></div><li><a class="sub" href="#s1-1">1.1 术语定义</a></li><li><a class="sub" href="#s1-2">1.2 ID 家族</a></li><li><a href="#s2">分层模型</a></li><div class="grp"></div><li><a class="sub" href="#s2-1">2.1 层与痕迹</a></li><li><a class="sub" href="#s2-2">2.2 三种 flit</a></li><li><a class="sub" href="#s2-3">2.3 通道全景</a></li><li><a href="#s3">一致性模型</a></li><div class="grp"></div><li><a class="sub" href="#s3-1">3.1 状态与 GO</a></li><li><a class="sub" href="#s3-2">3.2 冲突握手</a></li><li><a class="sub" href="#s3-3">3.3 独立性规则</a></li><li><a href="#s4">设备与拓扑</a></li><div class="grp"></div><li><a class="sub" href="#s4-1">4.1 四级拓扑</a></li><li><a class="sub" href="#s4-2">4.2 FAM 两种实现</a></li><li><a href="#s5">CXL.cache 流</a></li><div class="grp"></div><li><a class="sub" href="#s5-1">5.1 六通道</a></li><li><a class="sub" href="#s5-2">5.2 读</a></li><li><a class="sub" href="#s5-3">5.3 写</a></li><li><a class="sub" href="#s5-4">5.4 Evict</a></li><li><a class="sub" href="#s5-5">5.5 请求响应速查</a></li><li><a href="#s6">CXL.mem 流</a></li><div class="grp"></div><li><a class="sub" href="#s6-1">6.1 通道</a></li><li><a class="sub" href="#s6-2">6.2 HDM-H</a></li><li><a class="sub" href="#s6-3">6.3 HDM-D/DB</a></li><li><a class="sub" href="#s6-4">6.4 慢路径</a></li><li><a class="sub" href="#s6-5">6.5 写与偏向</a></li><li><a class="sub" href="#s6-6">6.6 推测读</a></li><li><a class="sub" href="#s6-7">6.7 顺序规则</a></li><li><a class="sub" href="#s6-8">6.8 Bias 模型</a></li><li><a href="#s7">字段级解码</a></li><div class="grp"></div><li><a class="sub" href="#s7-1">7.1 延迟拆分</a></li><li><a class="sub" href="#s7-2">7.2 位宽矩阵</a></li><li><a class="sub" href="#s7-3">7.3 trace 图形化 + 生成器</a></li><li><a class="sub" href="#s7-4">7.4 解码六步</a></li><li><a class="sub" href="#s7-5">7.5 在线仿真</a></li><li><a href="#s8">建模方法</a></li><div class="grp"></div><li><a class="sub" href="#s8-1">8.1 事件模型</a></li><li><a class="sub" href="#s8-2">8.2 状态机</a></li><li><a class="sub" href="#s8-3">8.3 自检清单</a></li><li><a class="sub" href="#s8-4">8.4 必测场景</a></li><li><a href="#s9">事务层消息格式</a></li><div class="grp"></div><li><a class="sub" href="#s9-1">9.1 四条不变量</a></li><li><a class="sub" href="#s9-2">9.2 cache 格式</a></li><li><a class="sub" href="#s9-3">9.3 mem 格式</a></li><li><a class="sub" href="#s9-4">9.4 位宽变化</a></li><li><a class="sub" href="#s9-5">9.5 trace 对应位置</a></li><li><a class="sub" href="#s9-6">9.6 DW 布局</a></li><li><a href="#s10">链路层打包</a></li><div class="grp"></div><li><a class="sub" href="#s10-1">10.1 物理账本</a></li><li><a class="sub" href="#s10-2">10.2 打包规则</a></li><li><a class="sub" href="#s10-3">10.3 消息速率</a></li><li><a class="sub" href="#s10-4">10.4 传输账本</a></li><li><a class="sub" href="#s10-5">10.5 对 trace 的影响</a></li><li><a href="#s11">CXL.io</a></li><div class="grp"></div><li><a class="sub" href="#s11-1">11.1 流量与规则</a></li><li><a class="sub" href="#s11-2">11.2 增补与 PTH</a></li><li><a class="sub" href="#s11-3">11.3 控制面 trace</a></li><li><a class="sub" href="#s11-4">11.4 RCRB / RCEC / 中断</a></li><li><a href="#s12">速查与映射</a></li><div class="grp"></div><li><a class="sub" href="#s12-1">12.1 操作码</a></li><li><a class="sub" href="#s12-2">12.2 章节映射</a></li><li><a href="#s13">CMN 主机侧</a></li><div class="grp"></div><li><a class="sub" href="#s13-1">13.1 XP 节点</a></li><li><a class="sub" href="#s13-2">13.2 CCG 与转换</a></li><li><a class="sub" href="#s13-3">13.3 CXS 收发</a></li><li><a class="sub" href="#s13-4">13.4 请求过程</a></li><li><a class="sub" href="#s13-5">13.5 CXS-B ↔ CXL 互转</a></li><li><a class="sub" href="#s13-6">13.6 packet 收发架构</a></li></ol></nav>
 <main>
 
 <div class="hero">
@@ -3774,13 +3776,113 @@ Flit Packing / Unpacking 经 CXS.B 与 CXS Interface Controller 双向相连；�
       <a href="https://github.com/jimwang2050/CXL_3.2_Spec" target="_blank" rel="noopener">https://github.com/jimwang2050/CXL_3.2_Spec</a>
       <br><span class="dim">同一份规范的中英对照 Markdown 版本，图表保留为 PNG</span></li>
   </ol>
-  <p class="dim" style="margin-top:22px;font-size:11.5px;font-family:var(--mono)">
+  <p style="margin-top:18px"><a href="#changelog" data-clog="1" style="font-family:var(--mono);font-size:11.5px">更新日志 · Changelog ↗</a></p>
+  <p class="dim" style="margin-top:18px;font-size:11.5px;font-family:var(--mono)">
     CXL 3.2 · model dissection &amp; transaction trace atlas　|　图形为按规范语义重绘，非规范原图
   </p>
 </footer>
 
 </main>
 </div>
+<div class="cmask" id="clogMask"></div>
+<div class="cmodal" id="clogModal" role="dialog" aria-modal="true" aria-label="更新日志">
+  <div class="cmodal-hd">
+    <div><div class="cmodal-k">Changelog · Atlas v2.0 → v2.6</div><h2>更新日志</h2></div>
+    <button class="cmodal-x" type="button" aria-label="关闭">✕</button>
+  </div>
+  <div class="cmodal-body">
+
+<div class="clog" id="changelog">
+  <p>按功能里程碑划分。图谱（Atlas）与 <code>cxl32-sim.html</code> 各自维护版本号；涉及规范核对、字段位宽或行文的条目会写明影响章节 —— 这类改动会让旧结论失效，升级后请对照 <code>CXL32_Encoding_Audit.md</code> 与 <code>exceptions.csv</code>。</p>
+
+  <div class="clog-item now">
+    <div class="clog-meta"><span class="clog-v">v2.6</span><span class="clog-d">2026-12-20</span><span class="clog-tag">当前</span></div>
+    <div class="clog-body">
+      <h4>新增 §13 CMN 主机侧：XP 节点、CCG（HA / RA / LA）与 CXS 链路</h4>
+      <ul>
+        <li><b>§13.1–13.2</b>：CMN XP 按 <code>TgtID</code> 路由 CHI；CCG（Coherent Gateway）把 CHI 转成 CXL.cache / CXL.mem；HA（本地发起）/ RA（远端进来，目标是 HN 而非 RN-I）/ LA（CXS 链路，对应 CCG 的 ULL）三段独立定义，并附 CHI ↔ CXL 四通道 opcode 映射表。</li>
+        <li><b>§13.3–13.4</b>：CXS 链路收发与约束（flit 宽度、<code>PRCLTYPE</code>、信用、激活）、按包存储转发的说明；cache 读（<code>RdShared</code>）与 mem 读（<code>MemRd</code>）的协议转换闭环图。</li>
+        <li><b>§13.5–13.6</b>：CXS-B ↔ CXL 互转的分层组件（图 13-4：Arm CMN 内 CHI Mesh → CCG → CXS.B → Synopsys CXL Controller → SerDes）；CXS.B 通道 ↔ CXL 路径表（REQ 三行合并为 <code>rowspan=3</code>）；packet 收发架构（图 13-5，按参考框图 + Mermaid 连线拓扑绘制，含 DLL Cut-Off Logic 九个功能块）。</li>
+        <li><b>图形修正</b>：图 13-1 拆成发送 / 接收两条路径并用虚线框标出 CCG 边界；图 13-4 / 13-5 的箭头统一为双向 / 单向区分，并修复 <code>markerUnits</code> 导致的箭头挤压（改为 <code>userSpaceOnUse</code>，层间距 24–28 px）；修正图 13-5 中 CXS.B ↔ CXS Interface Controller 连线被容器填充遮挡的问题。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="clog-item">
+    <div class="clog-meta"><span class="clog-v">v2.5</span><span class="clog-d">2026-12-16</span></div>
+    <div class="clog-body">
+      <h4>§9.6 DW 布局与消息头字段偏移</h4>
+      <ul>
+        <li><b>字段偏移</b>：<code>fields.csv</code> 追加位域 <code>[hi:lo]</code> 与起始字节 <code>B&lt;n&gt;</code>；34 个适用「通道 × 格式」组合的累加总宽与规范 Total 行全部一致。</li>
+        <li><b>§9.2 / §9.3</b>：位宽单元格下方补偏移小字（<code>[hi:lo] · B&lt;起始字节&gt;</code>）；Sim 的 Flit 位图直接标出起始位并显示规范表号与页码。</li>
+        <li><b>§9.6 DW 布局</b>：一行一个 DW（DW0 = bit 0–31），跨 DW 字段在后续行标「↳ 续」；点字段弹出定义窗（中文定义、位域、字节、三档位宽、规范表号 / 页码）。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="clog-item">
+    <div class="clog-meta"><span class="clog-v">v2.4</span><span class="clog-d">2026-12-16</span></div>
+    <div class="clog-body">
+      <h4>§11.4 RCH / RCD 模式：RCRB、Component Registers、RCEC 与中断</h4>
+      <ul>
+        <li><b>图 11-4 寄存器视图</b>：RCH DSP / RCD USP 的 RCRB（各 4 KB）→ <code>MEMBAR0</code> → Component Registers 64 KB 布局（<code>0000–0FFF</code> 保留、<code>1000–1FFF</code> CXL.cachemem Primary、<code>E000–E3FF</code> ARB/MUX）；区分 RCD RCiEP 的枚举与中断职责。</li>
+        <li><b>图 11-5 中断与错误上报</b>：错误 → RAS → Function AER → RCH DSP → RCEC → MSI/MSI-X → OS；旁路 EFN VDM / MEFN 与 MCTP。</li>
+        <li><b>两张表</b>：寄存器区域与发现方式（RCRB / Component Registers / BAR + Register Locator DVSEC / CHBCR）；中断方式对比（INTx 禁止、MSI、MSI-X、RCEC、EFN、MCTP）。</li>
+        <li>§1.1 词汇补 RCRB / Component Registers / RCEC，§12.2 章节映射补 4 行；图形合计 31 → 33。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="clog-item">
+    <div class="clog-meta"><span class="clog-v">v2.3</span><span class="clog-d">2026-12-13</span></div>
+    <div class="clog-body">
+      <h4>规范核对与 codex 审查合并</h4>
+      <ul>
+        <li><b>逐表核对</b>：84 行 opcode、111 行消息头字段、168 个编码点、57 张槽图对照 CXL 3.2 规范，产出 <code>opcodes.csv</code>、<code>fields.csv</code>、<code>encoding_space.csv</code>、<code>slot_bits.csv</code>、<code>exceptions.csv</code> 与 <code>CXL32_Encoding_Audit.md</code>。</li>
+        <li><b>方向修正</b>：按 Table 3-21 / 3-16 校正 <code>H2D Data</code> 携带 CQID、<code>D2H Data</code> 携带 UQID；5 处原图与格宽冲突记在 <code>exceptions.csv</code>。</li>
+        <li><b>回归测试</b>：<code>test_atlas.py</code> 覆盖 CLI + 内嵌 checker + 15 条浏览器流程 + 版本 / 注入 / 图谱标记。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="clog-item">
+    <div class="clog-meta"><span class="clog-v">v2.2</span><span class="clog-d">2026-12-13</span></div>
+    <div class="clog-body">
+      <h4>术语治整、§1.1 词表与 MESI 字母表</h4>
+      <ul>
+        <li><b>术语统一</b>：Home、credit、accounting 等改用规范原文用词，不再直译。</li>
+        <li><b>§1.1 术语定义</b>：扩充为 33 条分域词表（地址与内存 / 一致性与所有权 / 协议与链路 / 设备与拓扑 / 速度与管理），每条给英文原名。</li>
+        <li><b>§3.1 MESI</b>：新增逐字母定义表（含义、写回归属、trace 证据）。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="clog-item">
+    <div class="clog-meta"><span class="clog-v">v2.1</span><span class="clog-d">2026-12-13</span></div>
+    <div class="clog-body">
+      <h4>图形去拥挤与事务解读</h4>
+      <ul>
+        <li><b>§4.1 四级拓扑</b>：重新布局，解决节点挤压与堆叠。</li>
+        <li><b>事务解读弹窗</b>：事件形状图重绘、连线改 S 曲线、行距加宽、箭头减负，解决箭头堆叠。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="clog-item">
+    <div class="clog-meta"><span class="clog-v">v2.0</span><span class="clog-d">2026-12-13</span></div>
+    <div class="clog-body">
+      <h4>初版：12 章图谱（31 幅图）</h4>
+      <ul>
+        <li>概念基座 / 分层模型 / 一致性模型 / 设备与拓扑 / CXL.cache 流 / CXL.mem 流（含 §6.8 Bias 模型）/ 字段级解码 / 建模方法 / 事务层消息格式 / 链路层打包 / CXL.io / 速查；§2.0 给出 Type 1 / 2 / 3 三张架构图。</li>
+        <li>配套 <code>cxl32-sim.html</code> 仿真器、<code>cxl_trace_gen.py</code> 命令行与 GitHub Pages 部署。</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+  </div>
+</div>
+
 <script>
 /* 深色 / 浅色主题切换：记忆偏好，默认跟随系统 */
 (function () {
@@ -3984,6 +4086,36 @@ var NA={"M2S.BIRsp":[1,0,0],"S2M.BISnp":[1,0,0]};
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
   else init();
+})();
+</script>
+<script>
+(function () {
+  var modal = document.getElementById("clogModal");
+  var mask = document.getElementById("clogMask");
+  if (!modal || !mask) return;
+  function open() {
+    modal.classList.add("on");
+    mask.classList.add("on");
+    document.body.classList.add("lock");
+    var b = modal.querySelector(".cmodal-body");
+    if (b) b.scrollTop = 0;
+  }
+  function close() {
+    modal.classList.remove("on");
+    mask.classList.remove("on");
+    document.body.classList.remove("lock");
+  }
+  var btns = document.querySelectorAll("[data-clog]");
+  for (var i = 0; i < btns.length; i++) {
+    btns[i].addEventListener("click", function (ev) { ev.preventDefault(); open(); });
+  }
+  mask.addEventListener("click", close);
+  var x = modal.querySelector(".cmodal-x");
+  if (x) x.addEventListener("click", close);
+  document.addEventListener("keydown", function (ev) {
+    if (ev.key === "Escape" && modal.classList.contains("on")) close();
+  });
+  if (location.hash === "#changelog") open();
 })();
 </script>
 </body>
