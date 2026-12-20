@@ -3338,9 +3338,42 @@ CHI 的请求者（RN）与 Home（HN）分别挂在 XP 的<strong>设备端口<
 </tbody></table></div>
 
 <h3 id="s13-2"><span class="no">13.2</span>CCG：HA / RA / LA 与协议转换</h3>
-<p>CCG 内部三个代理分工明确：<strong>HA</strong>（Home Agent 代理）处理<strong>本地发起</strong>的方向——把 CHI REQ/SNP 解包、分配跟踪器、构 CML 头，回程再把 CML RSP/DAT 翻译回 CHI；
-<strong>RA</strong>（Request Agent 代理）处理<strong>远端进来</strong>的方向——把 CML 包解包、经 SAM 地址映射生成 CHI 请求/窥探并<strong>送进本地 Mesh，目标是 HN（Home Node）</strong>，回程把本地 CHI RSP/DAT 构回 CML 包；<strong>LA</strong>（Link Agent）对应 CCG 的上半链路层（ULL），负责 CXS 的包化、信用与激活握手；链路层下半（LLL）、ARB/MUX 与 Logical PHY 在 CXS.B 之下的 CXL 控制器里（§13.5）。
-三个代理之间用统一 <strong>CML 包头（256 bit）</strong> 衔接，其中的 <code>proto</code> 字段决定语义域：</p>
+<p>CCG 内部有三个代理，分别负责不同方向与不同层的工作：<strong>HA</strong> 处理本地发起的出向请求、<strong>RA</strong> 处理远端设备进来的请求、<strong>LA</strong> 负责 CCG 侧的 CXS 链路收发。三者通过统一的 <strong>CML 包头（256 bit）</strong> 衔接，下面按 HA → RA → LA 分段说明，再给出共用的 <code>proto</code> 与协议转换映射。</p>
+
+<h4 class="gl-h">13.2.1　HA · Home Agent<span>本地发起 · 主机 → 设备</span></h4>
+<p><strong>定位</strong>：处理本地（CPU / HN）发起的、要访问 CXL 设备侧的请求，对应“出向”。</p>
+<ul>
+<li><strong>请求方向（主机 → 设备）</strong>：收到本地 CHI 的 REQ / SNP（如 <code>ReadNoSnp</code>、<code>ReadShared</code>、<code>WriteNoSnp</code>、<code>Snp*</code>），按 <code>proto</code> 选取语义，分配在途跟踪器并记录 CHI 的 TxnID 与 CXL 侧 CQID / UQID / Tag 的对应关系，再把 CHI 包解包、构造成 CML 头（带 proto、地址、长度、顺序信息）。</li>
+<li><strong>回程（设备 → 主机）</strong>：从 CXS 收到 CML 的 RSP / DAT 后，按跟踪器找到原事务，把 CML 响应与数据翻译回 CHI 的 RSP / DAT（<code>Comp</code> / <code>CompData</code> / <code>SnpResp</code>），用原始 TxnID 返回发起者。</li>
+<li><strong>关键点</strong>：HA 是“本地请求的出口 + 设备响应的入口”，跟踪器保证跨 CXS 的 ID 映射与事务闭环。</li>
+</ul>
+
+<h4 class="gl-h">13.2.2　RA · Request Agent<span>远端进来 · 设备 → 主机</span></h4>
+<p><strong>定位</strong>：处理从 CXL 设备经 CXS 进来的请求与窥探，对应“入向”，把设备侧事务转成本地 Mesh 能理解的 CHI 事务。</p>
+<ul>
+<li><strong>请求方向（设备 → 主机）</strong>：CXS RX 收齐整包（END 之后）交给 RA；RA 解包 CML 头，按 SAM 地址映射决定 <code>TgtID</code>——<strong>目标是该地址的 Home（HN）</strong>，然后把请求/窥探转成 CHI 的 REQ / SNP（如 <code>ReadNoSnp</code>、<code>ReadShared</code>、<code>ReadUnique</code>、<code>SnpInv/SnpShared</code> 等）送进本地 Mesh。</li>
+<li><strong>回程（主机 → 设备）</strong>：本地 Mesh 返回的 CHI RSP / DAT 回到 RA，RA 按记录拼回 CML 的 RSP / DAT（<code>NDR</code> / <code>DRS</code> / <code>Rsp</code> / <code>Data</code>），经 CXS TX 发回设备。</li>
+<li><strong>关键点</strong>：RA 与 HA 方向相反——HA 把本地请求送出去，RA 把远端请求接进来；RA 交给 HN，因为设备映射进系统地址空间的 HPA 区间由 HN 登记并负责一致性仲裁。</li>
+</ul>
+
+<div class="callout">
+  <span class="t">RA 的目标是 HN，不是 RN-I</span>
+  <p>RA 代理把重组好的 CHI 请求/窥探送进本地 Mesh 时，经 SAM 地址映射得到的 <code>TgtID</code> 指向<strong>该地址的 Home（HN）</strong>——
+  CXL 设备映射进系统地址空间的 HPA 区间就是由 HN 登记并负责一致性仲裁的，因此设备侧转上来的请求天然要交给 HN 去解析、snoop 和回响应。</p>
+  <p>容易和它混淆的是 <strong>RN-I（Request Node − I/O）</strong>：那是外设 / IO 设备的<strong>入向</strong>请求入口，Host Bridge 的 Inbound 路径汇聚到 RN-I 后再进网格。
+  CCG 的 RA 出口（发往 HN）与 Host Bridge 的 RN-I 入口（来自 IO 设备）是两条方向相反、职责不同的路径，不要因为都“进 Mesh”而混为一谈。</p>
+</div>
+
+<h4 class="gl-h">13.2.3　LA · Link Agent<span>CXS 链路 · CCG 侧上半链路层（ULL）</span></h4>
+<p><strong>定位</strong>：CCG 与 CXL 控制器之间的 CXS.B 收发控制，对应 CCG 内的上半链路层（Upper Data Link Layer · ULL，§13.5）。</p>
+<ul>
+<li><strong>发送方向（CCG → CXS.B）</strong>：把 HA / RA 送来的 CML 包按 CXS.B 通道（REQ / SNP / RSP / DAT）分发，做包化 / 拆拍、判断 credit 是否充足，并完成 CXS 的激活与握手。</li>
+<li><strong>接收方向（CXS.B → CCG）</strong>：从 CXS.B 收包并重组为完整 CML 包，交给 HA / RA 处理；接收后把 credit 归还给对端。</li>
+<li><strong>关键点</strong>：LA 只负责“怎么把包送过去、按得住流控”，<strong>不做协议翻译</strong>（CHI ↔ CXL 的语义转换在 CCG 的协议桥 / 事务层）；链路层下半（LLL：flit / CRC / 重传）、ARB/MUX 与 Logical PHY 在 CXS.B 之下的 CXL Controller 里（§13.5）。</li>
+</ul>
+
+<h4 class="gl-h">三者共用：CML 包头与 proto<span>CML header · 256 bit</span></h4>
+<p>三个代理之间用统一 <strong>CML 包头（256 bit）</strong> 衔接，其中的 <code>proto</code> 字段决定语义域：</p>
 <div class="table-wrap"><table>
 <thead><tr><th class="m" style="width:20%">proto</th><th style="width:24%">语义</th><th>对应的 CXL 消息类</th></tr></thead>
 <tbody>
@@ -3348,6 +3381,8 @@ CHI 的请求者（RN）与 Home（HN）分别挂在 XP 的<strong>设备端口<
 <tr><td class="m">1</td><td>CXL.cache</td><td>D2H / H2D 的 Req / Rsp / Data（缓存一致性与窥探）</td></tr>
 <tr><td class="m">2</td><td>CXL.mem</td><td>M2S / S2M 的 Req / RwD / NDR / DRS / BISnp / BIRsp</td></tr>
 </tbody></table></div>
+
+<h4 class="gl-h">协议转换映射<span>CHI ↔ CXL</span></h4>
 <p>协议转换的入口是 CHI 的四个通道，与 CXL 的四类消息一一对应。下表是 CCG 模型的完整映射（左列 CHI opcode 见 AMBA CHI IHI 0050，右列抽象 token 见 CCG 模型，再右列落到 CXL 3.2 规范消息）：</p>
 <div class="table-wrap"><table>
 <thead><tr><th style="width:15%">CHI 通道</th><th class="m" style="width:26%">CHI opcode（IHI 0050）</th><th class="m" style="width:24%">CCG 抽象 token</th><th class="m" style="width:22%">CXL 3.2 消息</th><th>proto</th></tr></thead>
@@ -3366,19 +3401,13 @@ CHI 的请求者（RN）与 Home（HN）分别挂在 XP 的<strong>设备端口<
 <tr><td>SnpRespData</td><td>CXL_CACHE_SNP_RESP</td><td>D2H.Rsp（带数据的窥探响应）</td><td>cache</td></tr>
 <tr><td>SNP（窥探）</td><td>SnpUnique / SnpShared / SnpClean / SnpOnce</td><td>CXL_CACHE_SNP</td><td>H2D.Req <code>SnpInv / SnpData / SnpCur</code></td><td>cache</td></tr>
 </tbody></table></div>
+
 <div class="callout">
   <span class="t">抽象 token 与 CXL 3.2 规范名的对应</span>
   <p>CCG 模型用一组可逆的抽象 token（<code>CXL_MEM_RD</code>、<code>CXL_CACHE_RD</code>…）做映射，保证“两个 CCG 背靠背能闭环”。
   落地到 CXL 3.2 时，<code>CXL_CACHE_RD</code> 在请求方向对应 D2H.Req 的 <code>RdShared / RdOwn</code>，<code>CXL_CACHE_WR</code> 对应 <code>ItoMWr / WrInv</code>，
   <code>CXL_CACHE_WR_ACK</code> 对应 H2D.Rsp 的 <code>GO-*</code>。反向（<code>pkt2chi</code>）走一条固定的默认路径：<code>MEM_RD→ReadNoSnp</code>、<code>CACHE_RD→ReadShared</code>、
   <code>MEM_WR→WriteNoSnp</code>、<code>CACHE_WR→WriteUnique</code>、<code>CACHE_SNP→SnpUnique</code>——这是一种合法的、但不是唯一的 CHI 编码选择。</p>
-</div>
-<div class="callout">
-  <span class="t">RA 的目标是 HN，不是 RN-I</span>
-  <p>RA 代理把重组好的 CHI 请求/窥探送进本地 Mesh 时，经 SAM 地址映射得到的 <code>TgtID</code> 指向<strong>该地址的 Home（HN）</strong>——
-  CXL 设备映射进系统地址空间的 HPA 区间就是由 HN 登记并负责一致性仲裁的，因此设备侧转上来的请求天然要交给 HN 去解析、snoop 和回响应。</p>
-  <p>容易和它混淆的是 <strong>RN-I（Request Node − I/O）</strong>：那是外设 / IO 设备的<strong>入向</strong>请求入口，Host Bridge 的 Inbound 路径汇聚到 RN-I 后再进网格。
-  CCG 的 RA 出口（发往 HN）与 Host Bridge 的 RN-I 入口（来自 IO 设备）是两条方向相反、职责不同的路径，不要因为都“进 Mesh”而混为一谈。</p>
 </div>
 
 <h3 id="s13-3"><span class="no">13.3</span>CXS 链路收发（TX / RX）</h3>
