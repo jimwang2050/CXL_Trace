@@ -3607,9 +3607,9 @@ CHI 的请求者（RN）与 Home（HN）分别挂在 XP 的<strong>设备端口<
 <div class="table-wrap"><table>
 <thead><tr><th class="m" style="width:12%">CXS.B 通道</th><th style="width:18%">携带内容</th><th style="width:14%">protocol ID</th><th>在 CXL 侧对应的消息</th></tr></thead>
 <tbody>
-<tr><td class="m">REQ</td><td>内存读 / 写、配置、消息</td><td class="m">CXL.io</td><td><code>CfgRd</code> / <code>CfgWr</code> / <code>MRd</code> / <code>MWr</code>（PCIe TLP）</td></tr>
-<tr><td class="m">REQ</td><td>读 / 写请求</td><td class="m">CXL.mem</td><td><code>M2S.Req MemRd</code> / <code>M2S.RwD MemWr</code></td></tr>
-<tr><td class="m">REQ</td><td>设备发起的缓存请求</td><td class="m">CXL.cache</td><td><code>D2H.Req RdOwn / RdShared / RdCurr</code></td></tr>
+<tr><td class="m" rowspan="3" style="vertical-align:middle">REQ</td><td>内存读 / 写、配置、消息</td><td class="m">CXL.io</td><td><code>CfgRd</code> / <code>CfgWr</code> / <code>MRd</code> / <code>MWr</code>（PCIe TLP）</td></tr>
+<tr><td>读 / 写请求</td><td class="m">CXL.mem</td><td><code>M2S.Req MemRd</code> / <code>M2S.RwD MemWr</code></td></tr>
+<tr><td>设备发起的缓存请求</td><td class="m">CXL.cache</td><td><code>D2H.Req RdOwn / RdShared / RdCurr</code></td></tr>
 <tr><td class="m">SNP</td><td>一致性 snoop</td><td class="m">CXL.cache</td><td><code>H2D.Req SnpInv / SnpData / SnpCur</code></td></tr>
 <tr><td class="m">RSP</td><td>完成与响应</td><td class="m">mem / cache</td><td><code>S2M.NDR Cmp</code>、<code>H2D.Rsp GO-*</code>、<code>D2H.Rsp Rsp*</code></td></tr>
 <tr><td class="m">DAT</td><td>数据与字节使能（可多 beat）</td><td class="m">mem / cache</td><td><code>S2M.DRS MemData</code>、<code>H2D.Data</code> / <code>D2H.Data</code></td></tr>
