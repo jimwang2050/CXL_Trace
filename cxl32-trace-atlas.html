@@ -3224,7 +3224,7 @@ Arm 的 CMN（Coherent Mesh Network）一致性网格里，CPU 发出的 CHI 事
     <p>把 CHI 语义翻译成 CML 包、填上 <code>proto</code>（CXL.cache / CXL.mem），再交给 CXS；反向再翻译回 CHI。这是<strong>协议转换的核心</strong>。</p>
     <span class="tag">→ §13.2 · 图 13-2 / 13-3</span></div>
   <div class="card"><h4>③ CXS 流式链路<span>CXS-B</span></h4>
-    <p>flit 级收发：包化 / 拆拍、显式信用、激活握手。<code>PRCLTYPE</code> 区分 CML_SMP(=0) 与 CXL(=1)，CXL.cache 与 CXL.mem 共用一条 CXS。</p>
+    <p>flit 级收发：包化 / 拆拍、显式信用、激活握手。<code>PRCLTYPE</code> 区分 CML_SMP(=0，CCIX 多芯片) 与 CXL(=1)，CXL.cache 与 CXL.mem 共用一条 CXS。</p>
     <span class="tag">→ §13.3 · §13.5</span></div>
 </div>
 
@@ -3321,7 +3321,7 @@ Arm 的 CMN（Coherent Mesh Network）一致性网格里，CPU 发出的 CHI 事
 <text x="324" y="376" class="tt" text-anchor="start" style="font-size:9.5px">接收路径（设备 → 主机）</text>
 <rect x="484" y="366" width="24" height="12" rx="3" fill="none" stroke="var(--accent)" stroke-dasharray="3 2"/>
 <text x="516" y="376" class="tt" text-anchor="start" style="font-size:9.5px">CCG 边界（含 LA 的 CXS TX / RX）</text>
-<text x="40" y="400" class="tt" text-anchor="start" style="font-size:9.5px">同一份 CXS 承载三种协议语义：PRCLTYPE=1 表示 CXL，CML 头里的 proto 再细分 CXL.cache(=1) / CXL.mem(=2)。</text>
+<text x="40" y="400" class="tt" text-anchor="start" style="font-size:9.5px">同一份 CXS 承载多种协议语义：PRCLTYPE=0 为 CCIX 多芯片 SMP（CML_SMP），PRCLTYPE=1 表示 CXL，CML 头里的 proto 再细分 CXL.cache(=1) / CXL.mem(=2)。</text>
 <text x="40" y="418" class="tt" text-anchor="start" style="font-size:9.5px">虚线框内是 CCG：HA/RA 做协议转换，LA 做 CXS TX/RX 包化与信用；虚线框外的 CXS-B 是两端 CCG 之间的物理链路。</text>
 </svg><figcaption><b>图 13-1</b>　CMN 主机侧拓扑：① 发送路径 CPU → XP → CCG(HA) → CXS TX → CXS.B → CXL 控制器/PHY → 设备；② 接收路径反向同链；③ 设备侧请求经 RA 进网格到 HN；虚线框为 CCG 边界（CXS TX / RX 属 CCG 的 LA，分层细节见图 13-4）</figcaption></figure>
 
@@ -3336,7 +3336,7 @@ CHI 的请求者（RN）与 Home（HN）分别挂在 XP 的<strong>设备端口<
 <tr><td class="m">RN-I</td><td>Request Node - I/O：外设 / IO 设备的入向请求入口</td><td>Host Bridge Inbound 汇聚到 RN-I 后进入网格；与 CCG 的 RA 出口目标是两条不同路径</td></tr>
 <tr><td class="m">HN</td><td>Home Node：地址的 Home，负责一致性仲裁、snoop、响应合并</td><td>CXL 设备的地址在此登记为 HN 管辖；<strong>CCG 的 RA 把远端来的 CHI 请求送进网格，目标就是 HN</strong></td></tr>
 <tr><td class="m">CCG</td><td>Coherent Gateway：CHI Protocol Bridge + Transaction Layer + ULL（代理角色 HA / RA / LA）</td><td>把 CHI 事务转成 CXL.cache / CXL.mem 消息，经 CXS.B 发往 CXL 控制器（§13.5）</td></tr>
-<tr><td class="m">CXS 链路</td><td>AMBA CXS Streaming（IHI 0079D Issue D）</td><td>流式承载 CXL.cache / CXL.mem（PRCLTYPE=1），也兼容多芯片 CML_SMP（PRCLTYPE=0）</td></tr>
+<tr><td class="m">CXS 链路</td><td>AMBA CXS Streaming（IHI 0079D Issue D）</td><td>流式承载 CXL.cache / CXL.mem（PRCLTYPE=1），也兼容 CCIX 多芯片 SMP（CML_SMP，PRCLTYPE=0）</td></tr>
 </tbody></table></div>
 
 <h3 id="s13-2"><span class="no">13.2</span>CCG：HA / RA / LA 与协议转换</h3>
@@ -3379,7 +3379,7 @@ CHI 的请求者（RN）与 Home（HN）分别挂在 XP 的<strong>设备端口<
 <div class="table-wrap"><table>
 <thead><tr><th class="m" style="width:20%">proto</th><th style="width:24%">语义</th><th>对应的 CXL 消息类</th></tr></thead>
 <tbody>
-<tr><td class="m">0</td><td>CML_SMP</td><td>CHI 语义原样透传（多芯片 SMP，PRCLTYPE=0）</td></tr>
+<tr><td class="m">0</td><td>CCIX（CML_SMP）</td><td>CCIX 多芯片 SMP：CHI 语义经 CXS 原样透传，不经 CXL 消息层（PRCLTYPE=0）</td></tr>
 <tr><td class="m">1</td><td>CXL.cache</td><td>D2H / H2D 的 Req / Rsp / Data（缓存一致性与窥探）</td></tr>
 <tr><td class="m">2</td><td>CXL.mem</td><td>M2S / S2M 的 Req / RwD / NDR / DRS / BISnp / BIRsp</td></tr>
 </tbody></table></div>
@@ -3422,7 +3422,7 @@ CHI 的请求者（RN）与 Home（HN）分别挂在 XP 的<strong>设备端口<
 <tr><td class="m">CXSMAXPKTPERFLIT</td><td>2 / 3 / 4</td><td>每 flit 最多包数（1 = CXS-Lite，模型不支持）</td></tr>
 <tr><td class="m">CXSSTARTALIGNMENT</td><td>16B / 4B</td><td>包起始对齐粒度</td></tr>
 <tr><td class="m">CXSMAXCREDIT</td><td>1..63</td><td>信用上限</td></tr>
-<tr><td class="m">CXSPRCLTYPE</td><td>0 = CML_SMP · 1 = CXL</td><td>协议类型；CXL.cache 与 CXL.mem 均为 1</td></tr>
+<tr><td class="m">CXSPRCLTYPE</td><td>0 = CML_SMP（CCIX）· 1 = CXL</td><td>协议类型；CXL.cache 与 CXL.mem 均为 1</td></tr>
 <tr><td class="m">CXSTXDATA / CNTL / VALID / LAST</td><td>TX → 对端</td><td>数据、START/END 指针、有效、连续包指示</td></tr>
 <tr><td class="m">CXSRXDATA / CNTL / VALID / LAST</td><td>对端 → RX</td><td>同上，接收方向</td></tr>
 <tr><td class="m">CRDGNT / CRDRTN</td><td>双向</td><td>信用授予 / 返还（显式信用返回）</td></tr>
@@ -3804,6 +3804,7 @@ Flit Packing / Unpacking 经 CXS.B 与 CXS Interface Controller 双向相连；�
         <li><b>§13.3–13.4</b>：CXS 链路收发与约束（flit 宽度、<code>PRCLTYPE</code>、信用、激活）、按包存储转发的说明；cache 读（<code>RdShared</code>）与 mem 读（<code>MemRd</code>）的协议转换闭环图。</li>
         <li><b>§13.5–13.6</b>：CXS-B ↔ CXL 互转的分层组件（图 13-4：Arm CMN 内 CHI Mesh → CCG → CXS.B → Synopsys CXL Controller → SerDes）；CXS.B 通道 ↔ CXL 路径表（REQ 三行合并为 <code>rowspan=3</code>）；packet 收发架构（图 13-5，按参考框图 + Mermaid 连线拓扑绘制，含 DLL Cut-Off Logic 九个功能块）。</li>
         <li><b>图形修正</b>：图 13-1 拆成发送 / 接收两条路径并用虚线框标出 CCG 边界；图 13-4 / 13-5 的箭头统一为双向 / 单向区分，并修复 <code>markerUnits</code> 导致的箭头挤压（改为 <code>userSpaceOnUse</code>，层间距 24–28 px）；修正图 13-5 中 CXS.B ↔ CXS Interface Controller 连线被容器填充遮挡的问题。</li>
+        <li><b>术语澄清</b>：<code>CML_SMP</code>（CXS <code>PRCLTYPE=0</code>）即 <b>CCIX 多芯片 SMP</b> —— CHI 语义经 CXS 原样透传，不经 CXL 消息层；已在 §13 卡片、§13.1 节点表、§13.2 proto 表、§13.3 PRCLTYPE 寄存器说明中统一标注。</li>
       </ul>
     </div>
   </div>
