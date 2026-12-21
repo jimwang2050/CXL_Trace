@@ -210,9 +210,14 @@ svg .ar-thick{stroke-width:2.6}
 /* ------------------------------------------------------------- simulator -- */
 .sim{border:1px solid var(--rule);border-radius:12px;background:var(--bg2);padding:16px;margin:22px 0}
 .sim-ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
-.sim-flows{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 380px}
-.sim-flows button{font-family:var(--mono);font-size:11px;padding:5px 10px;border-radius:999px;
-  border:1px solid var(--rule);background:var(--bg3);color:var(--inknav);cursor:pointer}
+.sim-flows{display:flex;flex-wrap:wrap;gap:8px 10px;flex:1 1 380px;align-items:stretch}
+.sim-fgrp{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:5px;
+  padding:9px 7px 7px;margin-top:5px;border:1px dashed var(--rule);border-radius:9px}
+.sim-fgrp::before{content:attr(data-g);position:absolute;top:-6.5px;left:50%;transform:translateX(-50%);
+  padding:0 6px;background:var(--bg2);font-family:var(--mono);font-size:8.8px;letter-spacing:.05em;
+  color:var(--muted);white-space:nowrap;line-height:1.3}
+.sim-flows button{font-family:var(--mono);font-size:11px;padding:4px 10px;border-radius:999px;
+  border:1px solid var(--rule);background:var(--bg3);color:var(--inknav);cursor:pointer;white-space:nowrap}
 .sim-flows button:hover{color:var(--ink);border-color:var(--rule)}
 .sim-flows button.on{border-color:var(--accent);color:var(--accent);background:rgba(78,201,176,.1)}
 .sim-inj{font-family:var(--mono);font-size:10.5px;color:var(--muted);display:flex;gap:6px;align-items:center}
@@ -885,7 +890,7 @@ footer a{word-break:break-all}
 <div class="cmask" id="clogMask"></div>
 <div class="cmodal" id="clogModal" role="dialog" aria-modal="true" aria-label="更新日志">
   <div class="cmodal-hd">
-    <div><div class="cmodal-k">Changelog · v1.0 → v1.10</div><h2>更新日志</h2></div>
+    <div><div class="cmodal-k">Changelog · v1.0 → v1.11</div><h2>更新日志</h2></div>
     <button class="cmodal-x" type="button" aria-label="关闭">✕</button>
   </div>
   <div class="cmodal-body">
@@ -895,7 +900,18 @@ footer a{word-break:break-all}
 
 
   <div class="clog-item now">
-    <div class="clog-meta"><span class="clog-v">v1.10</span><span class="clog-d">2026-12-21</span><span class="clog-tag">当前</span></div>
+    <div class="clog-meta"><span class="clog-v">v1.11</span><span class="clog-d">2026-12-21</span><span class="clog-tag">当前</span></div>
+    <div class="clog-body">
+      <h4>顶栏场景按钮按分类虚线分组，组名压在虚线中间</h4>
+      <ul>
+        <li><b>分组</b>：15 个场景按 6 类归入虚线框 —— 基础 · HDM-H 内存扩展（2）、设备一致性 · HDM-D / HDM-DB（3）、Bias · 偏向翻转（3）、CXL.cache 流（4）、异常与并发（2）、设备内部（1），分类与左侧场景树共用同一套定义。</li>
+        <li><b>组名</b>：组名居中压在虚线框上边缘，底色与卡片一致，虚线在名字处断开；组内仍是一键切换场景的按钮，选中高亮不变。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="clog-item">
+    <div class="clog-meta"><span class="clog-v">v1.10</span><span class="clog-d">2026-12-21</span></div>
     <div class="clog-body">
       <h4>时间调整面板可折叠（默认隐藏），默认参数按现行标定</h4>
       <ul>
@@ -2867,6 +2883,20 @@ footer a{word-break:break-all}
     ["设备内部", ["mem_spec_rd"]]
   ];
 
+  /* 顶栏场景按钮按分类分组（与左侧场景树同一套 FLOWCAT） */
+  function flowGroups() {
+    var out = [], seen = {};
+    FLOWCAT.forEach(function (g) {
+      var items = g[1].filter(function (k) { return FLOWS[k]; });
+      if (!items.length) return;
+      items.forEach(function (k) { seen[k] = 1; });
+      out.push([g[0], items]);
+    });
+    var rest = Object.keys(FLOWS).filter(function (k) { return !seen[k]; });
+    if (rest.length) out.push(["其他", rest]);
+    return out;
+  }
+
   function idIndex(id) {
     var evs = CSI.evs || [];
     for (var i = 0; i < evs.length; i++) if (evs[i].id === id) return i;
@@ -3748,13 +3778,19 @@ var FIELDS={"D2H.Req":[["Valid",1,1,1,"3-13",108],["Opcode",5,5,5,"3-13",108],["
     var box = document.getElementById("sim-flows");
     var m = /flow=([a-z_]+)/.exec(location.hash || "");
     CSI.flow = (m && FLOWS[m[1]]) ? m[1] : Object.keys(FLOWS)[0];
-    Object.keys(FLOWS).forEach(function (k, i) {
-      var b = document.createElement("button");
-      b.textContent = FLOWS[k].label;
-      b.setAttribute("data-flow", k);
-      b.className = (k === CSI.flow) ? "on" : "";
-      b.onclick = function () { pickFlow(k); };
-      box.appendChild(b);
+    flowGroups().forEach(function (g) {
+      var grp = document.createElement("div");
+      grp.className = "sim-fgrp";
+      grp.setAttribute("data-g", g[0]);
+      g[1].forEach(function (k) {
+        var b = document.createElement("button");
+        b.textContent = FLOWS[k].label;
+        b.setAttribute("data-flow", k);
+        b.className = (k === CSI.flow) ? "on" : "";
+        b.onclick = function () { pickFlow(k); };
+        grp.appendChild(b);
+      });
+      box.appendChild(grp);
     });
     var mi = /inject=(\w+)/.exec(location.hash || "");
     CSI.inject = mi ? mi[1] : "none";
