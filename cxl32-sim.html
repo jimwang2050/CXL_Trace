@@ -430,6 +430,7 @@ body.lock{overflow:hidden}
 .sim-params label{font-family:var(--mono);font-size:10px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
 .sim-params b{color:var(--ink);font-weight:600}
 .sim-params input[type=range]{width:100%;accent-color:var(--accent);height:14px}
+.sim-params.off{display:none}
 .sim-out{display:block}
 .sim-stage{border:1px solid var(--rule);border-radius:10px;overflow:hidden;
   background:var(--stage);position:relative}
@@ -683,6 +684,7 @@ footer a{word-break:break-all}
     <span class="sim-panbtns">
       <button id="tg-navi-on" title="显示 / 隐藏场景树">☰ 场景</button>
       <button id="tg-insp-on" title="显示 / 隐藏 Inspector">ⓘ 详情</button>
+      <button id="tg-params" title="显示 / 隐藏时间调整（ser / prop / dev_q / media / snoop / bi / host_q）" aria-expanded="false">▸ 时间调整</button>
     </span>
     <div class="sim-flows" id="sim-flows"></div>
     <label class="sim-inj">注入
@@ -693,7 +695,7 @@ footer a{word-break:break-all}
     <span class="sim-injst" id="sim-inj-state"></span>
     <button class="sim-run" id="sim-run">▶ 重新生成</button>
   </div>
-  <div class="sim-params" id="sim-params"></div>
+  <div class="sim-params off" id="sim-params"></div>
   <div class="sim-desc" id="sim-desc"></div>
   <div class="sim-arch">
     <div class="sim-typebar">
@@ -883,7 +885,7 @@ footer a{word-break:break-all}
 <div class="cmask" id="clogMask"></div>
 <div class="cmodal" id="clogModal" role="dialog" aria-modal="true" aria-label="更新日志">
   <div class="cmodal-hd">
-    <div><div class="cmodal-k">Changelog · v1.0 → v1.9</div><h2>更新日志</h2></div>
+    <div><div class="cmodal-k">Changelog · v1.0 → v1.10</div><h2>更新日志</h2></div>
     <button class="cmodal-x" type="button" aria-label="关闭">✕</button>
   </div>
   <div class="cmodal-body">
@@ -893,7 +895,18 @@ footer a{word-break:break-all}
 
 
   <div class="clog-item now">
-    <div class="clog-meta"><span class="clog-v">v1.9</span><span class="clog-d">2026-12-13</span><span class="clog-tag">当前</span></div>
+    <div class="clog-meta"><span class="clog-v">v1.10</span><span class="clog-d">2026-12-21</span><span class="clog-tag">当前</span></div>
+    <div class="clog-body">
+      <h4>时间调整面板可折叠（默认隐藏），默认参数按现行标定</h4>
+      <ul>
+        <li><b>默认延迟参数</b>：<code>ser 2 ns</code>、<code>prop 8 ns</code>、<code>dev_q 10 ns</code>、<code>media 55 ns</code>、<code>snoop 25 ns</code>、<code>bi 30 ns</code>、<code>host_q 6 ns</code>。</li>
+        <li><b>默认隐藏</b>：顶部控制条新增「▸ 时间调整」按钮，点一次展开 7 个参数滑块，再点收起；不占首屏空间，展开后拖动滑块仍即时重算时间戳。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="clog-item">
+    <div class="clog-meta"><span class="clog-v">v1.9</span><span class="clog-d">2026-12-13</span></div>
     <div class="clog-body">
       <h4>时间图自适应：短 trace 的纵轴刻度与横轴标签不再被裁掉</h4>
       <ul>
@@ -3764,6 +3777,14 @@ var FIELDS={"D2H.Req":[["Valid",1,1,1,"3-13",108],["Opcode",5,5,5,"3-13",108],["
       };
       lab.appendChild(span); lab.appendChild(inp); pbox.appendChild(lab);
     });
+    var tgP = document.getElementById("tg-params");
+    if (tgP && pbox) {
+      tgP.onclick = function () {
+        var off = pbox.classList.toggle("off");
+        tgP.textContent = (off ? "▸ " : "▾ ") + "时间调整";
+        tgP.setAttribute("aria-expanded", off ? "false" : "true");
+      };
+    }
 
     renderArch();
     var fb = document.getElementById("sim-filter");
