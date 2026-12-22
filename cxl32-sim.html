@@ -220,10 +220,12 @@ svg .ar-thick{stroke-width:2.6}
   border:1px solid var(--rule);background:var(--bg3);color:var(--inknav);cursor:pointer;white-space:nowrap}
 .sim-flows button:hover{color:var(--ink);border-color:var(--rule)}
 .sim-flows button.on{border-color:var(--accent);color:var(--accent);background:rgba(78,201,176,.1)}
-.sim-inj{font-family:var(--mono);font-size:10.5px;color:var(--muted);display:flex;gap:6px;align-items:center}
-.sim-inj select{font-family:var(--mono);font-size:11px;background:var(--bg3);color:var(--ink);
+.sim-rcol{display:flex;flex-direction:column;gap:5px;flex:0 0 auto;align-self:center;
+  margin-left:auto;min-width:104px}
+.sim-inj{font-family:var(--mono);font-size:10.5px;color:var(--muted);display:flex;gap:3px;flex-direction:column;align-items:stretch}
+.sim-inj select{font-family:var(--mono);font-size:11px;background:var(--bg3);color:var(--ink);width:100%;
   border:1px solid var(--rule);border-radius:6px;padding:4px 6px}
-.sim-run{font-family:var(--mono);font-size:11px;padding:6px 14px;border-radius:6px;
+.sim-run{font-family:var(--mono);font-size:11px;padding:6px 10px;border-radius:6px;white-space:nowrap;
   border:1px solid var(--accent);background:rgba(78,201,176,.12);color:var(--accent);cursor:pointer}
 .sim-run:hover{background:rgba(78,201,176,.2)}
 .sim-arch{border:1px solid var(--rule);border-radius:10px;background:var(--stage);
@@ -349,7 +351,9 @@ svg .sim-blk.on rect{stroke-width:2.6}
   font-size:11.8px;line-height:1.6;color:var(--ink2);max-width:none}
 .sim-init b{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--accent);
   margin-right:7px;font-weight:600}
-.sim-injst{font-family:var(--mono);font-size:10.5px;line-height:1.5;color:var(--muted);max-width:520px}
+.sim-injst{font-family:var(--mono);font-size:10.5px;line-height:1.5;color:var(--muted);max-width:520px;
+  flex:1 1 100%;order:9}
+.sim-injst:empty{display:none}
 .sim-injst.on{color:var(--bi)}
 .sim-injst.off{color:var(--warn)}
 .tx-txn{display:inline-block;padding:1px 6px;border-radius:5px;border:1px solid var(--rule);
@@ -693,13 +697,15 @@ footer a{word-break:break-all}
       <button id="tg-params" title="显示 / 隐藏时间调整（ser / prop / dev_q / media / snoop / bi / host_q）" aria-expanded="false">▸ 时间调整</button>
     </span>
     <div class="sim-flows" id="sim-flows"></div>
-    <label class="sim-inj">注入
-      <select id="sim-inject">
-        <option value="none">无</option>
-      </select>
-    </label>
+    <span class="sim-rcol">
+      <label class="sim-inj">注入
+        <select id="sim-inject">
+          <option value="none">无</option>
+        </select>
+      </label>
+      <button class="sim-run" id="sim-run">▶ 重新生成</button>
+    </span>
     <span class="sim-injst" id="sim-inj-state"></span>
-    <button class="sim-run" id="sim-run">▶ 重新生成</button>
   </div>
   <div class="sim-params off" id="sim-params"></div>
   <div class="sim-desc" id="sim-desc"></div>
@@ -891,7 +897,7 @@ footer a{word-break:break-all}
 <div class="cmask" id="clogMask"></div>
 <div class="cmodal" id="clogModal" role="dialog" aria-modal="true" aria-label="更新日志">
   <div class="cmodal-hd">
-    <div><div class="cmodal-k">Changelog · v1.0 → v1.12</div><h2>更新日志</h2></div>
+    <div><div class="cmodal-k">Changelog · v1.0 → v1.13</div><h2>更新日志</h2></div>
     <button class="cmodal-x" type="button" aria-label="关闭">✕</button>
   </div>
   <div class="cmodal-body">
@@ -901,7 +907,18 @@ footer a{word-break:break-all}
 
 
   <div class="clog-item now">
-    <div class="clog-meta"><span class="clog-v">v1.12</span><span class="clog-d">2026-12-22</span><span class="clog-tag">当前</span></div>
+    <div class="clog-meta"><span class="clog-v">v1.13</span><span class="clog-d">2026-12-22</span><span class="clog-tag">当前</span></div>
+    <div class="clog-body">
+      <h4>「注入」与「▶ 重新生成」也合并为一列，控制条左右对称</h4>
+      <ul>
+        <li><b>右侧一列</b>：注入标签与下拉框在上、<code>▶ 重新生成</code> 在下，等宽靠右，与左侧「场景 / 详情 / 时间调整」一列呼应。</li>
+        <li><b>注入状态</b>：命中 / 未生效的提示改在控制条下方独占一行，不再挤在按钮之间；未注入时不占位。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="clog-item">
+    <div class="clog-meta"><span class="clog-v">v1.12</span><span class="clog-d">2026-12-22</span></div>
     <div class="clog-body">
       <h4>面板开关合并为一列，场景分组让出横向空间</h4>
       <ul>
