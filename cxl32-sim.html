@@ -540,9 +540,10 @@ main.simpg-main{max-width:1760px}
 .insp-check .err-jump{border:none;background:none;padding:0;text-align:left;cursor:pointer;
   color:var(--bi);font-size:10.5px;font-family:var(--mono);line-height:1.5;text-decoration:underline dotted}
 .insp-check .err-jump:hover{color:var(--ink)}
-.sim-panbtns{display:inline-flex;gap:6px}
+.sim-panbtns{display:flex;flex-direction:column;gap:5px;flex:0 0 auto;align-self:center}
 .sim-panbtns button{font-family:var(--mono);font-size:10.5px;padding:5px 9px;border-radius:7px;
-  border:1px solid var(--rule);background:var(--bg3);color:var(--inknav);cursor:pointer}
+  border:1px solid var(--rule);background:var(--bg3);color:var(--inknav);cursor:pointer;
+  min-width:92px;text-align:center;white-space:nowrap}
 .sim-panbtns button:hover{border-color:var(--accent);color:var(--accent)}
 .sim-qa{display:flex;align-items:center;gap:8px;margin:12px 0 6px;flex-wrap:wrap}
 .sim-qa h6{margin:0;font-family:var(--mono);font-size:9.6px;letter-spacing:.11em;color:var(--muted);text-transform:uppercase}
@@ -890,7 +891,7 @@ footer a{word-break:break-all}
 <div class="cmask" id="clogMask"></div>
 <div class="cmodal" id="clogModal" role="dialog" aria-modal="true" aria-label="更新日志">
   <div class="cmodal-hd">
-    <div><div class="cmodal-k">Changelog · v1.0 → v1.11</div><h2>更新日志</h2></div>
+    <div><div class="cmodal-k">Changelog · v1.0 → v1.12</div><h2>更新日志</h2></div>
     <button class="cmodal-x" type="button" aria-label="关闭">✕</button>
   </div>
   <div class="cmodal-body">
@@ -900,7 +901,18 @@ footer a{word-break:break-all}
 
 
   <div class="clog-item now">
-    <div class="clog-meta"><span class="clog-v">v1.11</span><span class="clog-d">2026-12-21</span><span class="clog-tag">当前</span></div>
+    <div class="clog-meta"><span class="clog-v">v1.12</span><span class="clog-d">2026-12-22</span><span class="clog-tag">当前</span></div>
+    <div class="clog-body">
+      <h4>面板开关合并为一列，场景分组让出横向空间</h4>
+      <ul>
+        <li><b>一列</b>：「☰ 场景」「ⓘ 详情」「▸ 时间调整」由横排改为竖排，等宽对齐，贴在控制条左侧。</li>
+        <li><b>省横向空间</b>：省出的宽度留给 6 个虚线场景分组，窄屏（≤1000 px）下也不会把「注入 / 重新生成」挤到下一行。</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="clog-item">
+    <div class="clog-meta"><span class="clog-v">v1.11</span><span class="clog-d">2026-12-21</span></div>
     <div class="clog-body">
       <h4>顶栏场景按钮按分类虚线分组，组名压在虚线中间</h4>
       <ul>
